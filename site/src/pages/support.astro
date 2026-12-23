@@ -1,0 +1,33 @@
+---
+import Site from "../layouts/Site.astro";
+import Prose from "../components/Prose.astro";
+import { copy } from "../data/site";
+
+const s = copy.support;
+---
+
+<Site title={s.title} description={s.intro}>
+  <section class="wrap page-head">
+    <div class="glass card reveal">
+      <h1>{s.title}</h1>
+      <p class="lede">{s.intro}</p>
+    </div>
+  </section>
+
+  <section class="wrap faq">
+    {
+      s.faqs.map((f, i) => (
+        <details class="glass card reveal" open={i === 0}>
+          <summary>
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <h2>{f.q}</h2>
+            <i class="chev" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+            </i>
+          </summary>
+          <p><Prose text={f.a} /></p>
+        </details>
+      ))
+    }
+  </section>
+</Site>

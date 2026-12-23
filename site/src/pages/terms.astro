@@ -1,0 +1,17 @@
+---
+import * as terms from "../../../docs/legal/terms-of-use.md";
+import LegalPage from "../components/LegalPage.astro";
+import { copy } from "../data/site";
+import { legalDocument } from "../lib/legal";
+
+const document = await legalDocument(terms);
+---
+
+<LegalPage document={document}>
+  <article class="glass card block reveal">
+    <h2>{copy.terms.relatedHeading}</h2>
+    <ul class="legal-links">
+      {copy.terms.related.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+    </ul>
+  </article>
+</LegalPage>

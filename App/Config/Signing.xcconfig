@@ -1,0 +1,41 @@
+// Release and DevRelease device builds sign for App Store Connect with the team's Apple Distribution
+// certificate and the App Store profiles named below. scripts/signing.sh creates the certificate, the keychain,
+// and the profiles. scripts/testflight.sh archives with this file, so the project doesn't need to include it.
+// A [config=...] condition matches one configuration name exactly, so each Release configuration gets its own lines.
+
+BABYLOG_DISTRIBUTION_KEYCHAIN = --keychain $(HOME)/Library/Keychains/babylog-signing.keychain-db
+BABYLOG_DISTRIBUTION_PROFILE = $(BABYLOG_PROFILE_$(PRODUCT_BUNDLE_IDENTIFIER:identifier))
+
+CODE_SIGN_STYLE[config=Release][sdk=iphoneos*] = Manual
+CODE_SIGN_IDENTITY[config=Release][sdk=iphoneos*] = Apple Distribution
+OTHER_CODE_SIGN_FLAGS[config=Release][sdk=iphoneos*] = $(BABYLOG_DISTRIBUTION_KEYCHAIN)
+PROVISIONING_PROFILE_SPECIFIER[config=Release][sdk=iphoneos*] = $(BABYLOG_DISTRIBUTION_PROFILE)
+CODE_SIGN_STYLE[config=Release][sdk=watchos*] = Manual
+CODE_SIGN_IDENTITY[config=Release][sdk=watchos*] = Apple Distribution
+OTHER_CODE_SIGN_FLAGS[config=Release][sdk=watchos*] = $(BABYLOG_DISTRIBUTION_KEYCHAIN)
+PROVISIONING_PROFILE_SPECIFIER[config=Release][sdk=watchos*] = $(BABYLOG_DISTRIBUTION_PROFILE)
+
+CODE_SIGN_STYLE[config=DevRelease][sdk=iphoneos*] = Manual
+CODE_SIGN_IDENTITY[config=DevRelease][sdk=iphoneos*] = Apple Distribution
+OTHER_CODE_SIGN_FLAGS[config=DevRelease][sdk=iphoneos*] = $(BABYLOG_DISTRIBUTION_KEYCHAIN)
+PROVISIONING_PROFILE_SPECIFIER[config=DevRelease][sdk=iphoneos*] = $(BABYLOG_DISTRIBUTION_PROFILE)
+CODE_SIGN_STYLE[config=DevRelease][sdk=watchos*] = Manual
+CODE_SIGN_IDENTITY[config=DevRelease][sdk=watchos*] = Apple Distribution
+OTHER_CODE_SIGN_FLAGS[config=DevRelease][sdk=watchos*] = $(BABYLOG_DISTRIBUTION_KEYCHAIN)
+PROVISIONING_PROFILE_SPECIFIER[config=DevRelease][sdk=watchos*] = $(BABYLOG_DISTRIBUTION_PROFILE)
+
+// One line per signed target: its bundle ID with dots as underscores, then its App Store profile's name.
+// scripts/signing.sh --channel dev picks the bundle IDs with a .dev component, --channel r2 the .r2 ones, and
+// --channel prod the rest. R2 builds only go out Ad Hoc, but archiving still signs with its App Store profiles.
+BABYLOG_PROFILE_com_sandwichlegend_babykit = BabyKit App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_widgets = BabyKit Widgets App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_watchkitapp = BabyKit Watch App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_watchkitapp_widgets = BabyKit Watch Widgets App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_dev = BabyKit Dev App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_dev_widgets = BabyKit Dev Widgets App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_dev_watchkitapp = BabyKit Dev Watch App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_dev_watchkitapp_widgets = BabyKit Dev Watch Widgets App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_r2 = BabyKit R2 App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_r2_widgets = BabyKit R2 Widgets App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_r2_watchkitapp = BabyKit R2 Watch App Store
+BABYLOG_PROFILE_com_sandwichlegend_babykit_r2_watchkitapp_widgets = BabyKit R2 Watch Widgets App Store

@@ -1,0 +1,12 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+
+<span class="app-icon" style={`--sz:${size}px`} aria-hidden="true">
+  <img class="app-icon-day" src="/icon/glow.svg" alt="" width={size} height={size} />
+  <img class="app-icon-night" src="/icon/night.svg" alt="" width={size} height={size} />
+  <img class="app-icon-suit" src="/icon/suit-256.webp" alt="" width={size} height={size} />
+</span>

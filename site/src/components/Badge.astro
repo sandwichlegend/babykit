@@ -1,0 +1,20 @@
+---
+import { SITE, copy } from "../data/site";
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const Tag = SITE.appStoreUrl ? "a" : "span";
+---
+
+<Tag href={SITE.appStoreUrl || undefined} class:list={["badge", { compact }]}>
+  <svg width="16" height="21" viewBox="0 0 16 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="13" height="18" rx="3.2"></rect>
+    <line x1="6.3" y1="4.4" x2="9.7" y2="4.4"></line>
+  </svg>
+  <span>
+    <small>{copy.chrome.comingSoonLine1}</small>
+    <strong>{copy.chrome.comingSoonLine2}</strong>
+  </span>
+</Tag>

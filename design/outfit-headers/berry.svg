@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 390 125">
+  <defs>
+    <linearGradient id="fruit" x2=".6" y2="1">
+      <stop stop-color="#ee817a"/>
+      <stop offset="1" stop-color="#c04246"/>
+    </linearGradient>
+    <pattern id="stitch" patternUnits="userSpaceOnUse" width="2.1" height="2.1" patternTransform="rotate(-32)">
+      <path stroke="#fff" stroke-width=".65" opacity=".42" d="M0 0V3"/>
+    </pattern>
+    <g id="flower">
+      <g fill="#fffdf2" stroke="#b9b494" stroke-width=".38">
+        <ellipse cy="-4.3" rx="2.85" ry="4"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(72)"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(144)"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(216)"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(288)"/>
+      </g>
+      <circle r="2.6" fill="#edb04a"/>
+    </g>
+    <g id="sprig">
+      <path d="M-1 8Q1 -3 7 -6" stroke="#60947d" fill="none" stroke-width="1.4"/>
+      <path d="M1 3Q-8 0 -6 -6Q-1 -6 1 3M2 0Q6 -9 11 -7Q11 -1 2 0" fill="#74a187"/>
+    </g>
+    <g id="berry">
+      <path id="berryshape" d="M-12 -2C-15 -13 -5 -14 0 -11C8 -15 15 -10 12 -2Q8 11 0 14Q-8 11 -12 -2" fill="url(#fruit)" stroke="#a5363c"/>
+      <use xlink:href="#berryshape" fill="url(#stitch)" stroke="#ffc6a3" stroke-width=".75" stroke-dasharray="2 1.6"/>
+      <path d="M-10 -12Q-7 -16 -2 -13L-3 -17L0 -18L2 -13Q7 -16 10 -11L4 -10L4 -6L-1 -10L-6 -7L-5 -11Z" fill="#467b57"/>
+      <path d="M-8 -6l1 2M-2 -5v2M6 -5l-1 2M-5 0l1 2M3 0v2M0 6v1" stroke="#ffe3a4" stroke-linecap="round" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <use xlink:href="#berry" transform="translate(134 84) rotate(-6)"/>
+  <use xlink:href="#berry" transform="translate(284 77) rotate(10) scale(-0.944 0.944)"/>
+  <use xlink:href="#sprig" transform="translate(104 102) scale(1.05 1.05)"/>
+  <use xlink:href="#flower" transform="translate(159 63) scale(0.72 0.72)"/>
+  <use xlink:href="#flower" transform="translate(254 97) scale(0.83 0.83)"/>
+  <use xlink:href="#sprig" transform="translate(310 59) rotate(15) scale(0.94 0.94)"/>
+  <use xlink:href="#flower" transform="translate(108 59) scale(0.62 0.62)"/>
+  <use xlink:href="#sprig" transform="translate(39 51) rotate(-14) scale(0.77 0.77)"/>
+</svg>

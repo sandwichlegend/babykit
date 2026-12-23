@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "sherpa.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "sherpa@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "sherpa@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

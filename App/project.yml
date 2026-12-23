@@ -1,0 +1,233 @@
+name: babylog
+options:
+  createIntermediateGroups: true
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "26.0"
+configs:
+  Debug: debug
+  Release: release
+  DevDebug: debug
+  DevRelease: release
+configFiles:
+  Debug: Config/Channels/Prod.xcconfig
+  Release: Config/Channels/Prod.xcconfig
+  DevDebug: Config/Channels/Dev.xcconfig
+  DevRelease: Config/Channels/Dev.xcconfig
+packages:
+  Babylog:
+    path: ..
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing
+    exactVersion: 1.19.7
+targets:
+  babylog:
+    type: application
+    platform: iOS
+    sources:
+      - iOS
+      - path: ../LICENSE
+        buildPhase: resources
+      - path: ../NOTICE
+        buildPhase: resources
+      - path: ../docs/legal/terms-of-use.md
+        buildPhase: resources
+      - path: ../docs/legal/privacy-policy.md
+        buildPhase: resources
+      - Shared
+      # Settings → Watch draws the Watch's own Home Screen.
+      - Watch/WatchHomePage.swift
+      - Watch/WatchShared.swift
+    dependencies:
+      - package: Babylog
+        product: BabylogCore
+      - package: Babylog
+        product: BabylogSync
+      - package: Babylog
+        product: BabylogWatchCore
+      - target: BabylogWidgets
+      - target: BabylogWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID)
+        INFOPLIST_FILE: iOS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: iOS/babylog.entitlements
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_APPICON_NAME: $(BABYLOG_APP_ICON)
+  BabylogWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+      - iOS/Localizable.xcstrings
+    dependencies:
+      - package: Babylog
+        product: BabylogCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID).widgets
+        INFOPLIST_FILE: Widgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widgets/BabylogWidgets.entitlements
+  BabylogWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "26.0"
+    sources:
+      - Watch
+      - Widgets/PrivacyInfo.xcprivacy
+      - Shared/AnimatedGlyphs.swift
+      - Shared/AppConfig.swift
+      - Shared/AppGroup.swift
+      - Shared/KindStyle.swift
+      - Shared/UnitFormatting.swift
+      - Shared/KindIcons.xcassets
+    dependencies:
+      - package: Babylog
+        product: BabylogCore
+      - package: Babylog
+        product: BabylogWatchCore
+      - target: BabylogWatchWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID).watchkitapp
+        INFOPLIST_FILE: Watch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Watch/BabylogWatch.entitlements
+        TARGETED_DEVICE_FAMILY: 4
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: YES
+  BabylogWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "26.0"
+    sources:
+      - WatchWidgets
+      - Watch/WatchShared.swift
+      - Widgets/OpenAppWidget.swift
+      - Widgets/PrivacyInfo.xcprivacy
+      - Shared/AppConfig.swift
+      - Shared/AppGroup.swift
+      - Shared/KindStyle.swift
+      - Shared/KindIcons.xcassets
+    dependencies:
+      - package: Babylog
+        product: BabylogCore
+      - package: Babylog
+        product: BabylogWatchCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID).watchkitapp.widgets
+        INFOPLIST_FILE: WatchWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: WatchWidgets/BabylogWatchWidgets.entitlements
+        TARGETED_DEVICE_FAMILY: 4
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        SKIP_INSTALL: YES
+  BabylogAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: babylog
+      - package: Babylog
+        product: BabylogCore
+      - package: Babylog
+        product: BabylogSync
+      - package: Babylog
+        product: BabylogWatchCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID).app-tests
+  BabylogSnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SnapshotTests
+        excludes:
+          - "**/__Snapshots__"
+    dependencies:
+      - target: babylog
+      - package: SnapshotTesting
+      - package: Babylog
+        product: BabylogWatchCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID).snapshot-tests
+  BabylogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        excludes:
+          - Info.plist
+    dependencies:
+      - target: babylog
+      - package: Babylog
+        product: BabylogCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BABYLOG_BUNDLE_ID).uitests
+        INFOPLIST_FILE: UITests/Info.plist
+        TEST_TARGET_NAME: babylog
+schemes:
+  babylog:
+    build:
+      targets:
+        babylog: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  babylog-dev:
+    build:
+      targets:
+        babylog: all
+        BabylogAppTests: [test]
+        BabylogUITests: [test]
+    run:
+      config: DevDebug
+    test:
+      config: DevDebug
+      targets:
+        - BabylogAppTests
+        - BabylogUITests
+    profile:
+      config: DevRelease
+    analyze:
+      config: DevDebug
+    archive:
+      config: DevRelease
+  BabylogWatch:
+    build:
+      targets:
+        BabylogWatch: all
+    run:
+      config: DevDebug
+    profile:
+      config: DevRelease
+    analyze:
+      config: DevDebug
+    archive:
+      config: DevRelease
+  BabylogSnapshotTests:
+    build:
+      targets:
+        babylog: all
+        BabylogSnapshotTests: [test]
+    test:
+      config: Debug
+      language: en
+      region: US
+      targets:
+        - BabylogSnapshotTests
+      environmentVariables:
+        TZ: America/Los_Angeles

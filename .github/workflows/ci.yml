@@ -1,0 +1,72 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+
+jobs:
+  fast:
+    name: Fast checks
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/lint.sh
+      - run: scripts/test.sh --swift-only
+      - name: Verify CloudKit schema and Lock Screen evidence
+        run: |
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            scripts/check-cloudkit-schema.sh "$BASE"
+            scripts/check-lock-screen-glance.sh "$BASE"
+            scripts/lock-screen-glance-test.sh "$BASE"
+          else
+            scripts/check-cloudkit-schema.sh HEAD
+          fi
+      - name: Test release safeguards with simulated uploads
+        run: |
+          scripts/nightly-archive-test.sh
+
+  app:
+    name: App tests
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: brew list --versions xcodegen || brew install xcodegen
+      - name: Build and run BabylogAppTests on Dev and build Watch
+        run: scripts/test.sh --xcode-only --dev
+      - name: Run affected UI tests on PRs and deferred tests on main
+        run: |
+          tests=(--test-without-building)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            tests+=(--affected-since "$BASE")
+          elif [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            tests+=(--deferred-since "$BASE" --strict-base)
+          else
+            tests+=(--smoke)
+          fi
+          scripts/e2e-test.sh "${tests[@]}"

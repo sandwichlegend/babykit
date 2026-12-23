@@ -1,0 +1,181 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "../styles/site.css";
+import AppIcon from "../components/AppIcon.astro";
+import Badge from "../components/Badge.astro";
+import Dock from "../components/Dock";
+import { copy } from "../data/site";
+import { OUTFITS, paletteCss, variantCss } from "../data/outfits";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const navLinks = [
+  ["/features", copy.chrome.navFeatures],
+  ["/automations", copy.chrome.navAutomations],
+  ["/privacy", copy.chrome.navPrivacy],
+  ["/support", copy.chrome.navSupport],
+] as const;
+const footerLinks = [
+  ...navLinks.slice(0, 3),
+  ["/terms", copy.chrome.navTerms],
+  ["/license", copy.chrome.navLicense],
+  ...navLinks.slice(3),
+] as const;
+const dockOutfits = OUTFITS.map(({ id, name, fabric, suit }) => ({ id, name, fabric, suit }));
+---
+
+<!doctype html>
+<html lang="en" data-outfit="standard" data-mode="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title} — {copy.chrome.brandName}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/icon/suit-64.png" />
+    <style is:inline set:html={`${paletteCss()}\n${variantCss()}`}></style>
+    <script is:inline>
+      // Runs before first paint, so the page never flashes the wrong Outfit or mode.
+      (function () {
+        var root = document.documentElement;
+        var outfits = ["standard", "duck", "cloud", "berry", "tulip"];
+        var outfit = "standard";
+        var mode = matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+        try {
+          var savedOutfit = localStorage.getItem("bk-outfit");
+          var savedMode = localStorage.getItem("bk-mode");
+          if (outfits.indexOf(savedOutfit) >= 0) outfit = savedOutfit;
+          if (savedMode === "day" || savedMode === "night") mode = savedMode;
+        } catch (e) {}
+        root.dataset.outfit = outfit;
+        root.dataset.mode = mode;
+        root.classList.add("js");
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+
+    <div class="atmos" aria-hidden="true">
+      <i class="orb orb-sky"></i>
+      <i class="orb orb-sun"></i>
+      <i class="orb orb-ground"></i>
+      <i class="orb orb-dye"></i>
+      <i class="atmos-print"></i>
+      <i class="atmos-weave"></i>
+      <i class="atmos-grid"></i>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner glass">
+        <a class="brand" href="/" aria-label={copy.chrome.brandName}>
+          <AppIcon size={32} />
+          <span>{copy.chrome.brandName}</span>
+        </a>
+        <nav class="topnav" aria-label="Primary">
+          {
+            navLinks.map(([href, label]) => (
+              <a href={href} aria-current={currentPath === href ? "page" : undefined}>
+                {currentPath === href && <i class="nav-pill" aria-hidden="true" />}
+                <span>{label}</span>
+              </a>
+            ))
+          }
+        </nav>
+        <Badge compact />
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="footer wrap">
+      <div class="footer-card glass">
+        <div>
+          <a href="/" class="brand">
+            <AppIcon size={28} />
+            <span>{copy.chrome.brandName}</span>
+          </a>
+          <p>{copy.chrome.footerTagline}</p>
+        </div>
+        <nav aria-label="Footer">
+          {footerLinks.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>
+      </div>
+    </footer>
+
+    <Dock client:load outfits={dockOutfits} />
+
+    <script>
+      import { getTheme, onTheme, setTheme } from "../lib/theme";
+      import type { Mode, OutfitId } from "../data/outfits";
+
+      // Outfit and Day/Night controls that live in the page rather than the Dock.
+      document.addEventListener("click", (e) => {
+        const btn = (e.target as Element).closest<HTMLElement>("[data-set-outfit], [data-set-mode]");
+        if (!btn) return;
+        const box = btn.getBoundingClientRect();
+        // A keyboard press reports 0,0, so fall back to the control's centre.
+        const origin = e.detail
+          ? { x: e.clientX, y: e.clientY }
+          : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        if (btn.dataset.setOutfit) void setTheme({ outfit: btn.dataset.setOutfit as OutfitId }, origin);
+        if (btn.dataset.setMode) void setTheme({ mode: btn.dataset.setMode as Mode }, origin);
+      });
+
+      const sync = () => {
+        const { outfit, mode } = getTheme();
+        document
+          .querySelectorAll<HTMLElement>("[data-set-outfit]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setOutfit === outfit)));
+        document
+          .querySelectorAll<HTMLElement>("[data-set-mode]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setMode === mode)));
+      };
+      sync();
+      onTheme(sync);
+
+      // Glass catches the light under the pointer.
+      document.addEventListener(
+        "pointermove",
+        (e) => {
+          if (e.pointerType !== "mouse") return;
+          const card = (e.target as Element).closest<HTMLElement>(".glass");
+          if (!card) return;
+          const box = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - box.left}px`);
+          card.style.setProperty("--my", `${e.clientY - box.top}px`);
+        },
+        { passive: true },
+      );
+
+      // Cards settle into place as they scroll in.
+      const cards = document.querySelectorAll<HTMLElement>(".reveal");
+      if ("IntersectionObserver" in window) {
+        const seen = new IntersectionObserver(
+          (entries) => {
+            let order = 0;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              el.style.setProperty("--stagger", `${Math.min(order++, 6) * 60}ms`);
+              el.classList.add("in");
+              seen.unobserve(el);
+            }
+          },
+          { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
+        );
+        cards.forEach((el) => seen.observe(el));
+      } else {
+        cards.forEach((el) => el.classList.add("in"));
+      }
+    </script>
+  </body>
+</html>

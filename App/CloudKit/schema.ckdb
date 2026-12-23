@@ -1,0 +1,241 @@
+DEFINE SCHEMA
+
+    RECORD TYPE Baby (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        birthDate       ENCRYPTED DOUBLE,
+        dueDate             DOUBLE,
+        encryptedAvatar     ENCRYPTED BYTES,
+        encryptedBirthTime  ENCRYPTED INT64,
+        encryptedEmojiColor ENCRYPTED STRING,
+        fieldStamps         BYTES,
+        name            ENCRYPTED STRING,
+        sex             STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE CustomCategory (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        deletedAt       DOUBLE,
+        fieldStamps     BYTES,
+        mode            STRING,
+        name            STRING,
+        timerLimit      DOUBLE,
+        tracksNumber    INT64,
+        unit            STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE DefaultDose (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        amount          DOUBLE,
+        babyID          STRING,
+        fieldStamps     BYTES,
+        medicationID    STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE EditChange (
+        "___createTime"   TIMESTAMP,
+        "___createdBy"    REFERENCE,
+        "___etag"         STRING,
+        "___modTime"      TIMESTAMP,
+        "___modifiedBy"   REFERENCE,
+        "___recordID"     REFERENCE QUERYABLE,
+        editedAt          DOUBLE,
+        editedBy          STRING,
+        editedByName      STRING,
+        encryptedDiffs    ENCRYPTED BYTES,
+        fieldStamps       BYTES,
+        plainDiffs        BYTES,
+        targetID          STRING,
+        targetKind        STRING,
+        targetSecondaryID STRING,
+        undoOf            STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Entry (
+        "___createTime"  TIMESTAMP,
+        "___createdBy"   REFERENCE,
+        "___etag"        STRING,
+        "___modTime"     TIMESTAMP,
+        "___modifiedBy"  REFERENCE,
+        "___recordID"    REFERENCE QUERYABLE,
+        babyID           STRING,
+        bottleAmount     DOUBLE,
+        bottleContents   STRING,
+        bottleEnd        DOUBLE,
+        bottleStart      DOUBLE,
+        checkInDismissedFor DOUBLE,
+        createdAt        DOUBLE,
+        customCategoryID STRING,
+        customMode       STRING,
+        customValue      DOUBLE,
+        deletedAt        DOUBLE,
+        deletedBy        STRING,
+        diaperContents   STRING,
+        doseAmount       DOUBLE,
+        endedAt          DOUBLE,
+        fieldStamps      BYTES,
+        isImported       INT64,
+        kind             STRING,
+        lastEditedBy     STRING,
+        loggedBy         STRING,
+        measurementKind  STRING,
+        measurementValue DOUBLE,
+        medicationID     STRING,
+        notes            ENCRYPTED STRING,
+        pumpedBoth       DOUBLE,
+        pumpedLeft       DOUBLE,
+        pumpedRight      DOUBLE,
+        sides            BYTES,
+        sleepLocation    STRING,
+        startedAt        DOUBLE,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Family (
+        "___createTime"       TIMESTAMP,
+        "___createdBy"        REFERENCE,
+        "___etag"             STRING,
+        "___modTime"          TIMESTAMP,
+        "___modifiedBy"       REFERENCE,
+        "___recordID"         REFERENCE QUERYABLE,
+        bottleContentsDefault STRING,
+        createdAt             DOUBLE,
+        diaperContentsDefault STRING,
+        fieldStamps           BYTES,
+        name                  STRING,
+        overnightEnd          INT64,
+        overnightStart        INT64,
+        ownerID               STRING,
+        timerLimitPumping     DOUBLE,
+        timerLimitSide        DOUBLE,
+        timerLimitSleep       DOUBLE,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Goal (
+        "___createTime"  TIMESTAMP,
+        "___createdBy"   REFERENCE,
+        "___etag"        STRING,
+        "___modTime"     TIMESTAMP,
+        "___modifiedBy"  REFERENCE,
+        "___recordID"    REFERENCE QUERYABLE,
+        archivedAt       DOUBLE,
+        babyID           STRING,
+        createdAt        DOUBLE,
+        customCategoryID STRING,
+        fieldStamps      BYTES,
+        filter           STRING,
+        metric           STRING,
+        name             ENCRYPTED STRING,
+        presetGroupID    STRING,
+        presetKind       STRING,
+        schedule         BYTES,
+        subjectKind      STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Medication (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        archivedAt      DOUBLE,
+        fieldStamps     BYTES,
+        name            ENCRYPTED STRING,
+        symbol          STRING,
+        unit            STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Member (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        displayName     STRING,
+        fieldStamps     BYTES,
+        role            STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE PendingRole (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        fieldStamps     BYTES,
+        role            STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Users (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE,
+        roles           LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE "cloudkit.share" (
+        "___createTime"               TIMESTAMP,
+        "___createdBy"                REFERENCE,
+        "___etag"                     STRING,
+        "___modTime"                  TIMESTAMP,
+        "___modifiedBy"               REFERENCE,
+        "___recordID"                 REFERENCE,
+        "cloudkit.thumbnailImageData" BYTES,
+        "cloudkit.title"              STRING,
+        "cloudkit.type"               STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+

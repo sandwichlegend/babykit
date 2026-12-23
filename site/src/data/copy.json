@@ -1,0 +1,318 @@
+{
+  "chrome": {
+    "brandName": "BabyKit",
+    "navFeatures": "Features",
+    "navAutomations": "Automations",
+    "navPrivacy": "Privacy",
+    "navTerms": "Terms",
+    "navLicense": "License",
+    "navSupport": "Support",
+    "comingSoonLine1": "Coming soon on",
+    "comingSoonLine2": "iPhone",
+    "footerTagline": "Open source. Built for iPhone first — Mac, iPad, Apple Watch, and CLI come next.",
+    "supportEmail": "support@babykit.app"
+  },
+  "home": {
+    "heroTitle": "A free baby tracker for the whole family.",
+    "heroSubtitle": "Caring for your newborn is stressful enough. BabyKit makes logging feeds, sleep, diapers, and all the essentials effortless. Share the log with your partner or nanny through iCloud, with no BabyKit account.",
+    "heroSecondaryCta": "See all features",
+    "trackHeading": "Track everything in one place",
+    "trackIntro": "Open the app, log what just happened, and put your phone back down. Every screen is built around quick entry and clear daily totals.",
+    "trackTabs": [
+      {
+        "id": "feeds",
+        "label": "Feeds & timers",
+        "screen": "breastfeed",
+        "heading": "Breastfeeds, bottles, and pumping",
+        "body": "Time each side during a breastfeed or pumping session, or log a moment without a timer. Bottle feeds remember your family's usual contents and last amount.",
+        "bullets": [
+          "Live Activity on the Lock Screen while a timer runs",
+          "Timers sync across users in real-time",
+          ""
+        ]
+      },
+      {
+        "id": "sleep",
+        "label": "Quick data entry",
+        "screen": "chapters",
+        "heading": "Quick actions, Siri, & widgets",
+        "body": "Designed for one-handed feeds and no-handed diaper changes, BabyKit makes entering (and editing) data a breeze.",
+        "bullets": [
+          "Customize quick actions to fit your current tracking needs",
+          "Start timers from Home & Lock Screen widgets, Siri, or the Action Button",
+          "Edit start and end times while a timer runs or after it finishes"
+        ]
+      },
+      {
+        "id": "goals",
+        "label": "Goals & charts",
+        "screen": "goals",
+        "heading": "Daily totals, goals, and patterns",
+        "body": "Check the last 24 hours and multi-day trends at a glance. Set custom goals or use the built-in templates",
+        "bullets": [
+          "Track daily milk averages, diaper counts, or overnight sleep stretches",
+          "Last 24 hours section for easy answers at pediatrician appointments",
+          "Newborn diaper chart that adjusts its wet and dirty targets day by day from birth."
+        ]
+      },
+      {
+        "id": "growth",
+        "label": "Growth",
+        "screen": "growth",
+        "heading": "WHO and CDC growth curves",
+        "body": "Log weight, height, and head circumference and see where each measurement lands on standard reference curves. WHO through 24 months, CDC after.",
+        "bullets": [
+          "Automatic corrected age for premies",
+          "Switch metric or US units anytime per member",
+          "Export clean CSV tables"
+        ]
+      },
+      {
+        "id": "medications",
+        "label": "Medications",
+        "screen": "dose",
+        "heading": "Medications and custom categories",
+        "body": "Add a medicine, vitamin, or supplement once with a default dose for each child in your family. Track anything else, tummy time, temperature, or baths, with custom categories.",
+        "bullets": [
+          "Per-baby default doses with custom units and icons",
+          "Archive finished courses while keeping full dose history",
+          "Add notes to any entry or log standalone notes"
+        ]
+      }
+    ],
+    "goals": {
+      "heading": "Goals that follow your plan",
+      "body": "Count newborn diapers in the first week home, step bottle amounts down day by day, or keep pumping inside a daily range. BabyKit tracks today's progress and shows what changes tomorrow.",
+      "cards": [
+        {
+          "kind": "diaper",
+          "title": "Newborn diaper chart",
+          "body": "Follows the hospital's wet and dirty minimums from Day 1, stepping up automatically as your baby gets older."
+        },
+        {
+          "kind": "ramp",
+          "title": "Ramp-ups and ramp-downs",
+          "body": "Set a custom day-by-day schedule for bottles or pumping. See today's progress bar and tomorrow's target at a glance."
+        },
+        {
+          "kind": "range",
+          "title": "Ranges and chart lines",
+          "body": "Set a daily minimum, maximum, min-to-max range, or 7-day average—and plot every target line right onto your daily charts."
+        }
+      ]
+    },
+    "outfitsHeading": "Custom outfits",
+    "outfitsBody": "Pick a look for your iPhone and widgets. Classic Liquid Glass or a printed cotton fabric. Your choice stays on your device, so everyone in your Family can pick their own.",
+    "shareHeading": "Share securely with family and caregivers",
+    "shareBody": "Invite a partner, nanny, or grandparent with an iCloud link. Track one baby or several in the same family, with every entry showing who logged it.",
+    "shareRoles": {
+      "parentTitle": "Parents",
+      "parentBody": "Full control over the family: manage babies, settings, family defaults, imports, exports, and who is invited.",
+      "parentItems": [
+        "Invite, remove, promote, or demote members",
+        "Restore or undo any member's changes",
+        "Export CSV spreadsheets and full family archives"
+      ],
+      "caregiverTitle": "Caregivers",
+      "caregiverBody": "Everything a nanny or grandparent needs day to day, without the risk of changing family settings or losing history.",
+      "caregiverItems": [
+        "Log and edit any entry, and manage medications and goals",
+        "Delete or undo only the entries they logged themselves",
+        "Can't change babies, family settings, members, or exports"
+      ]
+    },
+    "shareSafetyNote": "Edit history covers up to 30 days of changes with one-tap Undo, and deleted entries stay in Trash for 7 days.",
+    "closingHeading": "Free, open source, and yours to keep.",
+    "closingBody": "Other baby trackers charge a subscription or store your family's log on someone else's servers. BabyKit is free with no paywalls or ads and runs no servers of its own. Your Family's log stays on Members' devices and syncs through the Family owner's private iCloud database. Parents can export it to CSV or a complete restorable archive anytime, or import history from other apps.",
+    "closingPrivacyLink": "Read the privacy policy",
+    "closingFeaturesLink": "Browse all features"
+  },
+  "features": {
+    "title": "Everything BabyKit tracks",
+    "intro": "Built for one baby or several. Every family member sees what happened, when it happened, and who logged it.",
+    "sections": [
+      {
+        "id": "feeds",
+        "jumpLabel": "Feeds",
+        "screen": "breastfeed",
+        "heading": "Feeds and pumping",
+        "blocks": [
+          {
+            "subheading": "Breastfeeding",
+            "body": "Time each side and switch within one feed, or log a moment with no duration. Fix start and end times while a feed runs or after it ends. Back after a burp? Continue an ended feed within 30 minutes and the break won't count."
+          },
+          {
+            "subheading": "Bottle feeding",
+            "body": "Record amount and contents. Breast milk, formula, or mixed. Set your family's usual contents once, and each new bottle starts at your last logged amount."
+          },
+          {
+            "subheading": "Pumping",
+            "body": "Time left, right, or both breasts at once with optional amounts."
+          }
+        ]
+      },
+      {
+        "id": "sleep-diapers",
+        "jumpLabel": "Sleep & diapers",
+        "screen": "goals",
+        "heading": "Sleep, diapers, and goals",
+        "blocks": [
+          {
+            "subheading": "Sleep and Overnight",
+            "body": "Time naps and night sleep with an optional location."
+          },
+          {
+            "subheading": "Diapers and Goals",
+            "body": "Log wet, dirty, or mixed diapers. Set steady daily minimums, maximums, min-to-max ranges, or custom day-by-day schedules like a bottle ramp-down—and see every target line right on your daily charts.\n\nOptionally turn on the age-stepped newborn diaper chart that advances wet and dirty targets day by day from birth."
+          },
+          {
+            "subheading": "Medications",
+            "body": "Set up a medication, vitamin, or supplement once with a default dose per baby. Archive finished courses to clear them from logging while keeping every past dose in history."
+          }
+        ]
+      },
+      {
+        "id": "growth-insights",
+        "jumpLabel": "Growth & Ask",
+        "screen": "growth",
+        "heading": "Growth curves, Highlights, and Ask",
+        "blocks": [
+          {
+            "subheading": "WHO and CDC percentiles",
+            "body": "Record weight, height, and head circumference and plot percentiles on WHO curves through 24 months and CDC curves after. Babies born more than 3 weeks early are charted by corrected age until 24 months."
+          },
+          {
+            "subheading": "Highlights and Ask",
+            "body": "Highlights point out trends and changes in your log, calculated on your device.\n\nOn devices with Apple Intelligence, Ask answers questions about one baby's log and notes. It can't change your log, and BabyKit discards the conversation when you close it."
+          }
+        ]
+      },
+      {
+        "id": "everyday",
+        "jumpLabel": "Everyday speed",
+        "screen": "chapters",
+        "heading": "Fast logging",
+        "blocks": [
+          {
+            "subheading": "Quick actions, widgets, and Siri",
+            "body": "Pin the actions you use most to the Home Screen. Tap for details or long-press to start a timer or log right away. Log from Home & Lock Screen widgets, Live Activities, Siri, or the Action Button."
+          },
+          {
+            "subheading": "Chapters and Custom categories",
+            "body": "Turn on Chapters to split each day at every sleep, feed, or pumping session and fold what happened in between into one awake stretch. Add custom categories for tummy time, temperature, or anything else."
+          },
+          {
+            "subheading": "Timer limits",
+            "body": "Left a timer running? BabyKit checks in after 45 minutes on a side by default, and your family can adjust the limit for each timed kind."
+          }
+        ]
+      },
+      {
+        "id": "family-data",
+        "jumpLabel": "Family & data",
+        "screen": "family",
+        "heading": "Sharing, safety, and data ownership",
+        "blocks": [
+          {
+            "subheading": "iCloud sharing with roles",
+            "body": "Invite a partner, nanny, or grandparent with an iCloud link. The log syncs through the Family owner's private iCloud database. Parents manage babies, settings, members, and exports; Caregivers log and edit entries and delete only their own."
+          },
+          {
+            "subheading": "Edit history and Trash",
+            "body": "See up to 30 days of changes across entries, medications, and default doses with one-tap Undo. Deleted entries stay in Trash for 7 days."
+          },
+          {
+            "subheading": "Export and Import",
+            "body": "Parents can export spreadsheet-ready CSV files alongside a complete archive BabyKit can restore. Exported copies stay wherever you save them, even after a Member leaves. Moving from another app? Import your data without duplicating existing entries."
+          }
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "siteSections": [
+      {
+        "heading": "This website",
+        "body": [
+          "This section covers babykit.app only, not the app. The site uses Cloudflare Web Analytics to see which pages are viewed, which sites link here, which browsers people use, and how fast pages load. The analytics set no cookies and store nothing in your browser.",
+          "If you pick an Outfit or Day/Night, your browser saves that choice so the site looks the same next time. It isn't sent to us, and clearing the site's data removes it.",
+          "Cloudflare also hosts the site, so it receives your IP address to deliver each page."
+        ]
+      },
+      {
+        "heading": "Contact",
+        "body": [
+          "Questions about privacy? Email support@babykit.app."
+        ]
+      }
+    ]
+  },
+  "support": {
+    "title": "Support & FAQ",
+    "intro": "Answers to the most common questions about BabyKit. Need help with something else? Reach out anytime.",
+    "faqs": [
+      {
+        "q": "How do I share a baby's log with my partner or nanny?",
+        "a": "Open Settings → Family and send an iCloud invite link. Pick whether they join as a Parent (full access to babies, settings, members, and exports) or a Caregiver (can log and edit entries, manage medications and goals, and delete only their own entries)."
+      },
+      {
+        "q": "Does everyone in my family need an iPhone?",
+        "a": "Yes, BabyKit syncs through Apple iCloud, so every member needs an Apple account on an iPhone."
+      },
+      {
+        "q": "How do I export my data or switch from another app?",
+        "a": "Parents can export anytime from Settings → Data. Each export includes CSV spreadsheets for your pediatrician or Excel plus one complete archive BabyKit can restore. To bring over history from another app, choose Import in Settings → Data. Importing the same file twice won't create duplicates. An export is your own copy, so BabyKit can't delete or update it later."
+      },
+      {
+        "q": "What if someone edits or deletes an entry by mistake?",
+        "a": "Deleted entries stay in Trash for 7 days. Every edit to an ended entry, medication, or default dose is recorded in Edit history for up to 30 days. Parents can undo anyone's change and Caregivers can undo their own."
+      },
+      {
+        "q": "Where is my family's log stored?",
+        "a": "On each Member's device. With iCloud, it syncs through the Family owner's private iCloud database, which is shared with the Members they invite. BabyKit has no server and never receives your log. Preferences such as Quick actions and Appearance stay on your device and don't sync."
+      },
+      {
+        "q": "How do I delete my data?",
+        "a": "In Settings → Family, a Member can leave to remove the Family from their device. The owner can delete the Family for everyone, including its iCloud data. Deleting the app alone doesn't delete the Family from iCloud, and exported copies stay wherever they were saved."
+      },
+      {
+        "q": "Does Ask send my log to the cloud?",
+        "a": "Ask runs on this iPhone or on Apple's Private Cloud Compute, which you can turn off anytime with On-Device Only in Settings. Nothing goes to a BabyKit server, and closing Ask forgets the conversation."
+      },
+      {
+        "q": "Is BabyKit really free?",
+        "a": "Yes. Every feature is included with no subscription, no paywall, and no ads."
+      },
+      {
+        "q": "How do I get in touch?",
+        "a": "Email support@babykit.app with your iOS version and what happened, and we'll get back to you."
+      }
+    ]
+  },
+  "terms": {
+    "relatedHeading": "Read more",
+    "related": [
+      {
+        "label": "MIT License and third-party notices",
+        "href": "/license"
+      },
+      {
+        "label": "Apple's standard end user license agreement",
+        "href": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+      },
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy"
+      }
+    ]
+  },
+  "license": {
+    "title": "License and notices",
+    "intro": "BabyKit's source code uses the MIT License. The LunIcons artwork has its own license."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There's nothing at this address. It may have moved.",
+    "home": "Go to the homepage"
+  }
+}

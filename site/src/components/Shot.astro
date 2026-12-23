@@ -1,0 +1,16 @@
+---
+import { Device } from "./Device";
+import { shot, type DeviceKind } from "../lib/shots";
+
+interface Props {
+  device?: DeviceKind;
+  screen: string;
+  alt: string;
+  class?: string;
+  width?: string;
+}
+const { device = "iphone", screen, alt, class: className, width } = Astro.props;
+const resolved = await shot(device, screen, alt);
+---
+
+<Device shot={resolved} className={className} style={width ? { "--w": width } : undefined} />

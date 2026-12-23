@@ -1,0 +1,11 @@
+#include "../Base.xcconfig"
+
+BABYLOG_CHANNEL = prod
+BABYLOG_BUNDLE_ID = com.sandwichlegend.babykit
+BABYLOG_DISPLAY_NAME = BabyKit
+BABYLOG_APP_ICON = AppIcon
+BABYLOG_URL_SCHEME = babykit
+BABYLOG_APP_GROUP = group.com.sandwichlegend.babykit
+BABYLOG_ICLOUD_CONTAINER = iCloud.com.sandwichlegend.babykit
+
+#include? "../Local.xcconfig"

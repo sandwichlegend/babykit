@@ -1,0 +1,3005 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "${activity} for ${baby}" : {
+
+    },
+    "${baby}" : {
+
+    },
+    "%@" : {
+
+    },
+    "%@ %@" : {
+      "comment" : "A value and its unit symbol",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ %@ %@ %@ %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ %3$@ %4$@ %5$@ %6$@"
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "comment" : "The dashed line's axis, such as Avg per feed (min)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ / day" : {
+      "comment" : "A unit per day, such as fl oz / day"
+    },
+    "%@ Side" : {
+
+    },
+    "%@ ago" : {
+
+    },
+    "%@ ago · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ ago · %2$@"
+          }
+        }
+      }
+    },
+    "%@ has no Default dose of %@. Give an amount, or set one in BabyKit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no Default dose of %2$@. Give an amount, or set one in BabyKit."
+          }
+        }
+      }
+    },
+    "%@ is Archived. Bring it back in Settings to log a Dose." : {
+
+    },
+    "%@ max" : {
+
+    },
+    "%@ min" : {
+
+    },
+    "%@ per day" : {
+      "comment" : "A unit, such as ml, plotted per day"
+    },
+    "%@ percentile" : {
+      "comment" : "A growth Percentile, such as 45th percentile"
+    },
+    "%@ running" : {
+
+    },
+    "%@ so far" : {
+      "comment" : "A running feed's time, such as 12m so far"
+    },
+    "%@ was born more than 3 weeks early, so growth is charted by Corrected age until 24 months." : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ by age" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ by age"
+          }
+        }
+      }
+    },
+    "%@ · avg %@" : {
+      "comment" : "A day and its average per feed, such as 12/9 · avg 14m",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · avg %2$@"
+          }
+        }
+      }
+    },
+    "%@ · in %@ · out %@" : {
+      "comment" : "A day's milk pumped in and fed out, such as 12/9 · in 7.8 · out 4.1",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · in %2$@ · out %3$@"
+          }
+        }
+      }
+    },
+    "%@ · in %@ · out %@ · net %@" : {
+      "comment" : "A day's milk pumped in, fed out, and net, such as 12/9 · in 7.8 · out 4.1 · net +3.7",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · in %2$@ · out %3$@ · net %4$@"
+          }
+        }
+      }
+    },
+    "%@ – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@"
+          }
+        }
+      }
+    },
+    "%@ → %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "%@%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@%3$@"
+          }
+        }
+      }
+    },
+    "%@'s Sleep is already running." : {
+
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@, ^[%lld Entry](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, ^[%3$lld Entry](inflect: true)"
+          }
+        }
+      }
+    },
+    "%@, animating" : {
+
+    },
+    "%@, row %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, row %2$lld"
+          }
+        }
+      }
+    },
+    "%@, static" : {
+
+    },
+    "%@: %@ to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@ to %3$@"
+          }
+        }
+      }
+    },
+    "%@: ^[%lld Entry](inflect: true) to import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: ^[%2$lld Entry](inflect: true) to import"
+          }
+        }
+      }
+    },
+    "%@: in %@, out %@, net %@, 7-day average %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: in %2$@, out %3$@, net %4$@, 7-day average %5$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld Breastfeeds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Breastfeed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Breastfeeds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld already here" : {
+
+    },
+    "%lld already imported" : {
+
+    },
+    "%lld days" : {
+
+    },
+    "%lld h" : {
+
+    },
+    "%lld lb %@ oz" : {
+      "comment" : "A weight in pounds and ounces",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld lb %2$@ oz"
+          }
+        }
+      }
+    },
+    "%lld m" : {
+
+    },
+    "%lld min" : {
+
+    },
+    "%lld min ago" : {
+
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld, %3$@"
+          }
+        }
+      }
+    },
+    "%lld wet · %lld dirty · %lld mixed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld wet · %2$lld dirty · %3$lld mixed"
+          }
+        }
+      }
+    },
+    "%lld with no amount" : {
+
+    },
+    "%lld-day avg" : {
+
+    },
+    "%lld-day avg to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld-day avg to %2$@"
+          }
+        }
+      }
+    },
+    "/ day" : {
+
+    },
+    "0" : {
+
+    },
+    "24 hours to %@" : {
+
+    },
+    "7d avg" : {
+
+    },
+    "A %@ is already running" : {
+
+    },
+    "A Custom category" : {
+
+    },
+    "A Default dose must be more than zero. Leave it empty for none." : {
+
+    },
+    "A Medication" : {
+
+    },
+    "A Medication with Doses can't be deleted. Archive it instead." : {
+
+    },
+    "A Medication with Doses can't be deleted. Archive it to stop logging it and keep its Doses in history." : {
+
+    },
+    "A Parent adds the Family's Babies. Once they do, you can start logging." : {
+
+    },
+    "A detail in this change was edited again since, so it can't be undone." : {
+
+    },
+    "A former Member" : {
+
+    },
+    "A single moment is logged at one time, like a dose of medicine. Timed runs a timer, like tummy time." : {
+
+    },
+    "A tap you feel when a timer starts or stops, an Entry is saved, or something needs a second look. Only for you, and only on this iPhone." : {
+
+    },
+    "About" : {
+
+    },
+    "AI can make mistakes" : {
+
+    },
+    "Above the 99th percentile" : {
+
+    },
+    "Action" : {
+
+    },
+    "Actions" : {
+
+    },
+    "Active" : {
+
+    },
+    "Activity" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add Baby" : {
+
+    },
+    "Add Custom Category" : {
+
+    },
+    "Add Goal" : {
+
+    },
+    "Add Measurement" : {
+
+    },
+    "Add Medication" : {
+
+    },
+    "Add Photo or Emoji" : {
+
+    },
+    "Add Quick actions" : {
+
+    },
+    "Add Side" : {
+
+    },
+    "Add a Baby in BabyKit" : {
+
+    },
+    "Add a Baby in BabyKit first." : {
+
+    },
+    "Add at least one Side." : {
+
+    },
+    "Add day" : {
+
+    },
+    "Added Babies: %@." : {
+
+    },
+    "Added Custom categories: %@." : {
+
+    },
+    "Added Medications: %@." : {
+
+    },
+    "Added ^[%lld Default dose](inflect: true)." : {
+
+    },
+    "Adds it to the Home Screen" : {
+
+    },
+    "Age" : {
+
+    },
+    "Age in months" : {
+
+    },
+    "Age-stepped" : {
+
+    },
+    "All actions" : {
+
+    },
+    "All symbols" : {
+
+    },
+    "Amber" : {
+
+    },
+    "Amount" : {
+
+    },
+    "An Entry" : {
+
+    },
+    "An Export can only be restored into a Family with no Babies or Medications yet." : {
+
+    },
+    "An end time comes before its start time." : {
+
+    },
+    "Animals & Nature" : {
+
+    },
+    "Any" : {
+
+    },
+    "Any contents" : {
+
+    },
+    "Appearance" : {
+
+    },
+    "Apple Intelligence" : {
+
+    },
+    "Applies to every Member in this Family. Drives Nap vs. Night sleep labels and Overnight Goals." : {
+
+    },
+    "Applies to every Member in this Family. Drives Nap vs. Night sleep labels and Overnight Goals. Only a Parent can change Overnight hours." : {
+
+    },
+    "Archive" : {
+
+    },
+    "Archive Medication" : {
+
+    },
+    "Archived" : {
+
+    },
+    "Archived Goals" : {
+
+    },
+    "Archived Medications can't be logged, but their Doses stay in history." : {
+
+    },
+    "Archiving keeps the Goal's history and takes it off Data." : {
+
+    },
+    "Ask runs on this iPhone or on Apple's Private Cloud Compute, which you can turn off anytime with On-Device Only in Settings. Nothing goes to a BabyKit server, and closing Ask forgets the conversation." : {
+
+    },
+    "Ask uses Apple Intelligence to answer questions about %@'s Entries. It only reads the log and can't change anything. Highlights on Data don't use Apple Intelligence." : {
+
+    },
+    "Ask" : {
+
+    },
+    "Ask about %@" : {
+
+    },
+    "Ask about %@'s log" : {
+
+    },
+    "Ask about feeds, sleep, diapers, growth, or notes." : {
+
+    },
+    "Ask about this" : {
+
+    },
+    "Ask's answers can miss context or get details wrong. Always check the logged numbers." : {
+
+    },
+    "Asleep %@" : {
+
+    },
+    "Asleep since %@" : {
+
+    },
+    "At a glance" : {
+
+    },
+    "At least" : {
+
+    },
+    "At most" : {
+
+    },
+    "Average" : {
+
+    },
+    "Average %@" : {
+
+    },
+    "Average amount each" : {
+
+    },
+    "Average each" : {
+
+    },
+    "Average per Side: %@" : {
+
+    },
+    "Average time each" : {
+
+    },
+    "Averaged over ^[%lld day](inflect: true)" : {
+
+    },
+    "Avg %@" : {
+
+    },
+    "Avg %@ timed" : {
+
+    },
+    "Avg / feed" : {
+
+    },
+    "Avg per feed" : {
+
+    },
+    "Avg per session" : {
+
+    },
+    "Avg time" : {
+
+    },
+    "Awake" : {
+
+    },
+    "Babies" : {
+
+    },
+    "Baby" : {
+
+    },
+    "BabyKit can import its own Export (a .zip or .json file) or a Mango export (a .zip file). That file is neither." : {
+
+    },
+    "BabyKit can't read %@ “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "BabyKit can't read %1$@ “%2$@”."
+          }
+        }
+      }
+    },
+    "BabyKit checks in when a timer runs past its limit. Off means no limit." : {
+
+    },
+    "BabyKit is provided “as is” without warranty. It does not provide medical advice, diagnosis, or treatment." : {
+
+    },
+    "Back" : {
+
+    },
+    "Bar = timed" : {
+
+    },
+    "Before the due date" : {
+
+    },
+    "Below the 1st percentile" : {
+
+    },
+    "Between feeds" : {
+
+    },
+    "Between sessions" : {
+
+    },
+    "Birth date" : {
+
+    },
+    "Birth time" : {
+
+    },
+    "Both" : {
+
+    },
+    "Both Sides" : {
+
+    },
+    "Both sides amount" : {
+
+    },
+    "Both sides are 0 seconds, so there's no feed time to import." : {
+
+    },
+    "Bottle" : {
+
+    },
+    "Bottle contents" : {
+
+    },
+    "Bottle feed" : {
+
+    },
+    "Bottle feeds" : {
+
+    },
+    "Bottle feeds averaging at least %@ a day" : {
+
+    },
+    "Breast milk" : {
+
+    },
+    "Breast milk · %@ per day" : {
+      "comment" : "Milk flow chart title, such as Breast milk · ml per day"
+    },
+    "Breastfeed" : {
+
+    },
+    "Breastfeeding" : {
+
+    },
+    "Breastfeeding %@ on the %@ Side." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Breastfeeding %1$@ on the %2$@ Side."
+          }
+        }
+      }
+    },
+    "Breastfeeding %@." : {
+
+    },
+    "Breastfeeds" : {
+
+    },
+    "Bring over a BabyKit or Mango export." : {
+
+    },
+    "Buttons for the Quick actions you choose. The large size adds the recent log." : {
+
+    },
+    "By" : {
+
+    },
+    "By tapping “I agree” you accept the Terms of Use, including the disclaimer and MIT License." : {
+
+    },
+    "Calendar day" : {
+
+    },
+    "Can't save" : {
+
+    },
+    "Can't undo" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Caregiver" : {
+
+    },
+    "Category" : {
+
+    },
+    "Change" : {
+
+    },
+    "Change File" : {
+
+    },
+    "Changed" : {
+
+    },
+    "Changes to Entries, Medications, and Default doses stay here for 30 days." : {
+
+    },
+    "Chapters" : {
+
+    },
+    "Check the last feed on your Lock Screen or log a bottle from your Home Screen." : {
+
+    },
+    "Checking" : {
+
+    },
+    "Checking %@'s log…" : {
+
+    },
+    "Choose" : {
+
+    },
+    "Choose Emoji" : {
+
+    },
+    "Choose File" : {
+
+    },
+    "Choose Photo" : {
+
+    },
+    "Choose a Baby" : {
+
+    },
+    "Choose a Baby and buttons" : {
+
+    },
+    "Choose a BabyKit Export (.zip or .json), or a zip of one Baby's data exported from Mango. Importing again skips what's already here." : {
+
+    },
+    "Choose an activity" : {
+
+    },
+    "Choose the Side to switch to." : {
+
+    },
+    "Collapse running timers" : {
+
+    },
+    "Collapsed" : {
+
+    },
+    "Comfortable" : {
+
+    },
+    "Compact" : {
+
+    },
+    "Completed" : {
+
+    },
+    "Contact" : {
+
+    },
+    "Contact a doctor for medical issues" : {
+
+    },
+    "Contents" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Continue Last Feed" : {
+
+    },
+    "Continue Last Pumping" : {
+
+    },
+    "Continue on %@" : {
+
+    },
+    "Continue starts a new Side. The break won’t count." : {
+
+    },
+    "Continue the last Pumping?" : {
+
+    },
+    "Continue the last feed?" : {
+
+    },
+    "Continue to MIT License" : {
+
+    },
+    "Continue to Privacy Policy" : {
+
+    },
+    "Control a timer" : {
+
+    },
+    "Coral" : {
+
+    },
+    "Corrected age" : {
+
+    },
+    "Couldn't import" : {
+
+    },
+    "Couldn't sync" : {
+
+    },
+    "Count" : {
+
+    },
+    "Count per day" : {
+
+    },
+    "Counts as" : {
+
+    },
+    "Crib" : {
+
+    },
+    "Custom" : {
+
+    },
+    "Custom Categories" : {
+
+    },
+    "Custom Goal" : {
+
+    },
+    "D" : {
+
+    },
+    "Daily" : {
+
+    },
+    "Daily average" : {
+
+    },
+    "Daily average amount" : {
+
+    },
+    "Daily average count" : {
+
+    },
+    "Daily average time" : {
+
+    },
+    "Daily average · Last %lld days" : {
+
+    },
+    "Daily milk average" : {
+
+    },
+    "Daily net" : {
+
+    },
+    "Daily net %@" : {
+
+    },
+    "Daily targets" : {
+
+    },
+    "Daily total (%@)" : {
+      "comment" : "The bars' axis, such as Daily total (min)"
+    },
+    "Data" : {
+
+    },
+    "Dates" : {
+
+    },
+    "Dates and values" : {
+
+    },
+    "Day" : {
+
+    },
+    "Day %lld" : {
+
+    },
+    "Day %lld+" : {
+
+    },
+    "Day 1–%lld" : {
+
+    },
+    "Day by day" : {
+
+    },
+    "Days" : {
+
+    },
+    "Days follow the calendar from the Birth date. Set a Birth time on the Baby for exact 24-hour blocks." : {
+
+    },
+    "Days of life" : {
+
+    },
+    "Day 1–%lld run in exact 24-hour blocks from the %@ Birth time. Later days follow the calendar." : {
+
+    },
+    "Daytime" : {
+
+    },
+    "Default" : {
+
+    },
+    "Default dose" : {
+
+    },
+    "Default dose for %@" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete %@?" : {
+
+    },
+    "Delete Category" : {
+
+    },
+    "Delete Entry" : {
+
+    },
+    "Delete Family" : {
+
+    },
+    "Delete Medication" : {
+
+    },
+    "Delete the Newborn diaper chart?" : {
+
+    },
+    "Delete this Family?" : {
+
+    },
+    "Delete this Goal?" : {
+
+    },
+    "Deleted %@" : {
+
+    },
+    "Deleted Entries stay here for 7 days. Parents can restore any of them; Caregivers can restore the ones they deleted." : {
+
+    },
+    "Detected a BabyKit Export." : {
+
+    },
+    "Detected a BabyKit Export. Family name and settings will be restored too." : {
+
+    },
+    "Detected a Mango export. Imported Entries are marked as imported, and importing again skips what's already here." : {
+
+    },
+    "Diaper" : {
+
+    },
+    "Diaper change" : {
+
+    },
+    "Diaper changes" : {
+
+    },
+    "Diaper contents" : {
+
+    },
+    "Diapers" : {
+
+    },
+    "Dirty" : {
+
+    },
+    "Dirty diapers" : {
+
+    },
+    "Discard" : {
+
+    },
+    "Discard this %@?" : {
+
+    },
+    "Discard your changes?" : {
+
+    },
+    "Dismiss hides this change on this iPhone only, and a further change or a reversal can still show. Highlights describe what was logged and aren't medical advice." : {
+
+    },
+    "Dismiss" : {
+
+    },
+    "Done" : {
+
+    },
+    "Dose" : {
+
+    },
+    "Dot = Moment" : {
+
+    },
+    "Dot = no amount" : {
+
+    },
+    "Due date" : {
+
+    },
+    "Each Baby in the file goes into the Baby you pick, or into a new Baby with the file's profile." : {
+
+    },
+    "Each Side" : {
+
+    },
+    "Earlier" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit %@" : {
+
+    },
+    "Edit Baby" : {
+
+    },
+    "Edit Custom Category" : {
+
+    },
+    "Edit Dirty diapers" : {
+
+    },
+    "Edit Goal" : {
+
+    },
+    "Edit History" : {
+
+    },
+    "Edit Medication" : {
+
+    },
+    "Edit Wet diapers" : {
+
+    },
+    "Edited by %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Edited by %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "End" : {
+
+    },
+    "End %@" : {
+
+    },
+    "End Breastfeed" : {
+
+    },
+    "End Feed" : {
+
+    },
+    "End Pumping" : {
+
+    },
+    "End Sleep" : {
+
+    },
+    "End after final day" : {
+
+    },
+    "End it and continue this one" : {
+
+    },
+    "End it and start a new one" : {
+
+    },
+    "Ended" : {
+
+    },
+    "Ended %@ ago" : {
+
+    },
+    "Ended %@'s Breastfeed." : {
+
+    },
+    "Ended %@'s Sleep." : {
+
+    },
+    "Ended Pumping." : {
+
+    },
+    "Ended. Tap a side to continue. The break won’t count." : {
+
+    },
+    "Ends" : {
+
+    },
+    "Ends Pumping if it's running, or starts it when none runs. A new one starts on the Side you choose, or on Both." : {
+
+    },
+    "Ends the running Breastfeed and its Side." : {
+
+    },
+    "Ends the running Breastfeed, or starts one when none runs. A new one starts on the Side you choose, or on the suggested next Side." : {
+
+    },
+    "Ends the running Sleep, or starts one when none runs." : {
+
+    },
+    "Entries from the last 7 days show up here." : {
+
+    },
+    "Entry" : {
+
+    },
+    "Entry color glow" : {
+
+    },
+    "Entry deleted" : {
+
+    },
+    "Every Baby and Entry in it is deleted for all Members, from every device and from iCloud. This can't be undone. Export a copy first." : {
+
+    },
+    "Every Baby and Entry in it is deleted from this iPhone. This can't be undone. Export a copy first." : {
+
+    },
+    "Ex: %@" : {
+
+    },
+    "Expanded" : {
+
+    },
+    "Export All Data" : {
+
+    },
+    "Export first" : {
+
+    },
+    "Export makes spreadsheet files and one complete file you can import back into BabyKit. Import accepts BabyKit or Mango exports." : {
+
+    },
+    "Family" : {
+
+    },
+    "Family defaults" : {
+
+    },
+    "Family name" : {
+
+    },
+    "Family owner" : {
+
+    },
+    "Family sharing uses iCloud. Every Member can read every Entry and Note." : {
+
+    },
+    "Fed by bottle" : {
+
+    },
+    "Fed by bottle %@" : {
+
+    },
+    "Feed end" : {
+
+    },
+    "Feed start" : {
+
+    },
+    "Feeding" : {
+
+    },
+    "Feeds" : {
+
+    },
+    "Fell asleep" : {
+
+    },
+    "Female" : {
+
+    },
+    "First 24 Hours" : {
+
+    },
+    "Flags" : {
+
+    },
+    "Food & Drink" : {
+
+    },
+    "For a Baby born early, growth is charted by Corrected age." : {
+
+    },
+    "For any health concern, contact %@'s pediatrician. In an emergency, call emergency services." : {
+
+    },
+    "Formula" : {
+
+    },
+    "From ^[%lld Entry](inflect: true)" : {
+
+    },
+    "Full Screen" : {
+
+    },
+    "Glyphs" : {
+
+    },
+    "Goal" : {
+
+    },
+    "Goal Deleted" : {
+
+    },
+    "Goal: %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Goal: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Goals" : {
+
+    },
+    "Gray lines show percentiles. WHO curves to 24 months, CDC after." : {
+
+    },
+    "Growth" : {
+
+    },
+    "Haptics" : {
+
+    },
+    "Head" : {
+
+    },
+    "Head circumference" : {
+
+    },
+    "Height" : {
+
+    },
+    "Hide" : {
+
+    },
+    "Highlight" : {
+
+    },
+    "Highlights and Ask only describe the Entries you've logged. They aren't medical advice or a diagnosis." : {
+
+    },
+    "History" : {
+
+    },
+    "Home" : {
+
+    },
+    "Hours" : {
+
+    },
+    "How entries appear inside each day on the Home Screen. Only for you, and only on this iPhone." : {
+
+    },
+    "hr" : {
+      "comment" : "Unit symbol for hours"
+    },
+    "I agree" : {
+
+    },
+    "I Understand & Enable" : {
+
+    },
+    "Icon" : {
+
+    },
+    "Icons" : {
+
+    },
+    "Imperial" : {
+
+    },
+    "Import" : {
+
+    },
+    "Import Data" : {
+
+    },
+    "Import into" : {
+
+    },
+    "Imported ^[%lld Entry](inflect: true)" : {
+
+    },
+    "In" : {
+
+    },
+    "In %@ · Out %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$@ · Out %2$@"
+          }
+        }
+      }
+    },
+    "In progress" : {
+
+    },
+    "In range" : {
+
+    },
+    "Indigo" : {
+
+    },
+    "Invite a Caregiver" : {
+
+    },
+    "Invite a Member" : {
+
+    },
+    "Invite a Parent" : {
+
+    },
+    "Invited" : {
+
+    },
+    "Invited · %@" : {
+
+    },
+    "Is %@ still asleep?" : {
+
+    },
+    "Is %@ still feeding?" : {
+
+    },
+    "Is %@'s timer still going?" : {
+
+    },
+    "It ended at %@." : {
+
+    },
+    "It has been running for %@." : {
+
+    },
+    "It leaves the Quick actions. Entries already logged stay in the log." : {
+
+    },
+    "Its Babies and Entries leave this iPhone. The Family stays with its other Members." : {
+
+    },
+    "Its Babies and Entries leave this iPhone. The Family stays with its other Members. Export a copy first if you want to keep one." : {
+
+    },
+    "Its history goes too. Entries stay in the log." : {
+
+    },
+    "Joining someone’s Family? Open the iCloud invitation they sent you." : {
+
+    },
+    "Just now" : {
+
+    },
+    "Just now · %@" : {
+
+    },
+    "Keep Apple Intelligence processing on this iPhone instead of Apple's Private Cloud Compute. Only for you, and only on this iPhone." : {
+
+    },
+    "Keep Editing" : {
+
+    },
+    "Keep it running" : {
+
+    },
+    "Keep widgets close" : {
+
+    },
+    "Kind" : {
+
+    },
+    "L" : {
+
+    },
+    "L %@ · R %@" : {
+      "comment" : "Each Side's total time, such as L 4h 20m · R 3h 10m",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "L %1$@ · R %2$@"
+          }
+        }
+      }
+    },
+    "L vs R" : {
+
+    },
+    "Largest" : {
+
+    },
+    "Last 24 hours" : {
+
+    },
+    "Last 4" : {
+
+    },
+    "Last Diaper" : {
+
+    },
+    "Last Diaper Change" : {
+
+    },
+    "Last Feed" : {
+
+    },
+    "Last edited by %@" : {
+
+    },
+    "Last given" : {
+
+    },
+    "Last night" : {
+
+    },
+    "Last session" : {
+
+    },
+    "Lavender" : {
+
+    },
+    "Leave Family" : {
+
+    },
+    "Leave this Family?" : {
+
+    },
+    "Left" : {
+
+    },
+    "Left %@, Right %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Left %1$@, Right %2$@"
+          }
+        }
+      }
+    },
+    "Left Side" : {
+
+    },
+    "Left amount" : {
+
+    },
+    "Length" : {
+
+    },
+    "Less" : {
+
+    },
+    "Let’s meet your baby" : {
+
+    },
+    "Lighting" : {
+
+    },
+    "Like the last one" : {
+
+    },
+    "Line" : {
+
+    },
+    "Lists & Charts" : {
+
+    },
+    "Location" : {
+
+    },
+    "Log" : {
+
+    },
+    "Log ${text} for ${baby}" : {
+
+    },
+    "Log %@" : {
+
+    },
+    "Log %@ now" : {
+
+    },
+    "Log Bottle" : {
+
+    },
+    "Log Bottle Feed" : {
+
+    },
+    "Log Custom Category" : {
+
+    },
+    "Log Default Dose" : {
+
+    },
+    "Log Diaper" : {
+
+    },
+    "Log Diaper Change" : {
+
+    },
+    "Log Dose" : {
+
+    },
+    "Log from Apple Watch" : {
+
+    },
+    "Log in a tap" : {
+
+    },
+    "Log Note" : {
+
+    },
+    "Log a Dose of ${medication} for ${baby}" : {
+
+    },
+    "Log anything" : {
+
+    },
+    "Log list" : {
+
+    },
+    "Log now" : {
+
+    },
+    "Logged %@ for %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logged %1$@ for %2$@."
+          }
+        }
+      }
+    },
+    "Logged %@ of %@ for %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logged %1$@ of %2$@ for %3$@."
+          }
+        }
+      }
+    },
+    "Logged a Bottle feed for %@." : {
+
+    },
+    "Logged a Diaper change for %@." : {
+
+    },
+    "Logged a note for %@." : {
+
+    },
+    "Logged by %@" : {
+
+    },
+    "Logged by %@, edited by %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logged by %1$@, edited by %2$@"
+          }
+        }
+      }
+    },
+    "Logging style" : {
+
+    },
+    "Logging style and timers" : {
+
+    },
+    "Logs a Bottle feed now. Without an amount, it uses the last Bottle feed's." : {
+
+    },
+    "Logs a Diaper change for the Baby the app last showed." : {
+
+    },
+    "Logs a Dose of a Medication now. Without an amount, it uses the Baby's Default dose, and never guesses one." : {
+
+    },
+    "Logs a Note now, for anything worth remembering that fits no other kind." : {
+
+    },
+    "Longest" : {
+
+    },
+    "Longest Sleep each Overnight, at least %@" : {
+
+    },
+    "Longest stretch" : {
+
+    },
+    "Male" : {
+
+    },
+    "Measure" : {
+
+    },
+    "Measure by" : {
+
+    },
+    "Measurement" : {
+
+    },
+    "Measurements" : {
+
+    },
+    "Measures" : {
+
+    },
+    "Medication" : {
+
+    },
+    "Medications" : {
+
+    },
+    "Medications are shared with everyone in the Family. Each Baby has their own Default dose." : {
+
+    },
+    "Member" : {
+
+    },
+    "Members" : {
+
+    },
+    "Met" : {
+
+    },
+    "Metric" : {
+
+    },
+    "Milk" : {
+
+    },
+    "Milk flow" : {
+
+    },
+    "min" : {
+      "comment" : "Unit symbol for minutes"
+    },
+    "Mint" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "MIT License" : {
+
+    },
+    "Mixed" : {
+
+    },
+    "Mixed %@" : {
+
+    },
+    "Mixed bottles count in full." : {
+
+    },
+    "Moment" : {
+
+    },
+    "More" : {
+
+    },
+    "More Quick actions" : {
+
+    },
+    "Move and Scale" : {
+
+    },
+    "Moving the start moves every day's target with it. The end date is the last day that counts." : {
+
+    },
+    "My Family" : {
+
+    },
+    "Name" : {
+
+    },
+    "Name, birth date, and sex are required before importing into a new Baby." : {
+
+    },
+    "Nap" : {
+
+    },
+    "Net" : {
+
+    },
+    "Net %@ · 7d avg %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Net %1$@ · 7d avg %2$@"
+          }
+        }
+      }
+    },
+    "Net / day" : {
+
+    },
+    "Neutral" : {
+
+    },
+    "New Baby" : {
+
+    },
+    "New Baby profile" : {
+
+    },
+    "New Bottle feeds and Diaper changes start with these contents for everyone in the Family." : {
+
+    },
+    "New Bottle feeds and Diaper changes start with these contents for everyone in the Family. Only a Parent can change Family defaults." : {
+
+    },
+    "New Custom Category" : {
+
+    },
+    "New Feed" : {
+
+    },
+    "New Goal" : {
+
+    },
+    "New Medication" : {
+
+    },
+    "New Pumping" : {
+
+    },
+    "New question" : {
+
+    },
+    "Newborn" : {
+
+    },
+    "Newborn diaper chart" : {
+
+    },
+    "Next %@" : {
+
+    },
+    "Next Side" : {
+
+    },
+    "Next: %@" : {
+
+    },
+    "Night of %@" : {
+
+    },
+    "Night sleep" : {
+
+    },
+    "No" : {
+
+    },
+    "No amount" : {
+
+    },
+    "No Archived Goals" : {
+
+    },
+    "No Breastfeed is running for %@." : {
+
+    },
+    "No Entries in the last %lld days." : {
+
+    },
+    "No Entries yet" : {
+
+    },
+    "No Measurements yet." : {
+
+    },
+    "No Medication called %@ in BabyKit. Add it in Settings first." : {
+
+    },
+    "No Percentile at this age" : {
+
+    },
+    "No Side yet" : {
+
+    },
+    "No Sleep is running for %@." : {
+
+    },
+    "No edits yet" : {
+
+    },
+    "No feeds in the last %lld days." : {
+
+    },
+    "No limit" : {
+
+    },
+    "No pumped amounts in the last %lld days." : {
+
+    },
+    "No row gives %@ a unit. Add it in Settings, then import again." : {
+
+    },
+    "None" : {
+
+    },
+    "None yet" : {
+
+    },
+    "Not Now" : {
+
+    },
+    "Not counted: ^[%lld bottle](inflect: true) with no contents set." : {
+
+    },
+    "Not medical advice" : {
+
+    },
+    "Not met" : {
+
+    },
+    "Not set" : {
+
+    },
+    "Note" : {
+
+    },
+    "Notes" : {
+
+    },
+    "Nothing logged in the last 7 days" : {
+
+    },
+    "Now" : {
+
+    },
+    "Number" : {
+
+    },
+    "OK" : {
+
+    },
+    "Objects" : {
+
+    },
+    "Off" : {
+
+    },
+    "Off keeps earlier days evaluated against the old target." : {
+
+    },
+    "On" : {
+
+    },
+    "On the Home Screen" : {
+
+    },
+    "On track" : {
+
+    },
+    "On-Device Only" : {
+
+    },
+    "One activity" : {
+
+    },
+    "Only a Breastfeed or Pumping has Sides." : {
+
+    },
+    "Only a Parent can add or edit Babies." : {
+
+    },
+    "Only a Parent can change Custom categories." : {
+
+    },
+    "Only a Parent can change the Family's name." : {
+
+    },
+    "Only a Parent can change this." : {
+
+    },
+    "Only a Parent can import or export the Family's data." : {
+
+    },
+    "Only you see this arrangement, and only on this iPhone." : {
+
+    },
+    "Open %@ details" : {
+
+    },
+    "Open BabyKit" : {
+
+    },
+    "Open editor" : {
+
+    },
+    "Open editor when a timer starts" : {
+
+    },
+    "Opens BabyKit from the Lock Screen." : {
+
+    },
+    "Opens the editor" : {
+
+    },
+    "Optional. Each Baby has their own, because doses depend on age and weight." : {
+
+    },
+    "Other" : {
+
+    },
+    "Other Members see this on Entries you log." : {
+
+    },
+    "Out" : {
+
+    },
+    "Outline" : {
+
+    },
+    "Over" : {
+
+    },
+    "Overnight" : {
+
+    },
+    "Overnight can't start and end at the same time." : {
+
+    },
+    "Overnight sleep stretch" : {
+
+    },
+    "Page" : {
+
+    },
+    "Parent" : {
+
+    },
+    "Parents can change anything in the Family and invite or remove Members. Caregivers can log and edit Entries, manage Medications, and delete only their own Entries. Swipe a Member to remove them." : {
+
+    },
+    "Parents can invite, remove, and change roles for Members." : {
+
+    },
+    "Patterns" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pause %@" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Paused %@" : {
+
+    },
+    "Paused on %@" : {
+
+    },
+    "Peach" : {
+
+    },
+    "Pick a time…" : {
+
+    },
+    "Pick your outfit" : {
+
+    },
+    "Play %@" : {
+
+    },
+    "Play %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Play %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Possible duplicate" : {
+
+    },
+    "Preview" : {
+
+    },
+    "Print" : {
+
+    },
+    "Prior 7" : {
+
+    },
+    "Privacy Policy" : {
+
+    },
+    "Private Cloud Compute reached today's iCloud limit, so Ask switched to processing on this iPhone." : {
+
+    },
+    "Private processing" : {
+
+    },
+    "Pumped" : {
+
+    },
+    "Pumped %@" : {
+
+    },
+    "Pumped / day" : {
+
+    },
+    "Pumping" : {
+
+    },
+    "Pumping has been running for %@." : {
+
+    },
+    "Pumping is already running." : {
+
+    },
+    "Pumping isn't running." : {
+
+    },
+    "Pumping sessions" : {
+
+    },
+    "Quick action" : {
+
+    },
+    "Quick actions" : {
+
+    },
+    "R" : {
+
+    },
+    "Range" : {
+
+    },
+    "Recent changes" : {
+
+    },
+    "Recent log" : {
+
+    },
+    "Record a number" : {
+
+    },
+    "Reduce Transparency is on, so lists and charts stay opaque." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove Day %lld" : {
+
+    },
+    "Remove Emoji" : {
+
+    },
+    "Remove Photo" : {
+
+    },
+    "Remove Side %lld" : {
+
+    },
+    "Restore" : {
+
+    },
+    "Restored ^[%lld Entry](inflect: true) to the Trash." : {
+
+    },
+    "Restored the Family's name and settings." : {
+
+    },
+    "Resume" : {
+
+    },
+    "Right" : {
+
+    },
+    "Right Side" : {
+
+    },
+    "Right amount" : {
+
+    },
+    "Robin" : {
+
+    },
+    "Role" : {
+
+    },
+    "Rolling %lld days" : {
+
+    },
+    "Rolling 24 hours" : {
+
+    },
+    "Rose" : {
+
+    },
+    "Run" : {
+
+    },
+    "Run rate / day" : {
+
+    },
+    "Running" : {
+
+    },
+    "Running %@" : {
+
+    },
+    "Sage" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save %@ as %@’s Default dose" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Save %1$@ as %2$@’s Default dose"
+          }
+        }
+      }
+    },
+    "Save birth time & Add" : {
+
+    },
+    "Schedule" : {
+
+    },
+    "Scroll to the end to continue" : {
+
+    },
+    "Search emoji" : {
+
+    },
+    "Search symbols" : {
+
+    },
+    "Send" : {
+
+    },
+    "Sessions" : {
+
+    },
+    "Set a Default dose for %@" : {
+
+    },
+    "Set birth time for exact 24-hour blocks, or use calendar days." : {
+
+    },
+    "Set daily targets or a newborn diaper chart." : {
+
+    },
+    "Settings" : {
+
+    },
+    "Several Medications are named %@. Rename one in Settings." : {
+
+    },
+    "Sex" : {
+
+    },
+    "Show Home" : {
+
+    },
+    "Show the chart" : {
+
+    },
+    "Show the week" : {
+
+    },
+    "Shows every kind you can log" : {
+
+    },
+    "Shows every running timer" : {
+
+    },
+    "Shows your Babies" : {
+
+    },
+    "Side" : {
+
+    },
+    "Side %lld" : {
+
+    },
+    "Sides" : {
+
+    },
+    "Sides can't overlap. Each Side has to end before the next one starts." : {
+
+    },
+    "Sign in to iCloud in Settings to share a Family." : {
+
+    },
+    "Sign in to iCloud in Settings to sync this Family to your other devices and share it. Until then, Entries stay on this iPhone." : {
+
+    },
+    "Signed out" : {
+
+    },
+    "Since %@" : {
+
+    },
+    "Single moment" : {
+
+    },
+    "Skip timer" : {
+
+    },
+    "Skipped ^[%lld Entry](inflect: true) already here." : {
+
+    },
+    "Skipped ^[%lld Entry](inflect: true) imported before." : {
+
+    },
+    "Skipped ^[%lld row](inflect: true) BabyKit couldn't read." : {
+
+    },
+    "Sky" : {
+
+    },
+    "Sleep" : {
+
+    },
+    "Smileys & People" : {
+
+    },
+    "Solid" : {
+
+    },
+    "Solid or outline icons across the app. Only for you, and only on this iPhone." : {
+
+    },
+    "Some changes couldn't sync to iCloud. They're safe on this iPhone, and BabyKit tries again each time you open it." : {
+
+    },
+    "Something went wrong" : {
+
+    },
+    "Split each day at every Sleep, Feed, or Pumping session, and fold what happened in between under one line. Only for you, and only on this iPhone." : {
+
+    },
+    "Spot patterns in Data" : {
+
+    },
+    "Start" : {
+
+    },
+    "Start %@" : {
+
+    },
+    "Start a feed on your wrist and switch sides without reaching for your phone." : {
+
+    },
+    "Start Breastfeed" : {
+
+    },
+    "Start Breastfeed Side" : {
+
+    },
+    "Start Pumping" : {
+
+    },
+    "Start Sleep" : {
+
+    },
+    "Start a Breastfeed on the next Side, or end the one running." : {
+
+    },
+    "Start and end times" : {
+
+    },
+    "Start or End Breastfeed" : {
+
+    },
+    "Start or End Pumping" : {
+
+    },
+    "Start or End Sleep" : {
+
+    },
+    "Start or stop a timer, or log a Diaper change or Bottle feed, in one tap." : {
+
+    },
+    "Start sleep" : {
+
+    },
+    "Start timer" : {
+
+    },
+    "Start timer on %@" : {
+
+    },
+    "Start with a name and birth date." : {
+
+    },
+    "Started" : {
+
+    },
+    "Started %@ ago" : {
+
+    },
+    "Started %@'s Sleep." : {
+
+    },
+    "Started Pumping." : {
+
+    },
+    "Starter presets" : {
+
+    },
+    "Starts" : {
+
+    },
+    "Starts %@" : {
+
+    },
+    "Starts a Breastfeed on a Side, or switches the running one to it. Without a Side, starts on the suggested next Side." : {
+
+    },
+    "Statement, %@" : {
+      "comment" : "Heading over each day's milk in and out, such as Statement, ml"
+    },
+    "Status" : {
+
+    },
+    "Steady" : {
+
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Still going" : {
+
+    },
+    "Still pumping?" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stroller" : {
+
+    },
+    "Suggested" : {
+
+    },
+    "Switch to Caregiver" : {
+
+    },
+    "Switch to Caregiver?" : {
+
+    },
+    "Switched to on-device processing" : {
+
+    },
+    "Symbols" : {
+
+    },
+    "Syncing" : {
+
+    },
+    "System uses Frosted unless Reduce Transparency is on." : {
+
+    },
+    "Take Photo" : {
+
+    },
+    "Tap a day to see its Entries." : {
+
+    },
+    "Tap a point to see its Percentile." : {
+
+    },
+    "Tap a Quick action to add details. Press and hold to log right away or start a timer." : {
+
+    },
+    "Tap a side to resume." : {
+
+    },
+    "Tap does" : {
+
+    },
+    "Tap the day again to go back to the week." : {
+
+    },
+    "Tap the other side to switch." : {
+
+    },
+    "Target" : {
+
+    },
+    "Terms of Use" : {
+
+    },
+    "That Baby is no longer in BabyKit." : {
+
+    },
+    "That Export comes from a newer version of BabyKit. Update BabyKit and try again." : {
+
+    },
+    "That Export is damaged and can't be restored." : {
+
+    },
+    "That file isn't a BabyKit Export." : {
+
+    },
+    "That file isn't a zip BabyKit can read." : {
+
+    },
+    "That zip has no Mango files in it. In Mango, export a Baby's data and choose the zip it makes." : {
+
+    },
+    "The %@ Side has been running for %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The %1$@ Side has been running for %2$@."
+          }
+        }
+      }
+    },
+    "The %@ column is empty." : {
+
+    },
+    "The Baby this widget logs for, and its Quick actions in order. Medium shows the first 6, Large the first 9." : {
+
+    },
+    "The Baby this widget shows." : {
+
+    },
+    "The Baby's latest Entries, by day, with any timer running." : {
+
+    },
+    "The Family owner can't be demoted." : {
+
+    },
+    "The Family owner can't be removed." : {
+
+    },
+    "The Goal finishes after its final day." : {
+
+    },
+    "The Sleep timer has been running for %@." : {
+
+    },
+    "The activity this widget starts, stops, or logs, and for which Baby." : {
+
+    },
+    "The amount must be more than zero." : {
+
+    },
+    "The final day's target holds afterwards." : {
+
+    },
+    "The limit resets %@." : {
+
+    },
+    "The minimum can't be more than the maximum." : {
+
+    },
+    "The note is empty." : {
+
+    },
+    "The unit can't change once a Medication has a Dose." : {
+
+    },
+    "The unit is locked because this Medication has Doses, so their amounts keep their meaning." : {
+
+    },
+    "Theme" : {
+
+    },
+    "There's already a Medication called %@." : {
+
+    },
+    "There's already an Archived Medication called %@. Unarchive it instead." : {
+
+    },
+    "These rows are still in your Mango export. Nothing else from the file was lost." : {
+
+    },
+    "This Entry has no timer." : {
+
+    },
+    "This Entry is in Trash. Restore it before undoing changes to it." : {
+
+    },
+    "This Entry was deleted" : {
+
+    },
+    "This Goal is no longer in the Family." : {
+
+    },
+    "This Medication is Archived. Unarchive it to log a Dose." : {
+
+    },
+    "This conversation is nearing the on-device length limit. Start a new question soon." : {
+
+    },
+    "This conversation reached the on-device length limit. Start a new question to keep asking." : {
+
+    },
+    "This timer has already ended." : {
+
+    },
+    "This timer is already paused." : {
+
+    },
+    "This timer is already running." : {
+
+    },
+    "This timer is still running." : {
+
+    },
+    "Time" : {
+
+    },
+    "Time per day" : {
+
+    },
+    "Time since the last Feed, the next Side, and the last Diaper change." : {
+
+    },
+    "Timed" : {
+
+    },
+    "Timer" : {
+
+    },
+    "Timer action" : {
+
+    },
+    "Timer limit" : {
+
+    },
+    "Timer limits" : {
+
+    },
+    "Timer or Moment for each kind lives in Settings → Actions." : {
+
+    },
+    "Times can't be in the future." : {
+
+    },
+    "Timing" : {
+
+    },
+    "Tint" : {
+
+    },
+    "Today" : {
+
+    },
+    "Today so far" : {
+
+    },
+    "Today so far · ^[%lld Entry](inflect: true)" : {
+
+    },
+    "Today, %@" : {
+
+    },
+    "Today, Day %lld" : {
+
+    },
+    "Toggle Breastfeed" : {
+
+    },
+    "Toggle Pumping" : {
+
+    },
+    "Toggle Sleep" : {
+
+    },
+    "Total" : {
+
+    },
+    "Total amount" : {
+
+    },
+    "Total per day" : {
+
+    },
+    "Total time" : {
+
+    },
+    "Track anything else, like tummy time, medicine, or temperature." : {
+
+    },
+    "Track daily diaper goals and compare feeds across the week." : {
+
+    },
+    "Trash" : {
+
+    },
+    "Trash is empty" : {
+
+    },
+    "Travel & Places" : {
+
+    },
+    "Tummy time, medicine, temperature…" : {
+
+    },
+    "Tylenol, Vitamin D…" : {
+
+    },
+    "Type" : {
+
+    },
+    "Type an amount to save it. A long-press on %@ then logs it straight away." : {
+
+    },
+    "Unarchive" : {
+
+    },
+    "Unarchive Medication" : {
+
+    },
+    "Unavailable" : {
+
+    },
+    "Undid a change" : {
+
+    },
+    "Undo" : {
+
+    },
+    "Unit" : {
+
+    },
+    "Unit name" : {
+
+    },
+    "Units" : {
+
+    },
+    "Update past days too" : {
+
+    },
+    "Use calendar days" : {
+
+    },
+    "Used" : {
+
+    },
+    "Used / day" : {
+
+    },
+    "Used by" : {
+
+    },
+    "Usual high" : {
+
+    },
+    "Usual low" : {
+
+    },
+    "Usual" : {
+
+    },
+    "Value" : {
+
+    },
+    "View Quota Options" : {
+
+    },
+    "Volume" : {
+
+    },
+    "W" : {
+
+    },
+    "Wake up" : {
+
+    },
+    "Weight" : {
+
+    },
+    "Welcome to BabyKit" : {
+
+    },
+    "Wet" : {
+
+    },
+    "Wet and dirty diapers, Day 1 to Day 7" : {
+
+    },
+    "Wet diapers" : {
+
+    },
+    "What would you like to know?" : {
+
+    },
+    "When" : {
+
+    },
+    "When a Quick action starts a timer, its editor opens so you can add details. Only for you, and only on this iPhone." : {
+
+    },
+    "When a timer runs past its limit, BabyKit asks whether you forgot to stop it. Only a Parent can change Timer limits." : {
+
+    },
+    "When a timer runs past its limit, BabyKit asks whether you forgot to stop it. Timers never stop on their own." : {
+
+    },
+    "Where" : {
+
+    },
+    "Whether a Quick action's editor opens on a timer or a Moment, and whether a long-press starts a timer or logs a Moment. Only for you, and only on this iPhone." : {
+
+    },
+    "Whole family · %@ per day" : {
+      "comment" : "Milk flow card subtitle, such as Whole family · ml per day"
+    },
+    "Window" : {
+
+    },
+    "Woke up" : {
+
+    },
+    "Write a note" : {
+
+    },
+    "Write something to log a Note." : {
+
+    },
+    "Yes" : {
+
+    },
+    "Yesterday" : {
+
+    },
+    "You" : {
+
+    },
+    "You can change these later in Settings under Appearance." : {
+
+    },
+    "You can only delete Entries you logged." : {
+
+    },
+    "You can only restore Entries you deleted." : {
+
+    },
+    "You can only undo your own changes." : {
+
+    },
+    "You won't be able to change Babies, Family settings, Members, Import, or Export until another Parent makes you a Parent again." : {
+
+    },
+    "Your agreement" : {
+
+    },
+    "Your Data" : {
+
+    },
+    "Your name" : {
+
+    },
+    "Your units for Measurements and bottles on this iPhone. Everyone else keeps their own." : {
+
+    },
+    "Zero" : {
+
+    },
+    "^[%lld Bottle feed](inflect: true)" : {
+
+    },
+    "^[%lld Default dose](inflect: true) to add" : {
+
+    },
+    "^[%lld Entry](inflect: true) already here, so skipped." : {
+
+    },
+    "^[%lld Moment](inflect: true)" : {
+
+    },
+    "^[%lld row](inflect: true) already imported, so skipped." : {
+
+    },
+    "^[%lld row](inflect: true) couldn't be read" : {
+
+    },
+    "^[%lld skipped row](inflect: true)" : {
+
+    },
+    "^[%lld time](inflect: true)" : {
+
+    },
+    "and ^[%lld more](inflect: true)" : {
+
+    },
+    "cm" : {
+      "comment" : "Unit symbol for centimeters"
+    },
+    "deficit" : {
+      "comment" : "More milk fed than pumped"
+    },
+    "dirty ·" : {
+
+    },
+    "drop" : {
+
+    },
+    "drops" : {
+
+    },
+    "fl oz" : {
+      "comment" : "Unit symbol for US fluid ounces"
+    },
+    "iCloud" : {
+
+    },
+    "iCloud couldn't find who this Family is shared with. Try again in a moment." : {
+
+    },
+    "iCloud storage is full" : {
+
+    },
+    "in" : {
+      "comment" : "Unit symbol for inches"
+    },
+    "kg" : {
+      "comment" : "Unit symbol for kilograms"
+    },
+    "lb" : {
+      "comment" : "Unit symbol for pounds"
+    },
+    "mL" : {
+
+    },
+    "mg" : {
+
+    },
+    "mixed" : {
+
+    },
+    "ml" : {
+      "comment" : "Unit symbol for milliliters"
+    },
+    "ml, °C, drops…" : {
+
+    },
+    "no amount" : {
+
+    },
+    "no amount · %@" : {
+
+    },
+    "oz" : {
+      "comment" : "Unit symbol for ounces"
+    },
+    "puff" : {
+
+    },
+    "puffs" : {
+
+    },
+    "sachet" : {
+
+    },
+    "sachets" : {
+
+    },
+    "spray" : {
+
+    },
+    "sprays" : {
+
+    },
+    "surplus" : {
+      "comment" : "More milk pumped than fed"
+    },
+    "tablet" : {
+
+    },
+    "tablets" : {
+
+    },
+    "unit" : {
+
+    },
+    "units" : {
+
+    },
+    "wet ·" : {
+
+    },
+    "your Baby" : {
+
+    },
+    "· %@" : {
+
+    },
+    "×%lld" : {
+
+    }
+  },
+  "version" : "1.0"
+}

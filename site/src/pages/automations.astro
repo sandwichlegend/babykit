@@ -1,0 +1,131 @@
+---
+import Site from "../layouts/Site.astro";
+import Badge from "../components/Badge.astro";
+import { copy } from "../data/site";
+import { AUTOMATIONS_PAGE, CONTROLS, SHORTCUTS, SIRI, USE_CASES } from "../data/automations";
+---
+
+<Site title="Automations & Siri" description={AUTOMATIONS_PAGE.intro}>
+  <section class="wrap page-head">
+    <div class="glass card reveal">
+      <h1>{AUTOMATIONS_PAGE.title}</h1>
+      <p class="lede">{AUTOMATIONS_PAGE.intro}</p>
+    </div>
+    <nav class="jump glass reveal" aria-label="Automations sections">
+      {AUTOMATIONS_PAGE.jumps.map((j) => <a href={`#${j.id}`}>{j.label}</a>)}
+    </nav>
+  </section>
+
+  <section class="wrap section" id="use-cases" aria-labelledby="use-cases-title">
+    <header class="section-head reveal">
+      <h2 id="use-cases-title">Ideas to start with</h2>
+      <p>Set these up in Apple's Shortcuts app.</p>
+    </header>
+    <div class="bento">
+      {
+        USE_CASES.map((u) => (
+          <article class="glass card half reveal">
+            <div class="flow-row">
+              <span class="flow-pill">{u.trigger}</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+              <span class="flow-pill accent">{u.action}</span>
+            </div>
+            <h3>{u.title}</h3>
+            <p>{u.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap section" id="controls" aria-labelledby="controls-title">
+    <header class="section-head reveal">
+      <h2 id="controls-title">One-tap controls</h2>
+      <p>Add these to Control Center, the Lock Screen, or the Action Button. You don't need a shortcut.</p>
+    </header>
+    <div class="bento">
+      {
+        CONTROLS.map((c) => (
+          <article class="glass card half reveal">
+            <span class="goal-mark" aria-hidden="true">
+              {c.icon === "heart" ? (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10a4.3 4.3 0 0 1 7.5-2.9 4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10Z" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c-3.5 5-6 8-6 11a6 6 0 1 0 12 0c0-3-2.5-6-6-11Z" /></svg>
+              )}
+            </span>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap section" id="siri" aria-labelledby="siri-title">
+    <header class="section-head reveal">
+      <h2 id="siri-title">Ask Siri</h2>
+      <p>These work as soon as you install BabyKit. End each phrase with “in BabyKit”, like “Start breastfeeding in BabyKit”.</p>
+    </header>
+    <div class="bento">
+      {
+        SIRI.map((s) => (
+          <article class="glass card half reveal">
+            <h3>{s.device}</h3>
+            <dl class="spec-list">
+              {s.groups.map((g) => (
+                <div>
+                  <dt>{g.label}</dt>
+                  {g.phrases.map((phrase) => <dd>“{phrase}”</dd>)}
+                </div>
+              ))}
+            </dl>
+            <p>{s.note}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap section" id="shortcuts" aria-labelledby="shortcuts-title">
+    <header class="section-head reveal">
+      <h2 id="shortcuts-title">All 13 Shortcuts actions</h2>
+      <p>Search for BabyKit in the Shortcuts app. Every action can name a baby, or uses the one you last viewed.</p>
+    </header>
+    <div class="bento">
+      {
+        SHORTCUTS.map((s) => (
+          <article class="glass card half reveal">
+            <h3>{s.group}</h3>
+            <dl class="spec-list stacked">
+              {s.actions.map((a) => (
+                <div>
+                  <dt>{a.title}</dt>
+                  <dd>{a.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="glass card closing reveal">
+      <div>
+        <h2>{copy.home.closingHeading}</h2>
+        <p>{copy.home.closingBody}</p>
+        <div class="cta-row">
+          <a class="link-pill" href="/features">{copy.home.closingFeaturesLink}</a>
+          <a class="link-pill" href="/privacy">{copy.home.closingPrivacyLink}</a>
+        </div>
+      </div>
+      <div class="closing-side">
+        <Badge />
+      </div>
+    </div>
+  </section>
+</Site>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<g transform="translate(512 512) scale(1.07) translate(-512 -526)">
+ <mask id="garment" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><path d="M440 170 Q512 228 584 170 L654 200 L800 470 L795.6 472.5 L816.3 511.2 L763.1 541.2 L742.4 502.5 L738 505 L662 340 L662 600 L640 800 L556 800 L538 660 Q512 612 486 660 L468 800 L384 800 L362 600 L362 340 L286 505 L281.6 502.5 L260.9 541.2 L207.7 511.2 L228.4 472.5 L224 470 L370 200 Z" fill="#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round"/></mask>
+ <path d="M440 170 Q512 228 584 170 L654 200 L800 470 L795.6 472.5 L816.3 511.2 L763.1 541.2 L742.4 502.5 L738 505 L662 340 L662 600 L640 800 L556 800 L538 660 Q512 612 486 660 L468 800 L384 800 L362 600 L362 340 L286 505 L281.6 502.5 L260.9 541.2 L207.7 511.2 L228.4 472.5 L224 470 L370 200 Z" fill="#FFF8EC" stroke="#FFF8EC" stroke-width="20" stroke-linejoin="round"/>
+ <ellipse cx="602" cy="842" rx="54" ry="41" transform="rotate(20 602 842)" fill="#FFF8EC"/><ellipse cx="422" cy="842" rx="54" ry="41" transform="rotate(-20 422 842)" fill="#FFF8EC"/>
+ <g fill="#F6DCCA" mask="url(#garment)"><path d="M826.1 455.2 L711.9 519.8 L749.5 590.2 L863.7 525.6Z"/><path d="M197.9 455.2 L312.1 519.8 L274.5 590.2 L160.3 525.6Z"/></g>
+ <path d="M440 170 Q512 154 584 170 Q512 228 440 170Z" fill="#EDBFA8"/>
+ <g fill="none" stroke="#EDBFA8" stroke-width="11" stroke-linecap="round">
+  <path d="M432 186 Q512 252 592 186"/>
+  <path d="M552 803 L644 803"/><path d="M472 803 L380 803"/>
+ </g>
+ <g fill="#EDBFA8"><circle cx="512" cy="282" r="12"/><circle cx="512" cy="342" r="12"/><circle cx="512" cy="402" r="12"/><circle cx="512" cy="462" r="12"/><circle cx="512" cy="522" r="12"/><circle cx="512" cy="582" r="12"/></g>
+</g>
+</svg>

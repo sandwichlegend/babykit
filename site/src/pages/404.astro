@@ -1,0 +1,20 @@
+---
+import Site from "../layouts/Site.astro";
+import { copy } from "../data/site";
+
+// Without this page Cloudflare Pages answers every unknown address with the homepage.
+const n = copy.notFound;
+---
+
+<Site title={n.title} description={n.body}>
+  <section class="wrap page-head">
+    <div class="glass card reveal">
+      <h1>{n.title}</h1>
+      <p class="lede">{n.body}</p>
+      <div class="cta-row">
+        <a class="link-pill" href="/">{n.home}</a>
+        <a class="link-pill" href="/support">{copy.chrome.navSupport}</a>
+      </div>
+    </div>
+  </section>
+</Site>

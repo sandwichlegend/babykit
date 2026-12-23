@@ -1,0 +1,20 @@
+---
+import * as policy from "../../../docs/legal/privacy-policy.md";
+import LegalPage from "../components/LegalPage.astro";
+import Prose from "../components/Prose.astro";
+import { copy } from "../data/site";
+import { legalDocument } from "../lib/legal";
+
+const document = await legalDocument(policy);
+---
+
+<LegalPage document={document}>
+  {
+    copy.privacy.siteSections.map((s) => (
+      <article class="glass card block reveal">
+        <h2>{s.heading}</h2>
+        {s.body.map((text) => <p><Prose text={text} /></p>)}
+      </article>
+    ))
+  }
+</LegalPage>

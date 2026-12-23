@@ -1,0 +1,33 @@
+---
+import Site from "../layouts/Site.astro";
+import type { LegalDocument } from "../lib/legal";
+
+interface Props {
+  document: LegalDocument;
+}
+// The slot adds this website's own sections after the shared document.
+const { document } = Astro.props;
+const plainLead = document.lead.replace(/<[^>]+>/g, "");
+---
+
+<Site title={document.title} description={plainLead}>
+  <section class="wrap page-head">
+    <div class="glass card reveal">
+      <p class="stamp">{document.stamp}</p>
+      <h1>{document.title}</h1>
+      <p class="lede" set:html={document.lead} />
+    </div>
+  </section>
+
+  <section class="wrap bento policy">
+    {
+      document.sections.map((s) => (
+        <article class="glass card block reveal">
+          <h2 set:html={s.heading} />
+          <Fragment set:html={s.html} />
+        </article>
+      ))
+    }
+    <slot />
+  </section>
+</Site>

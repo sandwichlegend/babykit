@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BabylogAppGroup</key>
+	<string>$(BABYLOG_APP_GROUP)</string>
+	<key>BabylogLogSubsystem</key>
+	<string>$(BABYLOG_BUNDLE_ID)</string>
+	<key>BabylogURLScheme</key>
+	<string>$(BABYLOG_URL_SCHEME)</string>
+	<key>CFBundleDisplayName</key>
+	<string>$(BABYLOG_DISPLAY_NAME)</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+</dict>
+</plist>

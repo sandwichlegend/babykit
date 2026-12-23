@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 390 125">
+  <defs>
+    <g id="flower">
+      <g fill="#fffdf2" stroke="#b9b494" stroke-width=".38">
+        <ellipse cy="-4.3" rx="2.85" ry="4"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(72)"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(144)"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(216)"/>
+        <ellipse cy="-4.3" rx="2.85" ry="4" transform="rotate(288)"/>
+      </g>
+      <circle r="2.6" fill="#edb04a"/>
+    </g>
+    <g id="sprig">
+      <path d="M-1 8Q1 -3 7 -6" stroke="#60947d" fill="none" stroke-width="1.4"/>
+      <path d="M1 3Q-8 0 -6 -6Q-1 -6 1 3M2 0Q6 -9 11 -7Q11 -1 2 0" fill="#74a187"/>
+    </g>
+    <g id="tulip">
+      <path d="M0 15V-4" stroke="#4f907e" stroke-width="1.8"/>
+      <path d="M0 13Q1 4 9 1Q10 10 0 13M0 11Q-1 6 -9 4Q-8 11 0 11" fill="#5f987d"/>
+      <path d="M-8 -14Q-4 -13 -3 -10L0 -16L4 -10L8 -14Q10 0 0 0Q-9 -1 -8 -14" fill="#9771c8" stroke="#694999" stroke-width=".9"/>
+      <path d="M-7 -12Q-2 -8 0 -1L6 -11" fill="#c2a6e7" stroke="#8161ac" stroke-width=".8"/>
+    </g>
+  </defs>
+  <use xlink:href="#tulip" transform="translate(134 84) rotate(-6) scale(1.175 1.175)"/>
+  <use xlink:href="#tulip" transform="translate(284 77) rotate(10) scale(-1.1092 1.1092)"/>
+  <use xlink:href="#sprig" transform="translate(104 102) scale(1.05 1.05)"/>
+  <use xlink:href="#flower" transform="translate(159 63) scale(0.72 0.72)"/>
+  <use xlink:href="#flower" transform="translate(254 97) scale(0.83 0.83)"/>
+  <use xlink:href="#sprig" transform="translate(310 59) rotate(15) scale(0.94 0.94)"/>
+  <use xlink:href="#flower" transform="translate(108 59) scale(0.62 0.62)"/>
+  <use xlink:href="#sprig" transform="translate(39 51) rotate(-14) scale(0.77 0.77)"/>
+</svg>

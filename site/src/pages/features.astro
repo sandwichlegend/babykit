@@ -1,0 +1,63 @@
+---
+import Site from "../layouts/Site.astro";
+import Badge from "../components/Badge.astro";
+import Shot from "../components/Shot.astro";
+import { copy } from "../data/site";
+
+const f = copy.features;
+---
+
+<Site title={f.title} description={f.intro}>
+  <section class="wrap page-head">
+    <div class="glass card reveal">
+      <h1>{f.title}</h1>
+      <p class="lede">{f.intro}</p>
+    </div>
+    <nav class="jump glass reveal" aria-label={f.title}>
+      {f.sections.map((s) => <a href={`#${s.id}`}>{s.jumpLabel}</a>)}
+    </nav>
+  </section>
+
+  {
+    f.sections.map((s, i) => (
+      <section class:list={["wrap", "section", "bento", "feature", { flip: i % 2 === 1 }]} id={s.id} aria-labelledby={`${s.id}-title`}>
+        <figure class="glass tint card clip feature-phone reveal">
+          <figcaption class="tag">{String(i + 1).padStart(2, "0")}</figcaption>
+          <Shot screen={s.screen} alt={`${s.heading} on iPhone`} />
+        </figure>
+        <div class="feature-body">
+          <h2 id={`${s.id}-title`} class="reveal">{s.heading}</h2>
+          <div class="feature-blocks">
+            {s.blocks.map((b) => (
+              <article class="glass card block reveal">
+                <h3>{b.subheading}</h3>
+                {b.body.split("\n\n").map((para) => <p>{para}</p>)}
+              </article>
+            ))}
+          </div>
+        </div>
+        {s.screen === "growth" && (
+          <figure class="glass card clip feature-ipad reveal">
+            <figcaption class="tag">iPad</figcaption>
+            <Shot device="ipad" screen="growth" alt="Growth curves on iPad" />
+          </figure>
+        )}
+      </section>
+    ))
+  }
+
+  <section class="wrap section">
+    <div class="glass card closing reveal">
+      <div>
+        <h2>{copy.home.closingHeading}</h2>
+        <p>{copy.home.closingBody}</p>
+        <div class="cta-row">
+          <a class="link-pill" href="/privacy">{copy.home.closingPrivacyLink}</a>
+        </div>
+      </div>
+      <div class="closing-side">
+        <Badge />
+      </div>
+    </div>
+  </section>
+</Site>

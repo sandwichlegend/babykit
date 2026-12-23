@@ -1,0 +1,19 @@
+# Third-Party Notices
+
+## LunIcons
+
+The icons in the `App/Shared/KindIcons.xcassets` folder (excluding BabyLog's custom `glyph-breastfeed`, `glyph-pumping`, and `glyph-inhaler` icons) are from LunIcons (https://lunicons.app) and are not covered by this project's license. You may use them as part of this project and its forks. To use them anywhere else, get a license at https://lunicons.app/license.
+
+The animated sleep glyph in App/Shared/AnimatedGlyphs.swift also uses LunIcons artwork under the same terms.
+
+## Growth reference data
+
+BabyKit uses measurements from the World Health Organization Child Growth Standards and the CDC 2000 growth charts. These datasets retain their own terms. Sources and the ranges and columns used appear in Sources/BabylogCore/Growth/References/README.md.
+
+World Health Organization (WHO). Child Growth Standards. https://www.who.int/tools/child-growth-standards/standards. BabyKit extracts the L, M and S columns for the first two years. See https://data.who.int/about/data/terms-and-conditions and https://creativecommons.org/licenses/by/4.0/.
+
+The Centers for Disease Control and Prevention (CDC) developed the CDC growth charts. They are available free at https://www.cdc.gov/growthcharts/cdc-data-files.htm. Use of these data and links does not imply endorsement by WHO, CDC, ATSDR, HHS or the United States government.
+
+## Website
+
+Device frames in the screenshots belong to Apple. The screenshot script uses Apple Frames by MacStories. The website bundles Geist and Geist Mono through Fontsource under the SIL Open Font License. See site/public/fonts for their notices.

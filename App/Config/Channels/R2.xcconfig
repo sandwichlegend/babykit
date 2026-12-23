@@ -1,0 +1,13 @@
+// BabyKit R2: branch builds that scripts/install-link.sh puts on an iPhone next to BabyKit Dev. Not a scheme or a
+// configuration of its own: scripts/testflight.sh --channel r2 archives babylog-dev (DevRelease) with this file as
+// its -xcconfig, which overrides Dev's identifiers. It keeps Dev's iCloud container, so it syncs Dev's data, but has
+// its own App Group, so its local store and Dev's never mix.
+#include "../Signing.xcconfig"
+
+BABYLOG_CHANNEL = dev
+BABYLOG_BUNDLE_ID = com.sandwichlegend.babykit.r2
+BABYLOG_DISPLAY_NAME = BabyKit R2
+BABYLOG_APP_ICON = AppIconR2
+BABYLOG_URL_SCHEME = babykit-r2
+BABYLOG_APP_GROUP = group.com.sandwichlegend.babykit.r2
+BABYLOG_ICLOUD_CONTAINER = iCloud.com.sandwichlegend.babykit.dev

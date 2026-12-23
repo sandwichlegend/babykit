@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "rib.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "rib@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "rib@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

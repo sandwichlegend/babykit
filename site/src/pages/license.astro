@@ -1,0 +1,34 @@
+---
+import license from "../../../LICENSE?raw";
+import notice from "../../../NOTICE?raw";
+import Site from "../layouts/Site.astro";
+import { copy } from "../data/site";
+
+// Paragraphs reflow to the page; the words stay exactly as they are in the repository.
+const documents = [license, notice].map((text) =>
+  text
+    .trim()
+    .split("\n\n")
+    .map((part) => part.replace(/\n/g, " ")),
+);
+---
+
+<Site title={copy.license.title} description={copy.license.intro}>
+  <section class="wrap page-head">
+    <div class="glass card reveal">
+      <h1>{copy.license.title}</h1>
+      <p class="lede">{copy.license.intro}</p>
+    </div>
+  </section>
+
+  <section class="wrap bento policy">
+    {
+      documents.map(([title, ...paragraphs]) => (
+        <article class="glass card block reveal">
+          <h2>{title?.replace(/^#+ /, "")}</h2>
+          {paragraphs.map((text) => (text.startsWith("#") ? <h3>{text.replace(/^#+ /, "")}</h3> : <p>{text}</p>))}
+        </article>
+      ))
+    }
+  </section>
+</Site>

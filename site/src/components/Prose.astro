@@ -1,0 +1,16 @@
+---
+import { SITE } from "../data/site";
+
+interface Props {
+  text: string;
+}
+// Copy mentions the support address in running text; make that mention a mail link.
+const parts = Astro.props.text.split(SITE.supportEmail);
+---
+
+{parts.map((part, i) => (
+  <Fragment>
+    {part}
+    {i < parts.length - 1 && <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>}
+  </Fragment>
+))}

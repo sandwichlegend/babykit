@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BabylogAppGroup</key>
+	<string>$(BABYLOG_APP_GROUP)</string>
+	<key>BabylogChannel</key>
+	<string>$(BABYLOG_CHANNEL)</string>
+	<key>BabylogCloudContainer</key>
+	<string>$(BABYLOG_ICLOUD_CONTAINER)</string>
+	<key>BabylogLogSubsystem</key>
+	<string>$(BABYLOG_BUNDLE_ID)</string>
+	<key>BabylogURLScheme</key>
+	<string>$(BABYLOG_URL_SCHEME)</string>
+	<key>CFBundleDisplayName</key>
+	<string>$(BABYLOG_DISPLAY_NAME)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(BABYLOG_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>$(BABYLOG_BUNDLE_ID)</string>
+	<key>WKSupportsLiveActivityLaunchAttributeTypes</key>
+	<array/>
+	<key>WKRunsIndependentlyOfCompanionApp</key>
+	<false/>
+	<key>WKWatchOnly</key>
+	<false/>
+</dict>
+</plist>

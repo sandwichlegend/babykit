@@ -1,0 +1,17 @@
+# BabyKit checks
+
+GitHub runs [CI](../.github/workflows/ci.yml) on pull requests and pushes to main. Both jobs use GitHub-hosted Macs, a read-only token and no release credentials.
+
+- **Fast checks** runs lint, package tests, CloudKit compatibility and release script tests with simulated uploads.
+- **App tests** builds the Dev and Watch apps and runs app tests. On a pull request it runs the affected UI tests. On main it runs deferred tests. A manual run adds the smoke tests.
+- **Website** builds the static site when its source or legal documents change. Publishing requires a separate, trusted Cloudflare deployment.
+
+## Lock Screen widget checks
+
+For changes to **At a glance**, use a synthetic log. Save a screenshot cropped to just the widget in `Tests/BabylogCoreTests/Fixtures/lock-screen-glance.png`. Run `scripts/check-lock-screen-glance.sh origin/main`. The check reads the visible Feed, Diaper and Sleep rows.
+
+## Nightly and daily checks
+
+Run **Extended UI checks** manually for the production simulator build, extended journeys and snapshot comparisons. Set the repository variable `DAILY_UI` to `true` for daily checks. Review baseline changes locally and submit them through a pull request.
+
+The maintainer runs Nightly separately on a trusted Mac. See [release setup](testflight.md).

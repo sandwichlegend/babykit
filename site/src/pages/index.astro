@@ -1,0 +1,229 @@
+---
+import Site from "../layouts/Site.astro";
+import AppIcon from "../components/AppIcon.astro";
+import Badge from "../components/Badge.astro";
+import Shot from "../components/Shot.astro";
+import Track, { type TrackTab } from "../components/Track";
+import GoalPreview, { type GoalPreviewTab } from "../components/GoalPreview";
+import { copy } from "../data/site";
+import { OUTFITS } from "../data/outfits";
+import { shot } from "../lib/shots";
+
+const h = copy.home;
+const tabs: TrackTab[] = await Promise.all(
+  h.trackTabs.map(async (t) => ({
+    id: t.id,
+    label: t.label,
+    heading: t.heading,
+    body: t.body,
+    bullets: t.bullets.filter(Boolean),
+    shot: await shot("iphone", t.screen, `${t.heading} on iPhone`),
+  })),
+);
+const roles = [
+  { title: h.shareRoles.parentTitle, body: h.shareRoles.parentBody, items: h.shareRoles.parentItems, kind: "parent" },
+  { title: h.shareRoles.caregiverTitle, body: h.shareRoles.caregiverBody, items: h.shareRoles.caregiverItems, kind: "caregiver" },
+];
+const goalPreviewTabs: GoalPreviewTab[] = [
+  {
+    id: "plan",
+    label: "Ramp-down",
+    shot: await shot("iphone", "goal-plan", "Bottle ramp-down goal chart stepping down day by day on iPhone"),
+  },
+  {
+    id: "diaper",
+    label: "Diaper chart",
+    shot: await shot("iphone", "goal-diaper", "Newborn diaper chart showing Day 1 to 7 wet and dirty minimums on iPhone"),
+  },
+];
+---
+
+<Site title={h.heroTitle} description={h.heroSubtitle}>
+  <section class="wrap hero bento" aria-labelledby="hero-title">
+    <div class="glass card hero-copy reveal">
+      <AppIcon size={60} />
+      <h1 id="hero-title">{h.heroTitle}</h1>
+      <p class="lede">{h.heroSubtitle}</p>
+      <div class="cta-row">
+        <Badge />
+        <a class="link-pill" href="/features">
+          {h.heroSecondaryCta}
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <figure class="glass tint card clip hero-phone reveal">
+      <figcaption class="tag">iPhone</figcaption>
+      <Shot screen="home" alt="BabyKit Home on iPhone: quick actions and today's log" />
+    </figure>
+
+    <figure class="glass card hero-watch reveal">
+      <figcaption class="tag">Apple Watch</figcaption>
+      <Shot device="watch" screen="summary" alt="BabyKit Home on Apple Watch: a week of patterns and time since last feed, diaper, and sleep" />
+    </figure>
+
+    <figure class="glass card hero-ipad reveal">
+      <figcaption class="tag">iPad</figcaption>
+      <Shot device="ipad" screen="home" alt="BabyKit Home on iPad: quick actions, today's log, goals, and the last 24 hours" />
+    </figure>
+  </section>
+
+  <section class="wrap section" aria-labelledby="track-title">
+    <header class="section-head reveal">
+      <h2 id="track-title">{h.trackHeading}</h2>
+      <p>{h.trackIntro}</p>
+    </header>
+    <div class="reveal">
+      <Track client:visible tabs={tabs} label={h.trackHeading} />
+    </div>
+  </section>
+
+  <section class="wrap section spread bento" aria-label="iPad and Apple Watch">
+    <figure class="glass card spread-ipad-data reveal">
+      <figcaption class="tag">iPad · Patterns</figcaption>
+      <Shot device="ipad" screen="data" alt="Seven-day patterns timeline on iPad" />
+    </figure>
+    <figure class="glass card spread-ipad-growth reveal">
+      <figcaption class="tag">iPad · Growth</figcaption>
+      <Shot device="ipad" screen="growth" alt="Growth curves on iPad" />
+    </figure>
+    <figure class="glass card spread-watch reveal">
+      <figcaption class="tag">Apple Watch · Home</figcaption>
+      <Shot device="watch" screen="summary" alt="BabyKit Home on Apple Watch with a week of patterns and last feed" />
+    </figure>
+    <figure class="glass card spread-watch reveal">
+      <figcaption class="tag">Apple Watch · Timeline</figcaption>
+      <Shot device="watch" screen="timeline" alt="Today's timeline on Apple Watch" />
+    </figure>
+    <figure class="glass card spread-watch reveal">
+      <figcaption class="tag">Apple Watch · Timer</figcaption>
+      <Shot device="watch" screen="timer" alt="A running breastfeed timer on Apple Watch" />
+    </figure>
+  </section>
+
+  <section class="wrap section" id="goals" aria-labelledby="goals-title">
+    <header class="section-head reveal">
+      <h2 id="goals-title">{h.goals.heading}</h2>
+      <p>{h.goals.body}</p>
+    </header>
+    <div class="bento goals-bento">
+      <figure class="glass tint card clip goals-phone-main reveal">
+        <figcaption class="tag">Goals · Today</figcaption>
+        <Shot screen="goals" alt="BabyKit Goals on iPhone showing Bottle ramp-down, Newborn diaper chart, and Pumping range" />
+      </figure>
+
+      <div class="goals-cards">
+        {
+          h.goals.cards.map((c) => (
+            <article class="glass card goal-card reveal">
+              <span class="goal-mark" aria-hidden="true">
+                {c.kind === "diaper" ? (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M8 10h2M14 10h2M8 14h8" /></svg>
+                ) : c.kind === "ramp" ? (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h5v4h5v4h6" /><path d="M4 19h16" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16" /><path d="M4 10h16" stroke-dasharray="3 3" /><path d="M7 18v-5M12 18v-8M17 18v-6" /></svg>
+                )}
+              </span>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <figure class="glass card clip goals-phone-detail reveal">
+        <GoalPreview client:visible tabs={goalPreviewTabs} />
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap section outfits bento" aria-labelledby="outfits-title">
+    <div class="outfits-main">
+      <header class="section-head reveal">
+        <h2 id="outfits-title">{h.outfitsHeading}</h2>
+        <p>{h.outfitsBody}</p>
+      </header>
+      <div class="swatches" role="group" aria-label="Outfit">
+        {
+          OUTFITS.map((o) => (
+            <button type="button" class:list={["swatch", "reveal", `pal-${o.id}`]} data-set-outfit={o.id} aria-pressed="false">
+              <i class="swatch-print" aria-hidden="true" />
+              <i class="swatch-weave" aria-hidden="true" />
+              <img src={o.suit} alt="" width="84" height="84" loading="lazy" />
+              <span class="swatch-name">
+                <strong>{o.name}</strong>
+                <small>{o.fabric}</small>
+              </span>
+              <i class="swatch-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+              </i>
+            </button>
+          ))
+        }
+        <div class="glass card modes reveal" role="group" aria-label="Day or Night">
+          <button type="button" data-set-mode="day" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg>
+            Day
+          </button>
+          <button type="button" data-set-mode="night" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"></path></svg>
+            Night
+          </button>
+        </div>
+      </div>
+    </div>
+    <figure class="glass tint card clip outfits-phone reveal">
+      <Shot screen="home" alt="BabyKit Home wearing the chosen Outfit" />
+    </figure>
+  </section>
+
+  <section class="wrap section" aria-labelledby="share-title">
+    <header class="section-head reveal">
+      <h2 id="share-title">{h.shareHeading}</h2>
+      <p>{h.shareBody}</p>
+    </header>
+    <div class="bento share">
+      {
+        roles.map((r) => (
+          <article class:list={["glass", "card", "role", "reveal", r.kind]}>
+            <span class="role-mark" aria-hidden="true">
+              {r.kind === "parent" ? (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.4c0 4.4-3 8.2-7.5 9.6-4.5-1.4-7.5-5.2-7.5-9.6V6L12 3Z" /><path d="M8.8 12.2l2.3 2.3 4.2-4.6" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10a4.3 4.3 0 0 1 7.5-2.9 4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10Z" /></svg>
+              )}
+            </span>
+            <h3>{r.title}</h3>
+            <p>{r.body}</p>
+            <ul class="ticks">
+              {r.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </article>
+        ))
+      }
+      <p class="glass tint card safety reveal">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"></path><path d="M4 4.5v4h4"></path><path d="M12 8v4.3l2.8 1.7"></path></svg>
+        <span>{h.shareSafetyNote}</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="closing-title">
+    <div class="glass card closing reveal">
+      <div>
+        <h2 id="closing-title">{h.closingHeading}</h2>
+        <p>{h.closingBody}</p>
+        <div class="cta-row">
+          <a class="link-pill" href="/privacy">{h.closingPrivacyLink}</a>
+          <a class="link-pill" href="/features">{h.closingFeaturesLink}</a>
+        </div>
+      </div>
+      <div class="closing-side">
+        <AppIcon size={104} />
+        <Badge />
+      </div>
+    </div>
+  </section>
+</Site>
