@@ -37,10 +37,10 @@ const dockOutfits = OUTFITS.map(({ id, name, fabric, suit }) => ({ id, name, fab
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title} — {copy.chrome.brandName}</title>
+    <title>{title} | {copy.chrome.brandName}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" href="/icon/suit-64.png" />
+    <link rel="icon" href="/icon/Default.png" />
     <style is:inline set:html={`${paletteCss()}\n${variantCss()}`}></style>
     <script is:inline>
       // Runs before first paint, so the page never flashes the wrong Outfit or mode.
@@ -57,6 +57,11 @@ const dockOutfits = OUTFITS.map(({ id, name, fabric, suit }) => ({ id, name, fab
         } catch (e) {}
         root.dataset.outfit = outfit;
         root.dataset.mode = mode;
+        function updateIcon() {
+          document.querySelector('link[rel="icon"]').href = root.dataset.mode === "night" ? "/icon/Dark.png" : "/icon/Default.png";
+        }
+        updateIcon();
+        window.addEventListener("bk:theme", updateIcon);
         root.classList.add("js");
       })();
     </script>
@@ -102,13 +107,10 @@ const dockOutfits = OUTFITS.map(({ id, name, fabric, suit }) => ({ id, name, fab
 
     <footer class="footer wrap">
       <div class="footer-card glass">
-        <div>
-          <a href="/" class="brand">
-            <AppIcon size={28} />
-            <span>{copy.chrome.brandName}</span>
-          </a>
-          <p>{copy.chrome.footerTagline}</p>
-        </div>
+        <a href="/" class="brand">
+          <AppIcon size={28} />
+          <span>{copy.chrome.brandName}</span>
+        </a>
         <nav aria-label="Footer">
           {footerLinks.map(([href, label]) => <a href={href}>{label}</a>)}
         </nav>

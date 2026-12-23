@@ -18,12 +18,12 @@ pnpm build    # builds static output into site/dist/
 
 ## Where things live
 
-- `src/data/copy.json` — the site's own words. Locked copy; edit it here, not in the pages.
-- `../docs/legal/*.md`, `../LICENSE`, `../NOTICE` — the app's legal text, which `/privacy`, `/terms` and `/license` render at build time. Edit the source, never a copy. The privacy page adds two website-only sections, This website and Contact, from `copy.json`.
-- `src/data/outfits.ts` — the five Outfits and their Day/Night palettes (hex values from `App/iOS/Home/Outfits.swift`). The palette CSS is generated from this file and inlined in `<head>`.
-- `src/lib/theme.ts` — reads, saves (`localStorage`: `bk-outfit`, `bk-mode`), and animates the Outfit and mode.
-- `src/lib/shots.ts` + `src/components/Device.tsx` — each device holds all ten Outfit × mode variants of a screen; CSS shows the one `<html>` is wearing, so switching needs no re-render and never flashes.
-- `src/assets/screenshots/framed/` — every screen in its Apple device. Generated; see [Screenshots](#screenshots).
+- `src/data/copy.json` · the site's own words. Locked copy; edit it here, not in the pages.
+- `../docs/legal/*.md`, `../LICENSE`, `../NOTICE` · the app's legal text, which `/privacy`, `/terms` and `/license` render at build time. Edit the source, never a copy. The privacy page adds two website-only sections, This website and Contact, from `copy.json`.
+- `src/data/outfits.ts` · the five Outfits and their Day/Night palettes (hex values from `App/iOS/Home/Outfits.swift`). The palette CSS is generated from this file and inlined in `<head>`.
+- `src/lib/theme.ts` · reads, saves (`localStorage`: `bk-outfit`, `bk-mode`), and animates the Outfit and mode.
+- `src/lib/shots.ts` + `src/components/Device.tsx` · each device holds all ten Outfit × mode variants of a screen; CSS shows the one `<html>` is wearing, so switching needs no re-render and never flashes.
+- `src/assets/screenshots/framed/` · every screen in its Apple device. Generated; see [Screenshots](#screenshots).
 
 ## Screenshots
 

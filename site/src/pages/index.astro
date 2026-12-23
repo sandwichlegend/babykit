@@ -1,4 +1,7 @@
 ---
+import Diaper from "../assets/lunicons/diaper.svg";
+import Ramp from "../assets/lunicons/line-chart-step.svg";
+import RangeChart from "../assets/lunicons/line-chart-multi.svg";
 import Site from "../layouts/Site.astro";
 import AppIcon from "../components/AppIcon.astro";
 import Badge from "../components/Badge.astro";
@@ -92,21 +95,18 @@ const goalPreviewTabs: GoalPreviewTab[] = [
 
       <div class="goals-cards">
         {
-          h.goals.cards.map((c) => (
-            <article class="glass card goal-card reveal">
-              <span class="goal-mark" aria-hidden="true">
-                {c.kind === "diaper" ? (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M8 10h2M14 10h2M8 14h8" /></svg>
-                ) : c.kind === "ramp" ? (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h5v4h5v4h6" /><path d="M4 19h16" /></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16" /><path d="M4 10h16" stroke-dasharray="3 3" /><path d="M7 18v-5M12 18v-8M17 18v-6" /></svg>
-                )}
-              </span>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </article>
-          ))
+          h.goals.cards.map((c) => {
+            const Icon = c.kind === "diaper" ? Diaper : c.kind === "ramp" ? Ramp : RangeChart;
+            return (
+              <article class="glass card goal-card reveal">
+                <span class="goal-mark" aria-hidden="true">
+                  <Icon width="20" height="20" />
+                </span>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+              </article>
+            );
+          })
         }
       </div>
 

@@ -9,7 +9,6 @@
     "navSupport": "Support",
     "comingSoonLine1": "Coming soon on",
     "comingSoonLine2": "iPhone",
-    "footerTagline": "Open source. Built for iPhone first — Mac, iPad, Apple Watch, and CLI come next.",
     "supportEmail": "support@babykit.app"
   },
   "home": {
@@ -97,7 +96,7 @@
         {
           "kind": "range",
           "title": "Ranges and chart lines",
-          "body": "Set a daily minimum, maximum, min-to-max range, or 7-day average—and plot every target line right onto your daily charts."
+          "body": "Set a daily minimum, maximum, min-to-max range, or 7-day average. See each target on your daily charts."
         }
       ]
     },
@@ -163,7 +162,7 @@
           },
           {
             "subheading": "Diapers and Goals",
-            "body": "Log wet, dirty, or mixed diapers. Set steady daily minimums, maximums, min-to-max ranges, or custom day-by-day schedules like a bottle ramp-down—and see every target line right on your daily charts.\n\nOptionally turn on the age-stepped newborn diaper chart that advances wet and dirty targets day by day from birth."
+            "body": "Log wet, dirty, or mixed diapers. Set steady daily minimums, maximums, min-to-max ranges, or custom day-by-day schedules like a bottle ramp-down. Your daily charts show each target.\n\nOptionally turn on the age-stepped newborn diaper chart that advances wet and dirty targets day by day from birth."
           },
           {
             "subheading": "Medications",
