@@ -2,7 +2,7 @@
 
 ## LunIcons
 
-The icons in `site/src/assets/lunicons` and `App/Shared/KindIcons.xcassets` (excluding BabyLog's custom `glyph-breastfeed`, `glyph-pumping`, and `glyph-inhaler` icons) are from LunIcons (https://lunicons.app) and are not covered by this project's license. You may use them as part of this project and its forks. To use them anywhere else, get a license at https://lunicons.app/license.
+The icons in the `App/Shared/KindIcons.xcassets` folder (excluding BabyLog's custom `glyph-breastfeed`, `glyph-pumping`, and `glyph-inhaler` icons) are from LunIcons (https://lunicons.app) and are not covered by this project's license. You may use them as part of this project and its forks. To use them anywhere else, get a license at https://lunicons.app/license.
 
 The animated sleep glyph in App/Shared/AnimatedGlyphs.swift also uses LunIcons artwork under the same terms.
 
