@@ -1,4 +1,4 @@
-/* BabyKit — Liquid Glass Bento OS.
+/* BabyKit · Liquid Glass Bento OS.
    Colours come from the Outfit palette inlined in <head> (src/data/outfits.ts). */
 
 :root {
@@ -401,40 +401,15 @@ html[data-outfit="standard"] .atmos-grid {
 /* ── App icon and badge ────────────────────────────────────────────────── */
 
 .app-icon {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
   width: var(--sz);
   height: var(--sz);
   flex: none;
-  border-radius: calc(var(--sz) * 0.235);
-  overflow: hidden;
-  background: linear-gradient(#219fcb, #003d79);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
-    0 8px 18px -8px rgba(0, 35, 75, 0.5);
+  background: url("/icon/Default.png") center / contain no-repeat;
+  filter: drop-shadow(0 8px 9px rgba(0, 35, 75, 0.14));
 }
-.app-icon-day,
-.app-icon-night {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.app-icon-night,
-html[data-mode="night"] .app-icon-day {
-  display: none;
-}
-html[data-mode="night"] .app-icon-night {
-  display: block;
-}
-.app-icon-suit {
-  position: relative;
-  width: 82%;
-  height: 82%;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 5px rgba(0, 16, 38, 0.34));
+html[data-mode="night"] .app-icon {
+  background-image: url("/icon/Dark.png");
 }
 
 .badge {
@@ -464,21 +439,6 @@ html[data-mode="night"] .app-icon-night {
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.02em;
-}
-.badge.compact {
-  gap: 8px;
-  padding: 6px 13px 6px 10px;
-  border-radius: 13px;
-}
-.badge.compact svg {
-  width: 12px;
-  height: 16px;
-}
-.badge.compact small {
-  font-size: 9px;
-}
-.badge.compact strong {
-  font-size: 12.5px;
 }
 
 .cta-row {
@@ -542,6 +502,7 @@ html[data-mode="night"] .app-icon-night {
 .brand {
   display: inline-flex;
   align-items: center;
+  flex: none;
   gap: 10px;
   font-weight: 650;
   font-size: 1.05rem;
@@ -569,7 +530,8 @@ html[data-mode="night"] .app-icon-night {
 .topnav a span {
   position: relative;
 }
-.topnav a:hover {
+.topnav a:hover,
+.topbar-github:hover {
   color: var(--ink);
   background: var(--hair);
 }
@@ -587,8 +549,16 @@ html[data-mode="night"] .app-icon-night {
     0 4px 10px -6px var(--drop);
   view-transition-name: nav-pill;
 }
-.topbar .badge {
-  margin-left: 8px;
+.topbar-github {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
 /* ── Dock ──────────────────────────────────────────────────────────────── */
@@ -927,38 +897,6 @@ html[data-mode="night"] .dock-wrap:not(.is-live) .dock-mode-btn[data-m="night"] 
   margin-top: 16px;
   color: var(--muted);
   font-size: 1.05rem;
-}
-
-/* ── Multi-device spread ───────────────────────────────────────────────── */
-
-.spread-ipad-data,
-.spread-ipad-growth {
-  grid-column: span 6;
-  display: grid;
-  place-items: center;
-  padding: 58px clamp(18px, 2.5vw, 30px) clamp(20px, 2.5vw, 30px);
-}
-.spread-ipad-data .device,
-.spread-ipad-growth .device {
-  width: 100%;
-}
-.spread-watch {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 58px 20px 26px;
-}
-.spread-watch .tag {
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-size: 10.5px;
-}
-.spread-watch .device {
-  --w: 152px;
 }
 
 /* ── Goals spotlight ───────────────────────────────────────────────────── */
@@ -1300,11 +1238,6 @@ html[data-mode="night"] .modes [data-set-mode="night"] {
   padding: 22px 26px;
   border-radius: var(--r-lg);
 }
-.footer-card p {
-  margin-top: 8px;
-  font-size: 0.92rem;
-  color: var(--muted);
-}
 .footer-card nav {
   flex-wrap: wrap;
   display: flex;
@@ -1393,7 +1326,10 @@ html[data-mode="night"] .modes [data-set-mode="night"] {
   flex: 1;
   display: grid;
   gap: var(--gap);
-  flex: 1;
+}
+.feature-blocks .block {
+  display: grid;
+  align-content: center;
 }
 .block h2,
 .block h3 {
@@ -1699,13 +1635,6 @@ html.theme-vt::view-transition-new(root) {
     grid-column: 1 / -1;
     grid-row: auto;
   }
-  .spread-ipad-data,
-  .spread-ipad-growth {
-    grid-column: 1 / -1;
-  }
-  .spread-watch {
-    grid-column: span 4;
-  }
   .goals-phone-main,
   .goals-cards,
   .goals-phone-detail {
@@ -1777,9 +1706,6 @@ html.theme-vt::view-transition-new(root) {
   .dock-name {
     display: none;
   }
-  .topbar .badge {
-    display: none;
-  }
   .track {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1801,19 +1727,6 @@ html.theme-vt::view-transition-new(root) {
   .modes {
     min-height: 156px;
   }
-  .spread-watch {
-    padding: 52px 6px 18px;
-  }
-  .spread-watch .device {
-    --w: 84px;
-  }
-  .spread-watch .tag {
-    white-space: normal;
-    text-align: center;
-    width: calc(100% - 16px);
-    border-radius: 12px;
-    font-size: 9.5px;
-  }
   .faq details > p {
     padding-left: 24px;
   }
@@ -1827,20 +1740,36 @@ html.theme-vt::view-transition-new(root) {
     display: none;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 640px) {
+  .topnav a {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 560px) {
   .topbar .brand > span:not(.app-icon) {
     display: none;
   }
 }
-@media (max-width: 440px) {
+@media (max-width: 480px) {
   .topbar-inner {
-    padding: 7px 9px;
-    gap: 6px;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .topnav {
+    gap: 1px;
+    margin-inline: auto;
   }
   .topnav a {
-    padding: 7px 6px;
-    font-size: 0.82rem;
+    padding: 7px 4px;
+    font-size: 0.78rem;
   }
+  .topbar-github {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+}
+@media (max-width: 440px) {
   .brand {
     gap: 6px;
   }
@@ -1860,8 +1789,12 @@ html.theme-vt::view-transition-new(root) {
   }
 }
 @media (max-width: 374px) {
+  .topbar-inner {
+    width: calc(100% - 12px);
+    padding-inline: 4px;
+  }
   .topnav a {
-    padding: 7px 4px;
-    font-size: 0.78rem;
+    padding-inline: 2px;
+    font-size: 0.74rem;
   }
 }
