@@ -20,7 +20,7 @@ Maintain `affected_table` in `scripts/e2e-test.sh`. Each row gives the tier, pat
 - Use `SMOKE` for shared paths. A shared app or unknown change runs the critical set on the PR, plus explicitly named interaction methods, edited test classes and affected iPad tests. This replaces broad class selections. Shared lower-layer changes use smoke for the deferred set. See [combined changes and failures](../ci-cd.md).
 
 - Nightly uses `--smoke` for critical journeys such as logging for the right Baby and recovering an edited Entry after relaunch. Keep the release gate small. Add a journey only if the failure should block TestFlight and a cheaper check would miss it.
-- **Extended UI checks** runs on request or daily. It includes smoke, iPad rotation, chart gestures, Growth percentiles and keyboard input. Keep screen-specific checks in the affected selection and manual full CI when they do not need daily coverage.
+- **Extended UI checks** runs on request or daily. It includes smoke, iPad rotation, chart gestures, Growth percentiles and keyboard input. Keep screen-specific checks in the affected selection and local full runs when they do not need daily coverage.
 - Preview either set with `--dry-run`. See [Nightly and daily checks](../ci-cd.md#nightly-and-daily-checks).
 
 ## Keep failures useful

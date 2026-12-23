@@ -24,7 +24,11 @@ Prod and Dev keep their existing App Store Connect records and separate CloudKit
 
 1. Confirm the exact reviewed revision passed CI. Use a dedicated checkout and a higher build number than the last upload.
 2. Run `scripts/cloudkit-schema.sh --channel prod --check-only --require-prod` for a read-only comparison. Replace `prod` with `dev` for Dev. Changes to the schema require separate approval and deployment to both Production containers.
-3. For an approved Dev upload run `scripts/test.sh --dev`, check the Dev schema and run `scripts/testflight.sh --channel dev`. To generate a requested device install link, use `scripts/install-link.sh` on a trusted checkout. The signing scripts can create or renew Apple resources.
+3. See [Local Nightly](local-nightly.md) for scheduled releases. For an approved Dev upload run `scripts/test.sh --dev`, check the Dev schema and run `scripts/testflight.sh --channel dev`. To generate a requested device install link, use `scripts/install-link.sh` on a trusted checkout. The signing scripts can create or renew Apple resources.
 4. Confirm TestFlight processing and distribution to the intended group. Verify an update over the previous build retains the existing log. Before App Store submission run the full suite and snapshot comparison on that same commit.
 
 Obtain explicit approval before any production upload or change to Apple Developer or CloudKit Production.
+
+## Install links
+
+Use a private file at `~/.babylog/r2.env` or set `BABYLOG_R2_ENV` to its path. Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` and `R2_PUBLIC_URL`. Restrict the key to the builds bucket. Keep installation URLs private.

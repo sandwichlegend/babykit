@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure BabyLog CI and Nightly time from GitHub Actions, including previous attempts."""
+"""Measure BabyKit CI time from GitHub Actions, including previous attempts."""
 import argparse
 import collections
 import concurrent.futures
@@ -10,7 +10,7 @@ import re
 import statistics
 import subprocess
 
-TARGET = {"regular PR": 120, "UI PR": 240, "Nightly": 600}
+TARGET = {"regular PR": 120, "UI PR": 240}
 
 
 def timestamp(value):
@@ -77,16 +77,6 @@ def signals(log):
             times["ui_end"] = now
         if not buffered_ipad and "ui_start" in times and "elapsed -- Testing started completed" in text:
             times["ui_end"] = now
-        if text.startswith("Archiving com."):
-            times["archive_start"] = now
-        if text.startswith("Archived "):
-            times["archive_end"] = now
-        if text.startswith("Uploaded com."):
-            times["uploaded"] = now
-        if text.startswith("App Store Connect build ") and text.endswith(", VALID."):
-            times["valid"] = now
-        if text.startswith(("Nightly already shipped ", "Only docs or snapshot baselines changed")) and "Skipping" in text:
-            times["noop"] = True
         if m := re.match(r"Test case '(\w+)\.(test\w+)\(\)' (?:passed|failed) on .*?\(([\d.]+) seconds\)", text):
             name = f"{m[1]}/{m[2]}"
             if name in failed:
@@ -108,7 +98,7 @@ def signals(log):
 def attempt(meta, jobs, start, fetch_log):
     active = []
     for job in jobs:
-        if job["name"] not in {"ci", "App tests", "nightly"} and not job["name"].startswith("Fast checks"):
+        if job["name"] != "App tests" and not job["name"].startswith("Fast checks"):
             continue
         if job["conclusion"] == "skipped":
             continue
@@ -126,7 +116,7 @@ def attempt(meta, jobs, start, fetch_log):
     row.update(end=end, seconds=elapsed(start, end), last_job=last["name"],
                dispatch_s=elapsed(start, timestamp(last["created_at"])),
                runner_s=elapsed(timestamp(last["created_at"]), timestamp(last["started_at"])))
-    ci = next((job for job in active if job["name"] in {"ci", "App tests", "nightly"}), None)
+    ci = next((job for job in active if job["name"] == "App tests"), None)
     if not ci:
         return row
     steps = [s for s in ci["steps"] if s["conclusion"] != "skipped"]
@@ -147,31 +137,10 @@ def attempt(meta, jobs, start, fetch_log):
         wait += timestamp(ci["completed_at"]) - info["waiting"]
     row["slot_wait_upper_s"] = wait
 
-    a, b = info.get("archive_start"), info.get("archive_end")
     u, v = info.get("ui_start"), info.get("ui_end")
     row["ui_s"] = elapsed(u, v)
     if info.get("mode") == "skip":
         row["ui_s"] = 0
-    if ci["name"] == "nightly":
-        row["noop"] = info.get("noop", False) or (
-            ci["conclusion"] == "success"
-            and any(s["name"].startswith("Skip when") for s in steps)
-            and not any(s["name"].startswith(("Run full checks", "Run checks", "scripts/ci.sh", "Upload to TestFlight")) for s in steps)
-        )
-        row["archive_s"] = elapsed(a, b)
-        if row["archive_s"] is not None and u and v:
-            overlap = max(0, min(b, v) - max(a, u))
-            row["overlap_s"] = int(overlap)
-            row["ui_archive_s"] = int(row["ui_s"] + row["archive_s"] - overlap)
-        row["uploaded"] = info.get("uploaded")
-        row["valid"] = info.get("valid")
-        row["apple_s"] = elapsed(row["uploaded"], row["valid"])
-        if v and b:
-            row["export_s"] = elapsed(max(v, b), row["uploaded"])
-        if u:
-            row["before_ui_s"] = elapsed(timestamp(ci["started_at"]), u)
-        if not row["noop"] and ci["conclusion"] == "success" and not row["valid"]:
-            row["notes"].append("availability unconfirmed")
     return row
 
 
@@ -179,10 +148,8 @@ def analyze(run, attempts):
     start = timestamp(run["created_at"])
     last = attempts[-1]
     result = run.get("conclusion") or run["status"]
-    if result == "skipped" or last.get("noop"):
+    if result == "skipped":
         group = "skipped"
-    elif run["path"].endswith("nightly.yml"):
-        group = "Nightly"
     elif run["event"] == "pull_request":
         mode = next((r["mode"] for r in attempts if r.get("mode")), None)
         group = {"skip": "regular PR", "run": "UI PR"}.get(mode, "unclassified PR")
@@ -200,13 +167,12 @@ def analyze(run, attempts):
     if group == "unclassified PR":
         notes.append("no UI decision")
     return dict(group=group, number=run["run_number"], url=run["html_url"], result=result,
-                seconds=seconds, gaps_s=gaps, upload_s=elapsed(start, last.get("uploaded")),
-                available_s=elapsed(start, last.get("valid")), notes=sorted(set(notes)), attempts=attempts)
+                seconds=seconds, gaps_s=gaps, notes=sorted(set(notes)), attempts=attempts)
 
 
 def fetch(run):
     attempts = []
-    if not run["path"].endswith(("/ci.yml", "/nightly.yml")):
+    if not run["path"].endswith("/ci.yml"):
         raise ValueError(f"Unsupported workflow: {run['path']}")
     for n in range(1, run["run_attempt"] + 1):
         path = f"runs/{run['id']}/attempts/{n}"
@@ -247,8 +213,8 @@ def markdown(rows):
         n = item["n"]
         print(f"| {item['group']} | {results} | {item['first_pass']} | {n} | {duration(item['median'])} | {duration(item['p90'])} | {duration(item['target'])} |")
     print("\nOnly complete, successful runs count toward latency. With fewer than ten, p90 is the maximum.")
-    print("\n| Run | Result | Total | Upload | VALID | Attempts and waits |")
-    print("|---|---|---:|---:|---:|---|")
+    print("\n| Run | Result | Total | Attempts and waits |")
+    print("|---|---|---:|---|")
     for r in rows:
         details = []
         if r["gaps_s"]:
@@ -258,9 +224,7 @@ def markdown(rows):
             if a.get("last_job", "").startswith("Fast checks"):
                 fields.append("fast checks finished last")
             for label, key in [("dispatch", "dispatch_s"), ("runner", "runner_s"), ("slot ≤", "slot_wait_upper_s"),
-                               ("build", "build_s"), ("before UI", "before_ui_s"), ("UI", "ui_s"),
-                               ("archive", "archive_s"), ("overlap", "overlap_s"), ("UI + archive wall", "ui_archive_s"),
-                               ("to upload after checks", "export_s"), ("Apple", "apple_s")]:
+                               ("build", "build_s"), ("UI", "ui_s")]:
                 if a.get(key):
                     fields.append(f"{label} {duration(a[key])}")
             if a.get("failed_ui"):
@@ -269,7 +233,7 @@ def markdown(rows):
                 fields.append(f"observed retry work {duration(a['retry_test_s'])}")
             details.append(", ".join(fields))
         result = ", ".join([r["result"], *r["notes"]])
-        print(f"| [{r['group']} {r['number']}]({r['url']}) | {result} | {duration(r['seconds'])} | {duration(r['upload_s'])} | {duration(r['available_s'])} | {'<br>'.join(details)} |")
+        print(f"| [{r['group']} {r['number']}]({r['url']}) | {result} | {duration(r['seconds'])} | {'<br>'.join(details)} |")
 
 
 def main():

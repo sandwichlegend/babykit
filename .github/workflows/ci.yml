@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -19,6 +19,7 @@ defaults:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  BABYLOG_E2E_WORKERS: '1'
   BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
   HOMEBREW_NO_AUTO_UPDATE: '1'
 
@@ -46,6 +47,9 @@ jobs:
       - name: Test release safeguards with simulated uploads
         run: |
           scripts/nightly-archive-test.sh
+          scripts/nightly-test.py
+          scripts/nightly-changelog-test.py
+          scripts/builds-test.sh
 
   app:
     name: App tests

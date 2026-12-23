@@ -158,6 +158,7 @@ if [[ "$phase" == --archive-only ]]; then
 fi
 
 env_file="${ASC_ENV:-$HOME/.appstoreconnect/babykit.env}"
+[[ -r "$env_file" ]] || fail "Set ASC_ENV to the private App Store Connect environment file before uploading."
 set -a; . "$env_file"; set +a
 
 $adhoc || app_id="$(scripts/asc.sh GET "/v1/apps?filter[bundleId]=$bundle_id" |
