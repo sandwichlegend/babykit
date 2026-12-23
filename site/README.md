@@ -5,6 +5,7 @@ Static site for **BabyKit**, built as a Liquid Glass bento: frosted cards over t
 - **Astro** renders the pages (`/`, `/features`, `/automations`, `/support`, `/privacy`, `/terms`, `/license` and the 404 page) to `dist/` and optimises every screenshot to WebP.
 - **React + Motion** power the two interactive islands: `src/components/Dock.tsx` and `src/components/Track.tsx`.
 - Fonts (Geist, Geist Mono) are self-hosted through Fontsource. The only third-party request is Cloudflare Web Analytics, which Cloudflare Pages adds to the live site.
+- The GitHub mark comes from [Octicons](https://github.com/primer/octicons) under the [MIT License](public/octicons-LICENSE.txt).
 
 ## Commands
 

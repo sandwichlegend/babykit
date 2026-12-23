@@ -3,7 +3,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../styles/site.css";
 import AppIcon from "../components/AppIcon.astro";
-import Badge from "../components/Badge.astro";
+import GitHubMark from "../assets/github-mark.svg";
 import Dock from "../components/Dock";
 import { copy } from "../data/site";
 import { OUTFITS, paletteCss, variantCss } from "../data/outfits";
@@ -15,6 +15,7 @@ interface Props {
 
 const { title, description } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const githubUrl = "https://github.com/sandwichlegend/babykit";
 const navLinks = [
   ["/features", copy.chrome.navFeatures],
   ["/automations", copy.chrome.navAutomations],
@@ -25,7 +26,7 @@ const footerLinks = [
   ...navLinks.slice(0, 3),
   ["/terms", copy.chrome.navTerms],
   ["/license", copy.chrome.navLicense],
-  ["https://github.com/sandwichlegend/babykit", "GitHub"],
+  [githubUrl, "GitHub"],
   ...navLinks.slice(3),
 ] as const;
 const dockOutfits = OUTFITS.map(({ id, name, fabric, suit }) => ({ id, name, fabric, suit }));
@@ -89,7 +90,9 @@ const dockOutfits = OUTFITS.map(({ id, name, fabric, suit }) => ({ id, name, fab
             ))
           }
         </nav>
-        <Badge compact />
+        <a class="topbar-github" href={githubUrl} aria-label="BabyKit on GitHub">
+          <GitHubMark aria-hidden="true" width="24" height="24" />
+        </a>
       </div>
     </header>
 
