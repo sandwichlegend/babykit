@@ -46,4 +46,6 @@ Set `appStoreUrl` in `src/data/site.ts` to flip every "Coming soon on iPhone" ba
 
 ## Publishing
 
-The Website workflow only builds the site. Deploy the reviewed static output from a trusted environment with access to the existing Cloudflare Pages project. Keep credentials out of public workflows.
+The [Website workflow](../.github/workflows/site.yml) publishes changes to `site/`, `docs/legal/`, `LICENSE`, `NOTICE`, or the workflow itself when they reach `main`. Pull requests and manual runs only build the site.
+
+**Deploy website** downloads the built `site/dist` artifact and publishes it to the `babykit` Cloudflare Pages project. Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the `website-production` GitHub environment. Restrict that environment to the `main` branch.

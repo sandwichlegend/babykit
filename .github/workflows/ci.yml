@@ -24,8 +24,39 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: '1'
 
 jobs:
+  changes:
+    name: Check app changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: check
+        name: Check for app changes
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE" ]] && git diff --quiet --no-renames "$BASE" HEAD -- . \
+            ':(exclude)site/' \
+            ':(exclude,glob)docs/*.md' \
+            ':(exclude)docs/agents/' \
+            ':(exclude)docs/adr/' \
+            ':(exclude,glob)*.md' \
+            ':(exclude).agents/' \
+            ':(exclude).claude/' \
+            ':(exclude).cursor/' \
+            ':(exclude)design/' \
+            ':(exclude).github/workflows/'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
   fast:
     name: Fast checks
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.skip != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -53,6 +84,8 @@ jobs:
 
   app:
     name: App tests
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.skip != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
