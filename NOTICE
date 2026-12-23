@@ -10,7 +10,9 @@ The animated sleep glyph in App/Shared/AnimatedGlyphs.swift also uses LunIcons a
 
 BabyKit uses measurements from the World Health Organization Child Growth Standards and the CDC 2000 growth charts. These datasets retain their own terms. Sources and the ranges and columns used appear in Sources/BabylogCore/Growth/References/README.md.
 
-World Health Organization (WHO). Child Growth Standards. https://www.who.int/tools/child-growth-standards/standards. BabyKit extracts the L, M and S columns for the first two years. See https://data.who.int/about/data/terms-and-conditions and https://creativecommons.org/licenses/by/4.0/.
+World Health Organization (WHO). WHO Child Growth Standards, weight and length for age (2006) and head circumference for age (2007). Accessed December 22, 2026 at https://www.who.int/tools/child-growth-standards/standards. The Multicentre Growth Reference Study collected data in Brazil, Ghana, India, Norway, Oman and the United States.
+
+BabyKit extracts the published L, M and S values for days 0 through 731. WHO retains copyright in its datasets. The MIT license does not cover these data. For permitted uses and attribution, see https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions.
 
 The Centers for Disease Control and Prevention (CDC) developed the CDC growth charts. They are available free at https://www.cdc.gov/growthcharts/cdc-data-files.htm. Use of these data and links does not imply endorsement by WHO, CDC, ATSDR, HHS or the United States government.
 
