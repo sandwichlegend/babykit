@@ -924,38 +924,6 @@ html[data-mode="night"] .dock-wrap:not(.is-live) .dock-mode-btn[data-m="night"] 
   font-size: 1.05rem;
 }
 
-/* ── Multi-device spread ───────────────────────────────────────────────── */
-
-.spread-ipad-data,
-.spread-ipad-growth {
-  grid-column: span 6;
-  display: grid;
-  place-items: center;
-  padding: 58px clamp(18px, 2.5vw, 30px) clamp(20px, 2.5vw, 30px);
-}
-.spread-ipad-data .device,
-.spread-ipad-growth .device {
-  width: 100%;
-}
-.spread-watch {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 58px 20px 26px;
-}
-.spread-watch .tag {
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-size: 10.5px;
-}
-.spread-watch .device {
-  --w: 152px;
-}
-
 /* ── Goals spotlight ───────────────────────────────────────────────────── */
 
 .goals-phone-main {
@@ -1694,13 +1662,6 @@ html.theme-vt::view-transition-new(root) {
     grid-column: 1 / -1;
     grid-row: auto;
   }
-  .spread-ipad-data,
-  .spread-ipad-growth {
-    grid-column: 1 / -1;
-  }
-  .spread-watch {
-    grid-column: span 4;
-  }
   .goals-phone-main,
   .goals-cards,
   .goals-phone-detail {
@@ -1792,19 +1753,6 @@ html.theme-vt::view-transition-new(root) {
   .swatch,
   .modes {
     min-height: 156px;
-  }
-  .spread-watch {
-    padding: 52px 6px 18px;
-  }
-  .spread-watch .device {
-    --w: 84px;
-  }
-  .spread-watch .tag {
-    white-space: normal;
-    text-align: center;
-    width: calc(100% - 16px);
-    border-radius: 12px;
-    font-size: 9.5px;
   }
   .faq details > p {
     padding-left: 24px;
