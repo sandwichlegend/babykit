@@ -4,7 +4,7 @@ GitHub runs [CI](../.github/workflows/ci.yml) on pull requests and pushes to mai
 
 - **Fast checks** runs lint, package tests, CloudKit compatibility and release script tests with simulated uploads.
 - **App tests** builds the Dev and Watch apps and runs app tests. On a pull request it runs the affected UI tests. On main it runs deferred tests. A manual run adds the smoke tests.
-- **Website** builds the static site when its source or legal documents change. Publishing requires a separate, trusted Cloudflare deployment.
+- **Website** publishes [babykit.app](https://babykit.app) to Cloudflare Pages when changes to the site, legal documents, or workflow reach `main`. Pull requests and manual runs only build the site.
 
 ## Lock Screen widget checks
 
