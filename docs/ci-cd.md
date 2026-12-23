@@ -1,6 +1,6 @@
 # BabyKit checks
 
-GitHub runs [CI](../.github/workflows/ci.yml) on pull requests and pushes to main. Both jobs use GitHub-hosted Macs, a read-only token and no release credentials.
+GitHub runs [CI](../.github/workflows/ci.yml) on pull requests and pushes to main. A Linux job checks which files changed. GitHub skips both Mac jobs for changes confined to the website, project documentation, design references, agent settings or GitHub configuration. The Mac jobs still run for bundled legal files, scripts, unknown paths and manual runs. If Git cannot compare the revisions, both jobs run.
 
 - **Fast checks** runs lint, package tests, CloudKit compatibility and release script tests with simulated uploads.
 - **App tests** builds the Dev and Watch apps and runs app tests. On a pull request it runs the affected UI tests. On main it runs deferred tests. A manual run adds the smoke tests.
