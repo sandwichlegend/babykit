@@ -31,31 +31,27 @@ jobs:
     outputs:
       skip: ${{ steps.check.outputs.skip }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
       - id: check
         name: Check for app changes
         run: |
-          skip=false
-          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
-            if git diff --quiet --no-renames "$BASE" HEAD -- \
-              . \
-              ':(exclude)site/' \
-              ':(exclude,glob)docs/*.md' \
-              ':(exclude)docs/agents/' \
-              ':(exclude)docs/adr/' \
-              ':(exclude,glob)*.md' \
-              ':(exclude).agents/' \
-              ':(exclude).claude/' \
-              ':(exclude).cursor/' \
-              ':(exclude)design/' \
-              ':(exclude).github/'; then
-              skip=true
-            fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE" ]] && git diff --quiet --no-renames "$BASE" HEAD -- . \
+            ':(exclude)site/' \
+            ':(exclude,glob)docs/*.md' \
+            ':(exclude)docs/agents/' \
+            ':(exclude)docs/adr/' \
+            ':(exclude,glob)*.md' \
+            ':(exclude).agents/' \
+            ':(exclude).claude/' \
+            ':(exclude).cursor/' \
+            ':(exclude)design/' \
+            ':(exclude).github/workflows/'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
   fast:
     name: Fast checks
