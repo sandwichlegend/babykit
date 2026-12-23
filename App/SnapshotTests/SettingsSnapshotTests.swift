@@ -27,7 +27,12 @@ final class SettingsSnapshotTests: XCTestCase {
 
     func testAppearance() throws {
         let fixture = try Fixture()
-        assertScreen(fixture, height: .tall(2630)) { NavigationStack { AppearanceSettingsScreen() } }
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "snapshots"))
+        defaults.set(OutfitCloset().rawValue, forKey: OutfitCloset.storageKey)
+        assertScreen(fixture, height: .tall(2630)) {
+            NavigationStack { AppearanceSettingsScreen() }
+                .defaultAppStorage(defaults)
+        }
     }
 
     func testAppearanceStandard() throws {
