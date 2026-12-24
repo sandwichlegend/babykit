@@ -23,6 +23,16 @@ struct BabyHeaderScrollTests {
         #expect(!header.siblingsHidden)
     }
 
+    @Test("A shorter scroll range at the bottom does not reveal the controls")
+    func foldingTabs() {
+        let header = BabyHeaderScroll()
+        header.update(offset: 180, end: 180)
+        header.update(offset: 130, end: 130)
+        #expect(header.controlsHidden)
+        header.update(offset: 124, end: 130)
+        #expect(!header.controlsHidden)
+    }
+
     @Test("Small changes do not flicker the controls and a slow reversal still reveals them")
     func changeDirection() {
         let header = BabyHeaderScroll()

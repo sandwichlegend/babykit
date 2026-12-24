@@ -1092,7 +1092,7 @@ private struct DailyChartView<Part: Hashable & Sendable>: View {
 
         let date = point.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         let detail = point.perEntryAverage.map { Text("\(date) · avg \(scale.value($0))") } ?? Text(date)
-        return Text("\(summary.font(.subheadline.bold()))\n\(detail.font(.caption.weight(.medium)))")
+        return ChartTooltip.text(summary, detail: detail)
     }
 }
 
@@ -1113,18 +1113,19 @@ private struct DayScrub: ViewModifier {
 
     /// The middle of the scrubbed day's bar across the chart.
     @State private var x: CGFloat = 0
-    @State private var tooltipSize: CGSize = .zero
 
     func body(content: Content) -> some View {
         content
             .chartOverlay { proxy in
                 GeometryReader { geometry in
-                    ChartScrubGestureOverlay { location in
-                        let scrub = location.flatMap { self.scrub(at: $0, proxy: proxy, geometry: geometry) }
-                        if let scrub { x = scrub.x }
-                        scrubbed = scrub?.day
-                    }
-                    .accessibilityHidden(true)
+                    Color.clear
+                        .contentShape(.rect)
+                        .gesture(ChartScrubGesture { location in
+                            let scrub = location.flatMap { self.scrub(at: $0, proxy: proxy, geometry: geometry) }
+                            if let scrub { x = scrub.x }
+                            scrubbed = scrub?.day
+                        })
+                        .accessibilityHidden(true)
                 }
             }
             .overlay(alignment: .topLeading) { tooltip }
@@ -1132,20 +1133,47 @@ private struct DayScrub: ViewModifier {
             .onChange(of: days) { scrubbed = nil }
     }
 
-    /// Sits just above the plot, slid sideways so it never runs past either edge of the chart, and wraps when it's
-    /// wider than the chart, as at the largest text sizes.
     @ViewBuilder private var tooltip: some View {
         if let scrubbed, let index = days.firstIndex(of: scrubbed) {
-            GeometryReader { geometry in
-                let offsetX = min(max(x - tooltipSize.width / 2, 0), max(geometry.size.width - tooltipSize.width, 0))
-                tooltipLabel(text(index), pointerX: x - offsetX)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onGeometryChange(for: CGSize.self, of: \.size) { tooltipSize = $0 }
-                    .offset(x: offsetX, y: -tooltipSize.height - 4)
-                    .accessibilityIdentifier("data.chart.tooltip")
-            }
-            .allowsHitTesting(false)
+            ChartTooltip(x: x, tint: tint, label: text(index))
         }
+    }
+
+    private func scrub(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) -> (day: Date, x: CGFloat)? {
+        guard let first = days.first, let last = days.last, let plotFrame = proxy.plotFrame else { return nil }
+        let plot = geometry[plotFrame]
+        let x = min(max(location.x, plot.minX), plot.maxX) - plot.minX
+        guard let date: Date = proxy.value(atX: x) else { return nil }
+        let day = Calendar.current.startOfDay(for: date)
+        let scrubbed = days.contains(day) ? day : date < first ? first : last
+        guard let middleX = proxy.position(forX: middle(of: scrubbed)) else { return nil }
+        return (scrubbed, plot.minX + middleX)
+    }
+
+}
+
+struct ChartTooltip: View {
+    let x: CGFloat
+    let tint: Color?
+    let label: Text
+    @State private var tooltipSize: CGSize = .zero
+
+    static func text(_ summary: Text, detail: Text) -> Text {
+        Text("\(summary.font(.subheadline.bold()))\n\(detail.font(.caption.weight(.medium)))")
+    }
+
+    /// Sits just above the plot, slid sideways so it never runs past either edge of the chart, and wraps when it's
+    /// wider than the chart, as at the largest text sizes.
+    var body: some View {
+        GeometryReader { geometry in
+            let offsetX = min(max(x - tooltipSize.width / 2, 0), max(geometry.size.width - tooltipSize.width, 0))
+            tooltipLabel(label, pointerX: x - offsetX)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGSize.self, of: \.size) { tooltipSize = $0 }
+                .offset(x: offsetX, y: -tooltipSize.height - 4)
+                .accessibilityIdentifier("data.chart.tooltip")
+        }
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder private func tooltipLabel(_ label: Text, pointerX: CGFloat) -> some View {
@@ -1173,18 +1201,6 @@ private struct DayScrub: ViewModifier {
                 .overlay(shape.strokeBorder(.separator, lineWidth: 0.5))
         }
     }
-
-    private func scrub(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) -> (day: Date, x: CGFloat)? {
-        guard let first = days.first, let last = days.last, let plotFrame = proxy.plotFrame else { return nil }
-        let plot = geometry[plotFrame]
-        let x = min(max(location.x, plot.minX), plot.maxX) - plot.minX
-        guard let date: Date = proxy.value(atX: x) else { return nil }
-        let day = Calendar.current.startOfDay(for: date)
-        let scrubbed = days.contains(day) ? day : date < first ? first : last
-        guard let middleX = proxy.position(forX: middle(of: scrubbed)) else { return nil }
-        return (scrubbed, plot.minX + middleX)
-    }
-
 }
 
 private struct TooltipBubbleShape: Shape {
@@ -1235,42 +1251,21 @@ private func labeledDays(_ days: [Date]) -> [Date] {
         .map { middle(of: days[$0]) }
 }
 
-/// A press-and-hold that turns into a drag, so a quick swipe over the chart still scrolls the list around it.
-private struct ChartScrubGestureOverlay: UIViewRepresentable {
-    /// Where the finger is while scrubbing, then `nil` once it lifts.
+/// A press-and-hold that turns into a drag, so a quick swipe over the chart still scrolls around it.
+struct ChartScrubGesture: UIGestureRecognizerRepresentable {
     let onScrub: (CGPoint?) -> Void
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onScrub: onScrub)
-    }
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.backgroundColor = .clear
-        view.isAccessibilityElement = false
-        let press = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pressed(_:)))
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let press = UILongPressGestureRecognizer()
         press.minimumPressDuration = 0.22
         press.allowableMovement = 12
-        view.addGestureRecognizer(press)
-        return view
+        return press
     }
 
-    func updateUIView(_ view: UIView, context: Context) {
-        context.coordinator.onScrub = onScrub
-    }
-
-    @MainActor final class Coordinator: NSObject {
-        var onScrub: (CGPoint?) -> Void
-
-        init(onScrub: @escaping (CGPoint?) -> Void) {
-            self.onScrub = onScrub
-        }
-
-        @objc func pressed(_ press: UILongPressGestureRecognizer) {
-            switch press.state {
-            case .began, .changed: onScrub(press.location(in: press.view))
-            default: onScrub(nil)
-            }
+    func handleUIGestureRecognizerAction(_ press: UILongPressGestureRecognizer, context: Context) {
+        switch press.state {
+        case .began, .changed: onScrub(context.converter.localLocation)
+        default: onScrub(nil)
         }
     }
 }

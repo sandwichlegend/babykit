@@ -10,6 +10,9 @@ final class TimerBarLayout {
     /// From the bottom of the screen up to the top of the tab bar. `nil` until a tab has measured it.
     private(set) var tabBarClearance: CGFloat?
     var expandedHeight: CGFloat = 0
+    var activeHeader: BabyHeaderScroll?
+    var canFold = false
+    var folded: Bool { canFold && activeHeader?.controlsHidden == true }
     private var collapsedHeight: CGFloat = 0
     private var showsBar = false
 
@@ -41,7 +44,7 @@ final class TimerBarLayout {
 extension View {
     /// Measures where the tab bar starts above a tab's content, so the Timer bar can sit just over it.
     func measuresTabBarClearance() -> some View {
-        background { TabBarProbe() }
+        modifier(TabBarProbe())
     }
 }
 
@@ -60,17 +63,23 @@ struct TimerBarSpacer: View {
     }
 }
 
-private struct TabBarProbe: View {
+private struct TabBarProbe: ViewModifier {
     @Environment(TimerBarLayout.self) private var layout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        Color.clear
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.safeAreaInsets.bottom
-            } action: { clearance in
-                layout.measured(tabBarClearance: clearance)
+    func body(content: Content) -> some View {
+        content
+            .toolbarVisibility(layout.folded ? .hidden : .automatic, for: .tabBar)
+            .animation(reduceMotion ? nil : BabyHeaderMetrics.collapse, value: layout.folded)
+            .background {
+                Color.clear
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.safeAreaInsets.bottom
+                    } action: { clearance in
+                        // Keep the expanded destination while the system tab bar is hidden.
+                        if !layout.folded { layout.measured(tabBarClearance: clearance) }
+                    }
+                    .ignoresSafeArea(.keyboard)
             }
-            // The keyboard also insets the bottom, even from behind a sheet, and would lift the bar with it.
-            .ignoresSafeArea(.keyboard)
     }
 }

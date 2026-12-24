@@ -1,6 +1,27 @@
 import XCTest
 
 final class TimerTests: BabylogUITestCase {
+    func testShortReverseScrollRevealsTimerBar() {
+        launch(.running)
+        tap("Data")
+        let pause = timerBarButton("pause.breastfeed")
+        XCTAssertTrue(pause.becomesHittable(within: 10))
+        let expandedY = pause.frame.midY
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+        let end = start.withOffset(CGVector(dx: 0, dy: -360))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.2)
+        eventually("Timer did not fold beside Data") { pause.frame.midY > expandedY + 30 }
+
+        end.press(forDuration: 0.05, thenDragTo: end.withOffset(CGVector(dx: 0, dy: 30)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        eventually("Timer stayed folded after a short scroll back") { abs(pause.frame.midY - expandedY) < 5 }
+        XCTAssertTrue(pause.isHittable)
+
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.2)
+        eventually("Timer did not fold again on the next swipe") { pause.frame.midY > expandedY + 30 }
+        tap("Show tabs")
+        XCTAssertTrue(button("Growth").becomesHittable(within: 5))
+    }
+
     func testTimerBarDragRoundTrip() {
         launch(.running)
         let card = timerCard("breastfeed")
@@ -171,6 +192,7 @@ final class TimerTests: BabylogUITestCase {
     func testSleepTimer() {
         launch()
         let before = Tally(summaryText("sleep"), unit: "hr").count
+        let homeX = button("Home").frame.midX
         openNew("Sleep")
         tap("Crib")
         let tapped = Date.now
@@ -182,6 +204,7 @@ final class TimerTests: BabylogUITestCase {
         let card = timerCard("sleep")
         XCTAssertTrue(card.appears(within: 10))
         XCTAssertTrue(card.staticTexts["Crib"].appears(within: 10))
+        XCTAssertEqual(button("Home").frame.midX, homeX, accuracy: 1, "Starting Sleep moved the tabs")
         timerBarButton("open.sleep").tap()
         tap("Contact")
         done()

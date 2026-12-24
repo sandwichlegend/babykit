@@ -71,27 +71,25 @@ struct MainTabView: View {
 
     private func tabs(header: ScreenHeader) -> some View {
         let sharedTimer = layout.mode == .wideTabs ? nil : timerBarLayout
-        return ZStack(alignment: .bottom) {
-            TabView(selection: Binding(get: { window.navigation.selectedTab }, set: { window.navigation.selectTab($0) })) {
-                Tab("Home", image: iconStyle.assetName(for: "ui-home"), value: AppSection.home) {
-                    HomeScreen(baby: baby)
-                        .measuresTabBarClearance()
-                }
-                Tab("Data", image: iconStyle.assetName(for: "ui-data"), value: AppSection.data) {
-                    DataScreen(baby: baby)
-                        .environment(sharedTimer)
-                        .measuresTabBarClearance()
-                }
-                Tab("Growth", image: iconStyle.assetName(for: "ui-growth"), value: AppSection.growth) {
-                    GrowthScreen(baby: baby)
-                        .environment(sharedTimer)
-                        .measuresTabBarClearance()
-                }
+        return TabView(selection: Binding(get: { window.navigation.selectedTab }, set: { window.navigation.selectTab($0) })) {
+            Tab("Home", image: iconStyle.assetName(for: "ui-home"), value: AppSection.home) {
+                HomeScreen(baby: baby)
+                    .measuresTabBarClearance()
             }
-
+            Tab("Data", image: iconStyle.assetName(for: "ui-data"), value: AppSection.data) {
+                DataScreen(baby: baby)
+                    .environment(sharedTimer)
+                    .measuresTabBarClearance()
+            }
+            Tab("Growth", image: iconStyle.assetName(for: "ui-growth"), value: AppSection.growth) {
+                GrowthScreen(baby: baby)
+                    .environment(sharedTimer)
+                    .measuresTabBarClearance()
+            }
+        }
+        .overlay(alignment: .bottom) {
             if sharedTimer != nil {
-                TimerBarOverlay()
-                    .centeredColumn()
+                TimerBarOverlay(canFold: layout.mode == .phoneColumn).centeredColumn()
             }
         }
         .environment(\.screenHeader, header)

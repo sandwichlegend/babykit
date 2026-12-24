@@ -126,54 +126,91 @@ private struct EvidenceChart: View {
     let observation: HighlightObservation
     let tint: Color
 
+    @State private var scrubbed: Date?
+    @ScaledMetric(relativeTo: .subheadline) private var tooltipClearance: CGFloat = 56
+
     private var isClockTime: Bool {
         observation.measure == .breastfeedTime || observation.measure == .bottleTime
     }
 
     var body: some View {
+        let days = observation.samples.map(\.day)
         VStack(alignment: .leading) {
-            Chart {
-                if observation.usualLow == observation.usualHigh {
-                    RuleMark(y: .value("Usual", observation.usualLow))
-                        .foregroundStyle(.secondary)
-                        .lineStyle(StrokeStyle(dash: [4, 4]))
-                } else {
-                    RectangleMark(yStart: .value("Usual low", observation.usualLow), yEnd: .value("Usual high", observation.usualHigh))
-                        .foregroundStyle(.secondary.opacity(0.15))
-                }
-                ForEach(observation.samples, id: \.day) { sample in
-                    if let value = sample.value {
-                        let color = sample.isRecent ? tint : Color.secondary.opacity(0.5)
-                        if isClockTime {
-                            PointMark(x: .value("Day", sample.day, unit: .day), y: .value("Time", value))
-                                .foregroundStyle(color)
-                        } else {
-                            BarMark(x: .value("Day", sample.day, unit: .day), y: .value(observation.title, value))
-                                .foregroundStyle(color)
-                                .barCap(.top)
-                        }
-                    }
-                }
-            }
-            .chartYScale(domain: .automatic(includesZero: !isClockTime))
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .day, count: 3)) { _ in
-                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                }
-            }
-            .chartYAxis(.hidden)
-            .frame(height: 112)
             HStack {
                 Label("Prior 7", systemImage: "square.fill").foregroundStyle(.secondary)
                 Label("Last 4", systemImage: "square.fill").foregroundStyle(tint)
             }
             .font(.caption)
+            .frame(minHeight: tooltipClearance)
+            .opacity(scrubbed == nil ? 1 : 0)
+            if let first = days.first, let last = days.last, let end = Calendar.current.date(byAdding: .day, value: 1, to: last) {
+                chart
+                    .chartXScale(domain: first...end)
+                    .dayScrub(days, scrubbed: $scrubbed, tint: tint.mix(with: .black, by: 0.28)) { tooltipText(for: observation.samples[$0]) }
+                    .frame(height: 112)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: observation.title))
         .accessibilityValue(Text(verbatim: observation.samples.map { sample in
             let date = sample.day.formatted(.dateTime.month(.abbreviated).day())
-            return "\(date), \(sample.label ?? "No data")"
+            return "\(date), \(sample.label ?? String(localized: "No data"))"
         }.joined(separator: ". ")))
+    }
+
+    private var chart: some View {
+        Chart {
+            if observation.usualLow == observation.usualHigh {
+                RuleMark(y: .value("Usual", observation.usualLow))
+                    .foregroundStyle(.secondary)
+                    .lineStyle(StrokeStyle(dash: [4, 4]))
+            } else {
+                RectangleMark(yStart: .value("Usual low", observation.usualLow), yEnd: .value("Usual high", observation.usualHigh))
+                    .foregroundStyle(.secondary.opacity(0.15))
+            }
+            ForEach(observation.samples, id: \.day) { sample in
+                if let value = sample.value {
+                    let color = sample.isRecent ? tint : Color.secondary.opacity(0.5)
+                    if isClockTime {
+                        PointMark(x: .value("Day", sample.day, unit: .day), y: .value("Time", value))
+                            .foregroundStyle(color)
+                            .opacity(scrubbed == nil || scrubbed == sample.day ? 1 : 0.34)
+                    } else {
+                        BarMark(x: .value("Day", sample.day, unit: .day), y: .value(observation.title, value))
+                            .foregroundStyle(color)
+                            .opacity(scrubbed == nil || scrubbed == sample.day ? 1 : 0.34)
+                            .barCap(.top)
+                    }
+                }
+            }
+            if let scrubbed {
+                RuleMark(x: .value("Day", middle(of: scrubbed)))
+                    .foregroundStyle(tint.opacity(0.65))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                    .accessibilityHidden(true)
+            }
+        }
+        .chartYScale(domain: .automatic(includesZero: !isClockTime))
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .day, count: 3)) { _ in
+                AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+            }
+        }
+        .chartYAxis(.hidden)
+    }
+
+    private func tooltipText(for sample: HighlightSample) -> Text {
+        let date = Text(sample.day, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        guard let value = sample.value else { return ChartTooltip.text(Text("No data"), detail: date) }
+        let summary: Text = switch observation.measure {
+        case .wetDiapers: Text("^[\(Int(value)) wet diaper](inflect: true)")
+        case .dirtyDiapers: Text("^[\(Int(value)) dirty diaper](inflect: true)")
+        case .totalDiapers: Text("^[\(Int(value)) diaper change](inflect: true)")
+        case .totalFeeds: Text("^[\(Int(value)) feed](inflect: true)")
+        case .breastfeeds: Text("^[\(Int(value)) breastfeed](inflect: true)")
+        case .bottleFeeds: Text("^[\(Int(value)) bottle feed](inflect: true)")
+        default: Text(verbatim: sample.label ?? String(localized: "No data"))
+        }
+        return ChartTooltip.text(summary, detail: date)
     }
 }

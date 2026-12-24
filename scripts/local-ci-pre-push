@@ -1,0 +1,15 @@
+#!/bin/bash
+# Record only branch tips pushed from this checkout to BabyKit.
+set -eu
+case "$2" in
+  https://github.com/sandwichlegend/babykit.git|git@github.com:sandwichlegend/babykit.git) ;;
+  *) exit 0 ;;
+esac
+umask 077
+receipts="$HOME/.babykit/ci/pushed"
+mkdir -p "$receipts"
+while read -r source sha ref old; do
+  [[ "$ref" == refs/heads/* && "$source" != "(delete)" ]] || continue
+  tree=$(git rev-parse --verify "$sha^{tree}")
+  touch "$receipts/$sha" "$receipts/tree-$tree"
+done

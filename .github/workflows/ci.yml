@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  statuses: read
 
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -21,21 +22,110 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
   BABYLOG_E2E_WORKERS: '1'
   BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+  LOCAL_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   HOMEBREW_NO_AUTO_UPDATE: '1'
 
 jobs:
-  fast:
-    name: Fast checks
-    runs-on: xcode-27
-    timeout-minutes: 20
+  changes:
+    name: Check app changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+      local: ${{ steps.local.outputs.local }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: scripts/lint.sh
-      - run: scripts/test.sh --swift-only
-      - name: Verify CloudKit schema and Lock Screen evidence
+      - id: check
+        name: Check for app changes
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE" ]] && git diff --quiet --no-renames "$BASE" HEAD -- . \
+            ':(exclude)site/' \
+            ':(exclude,glob)docs/*.md' \
+            ':(exclude)docs/agents/' \
+            ':(exclude)docs/adr/' \
+            ':(exclude,glob)*.md' \
+            ':(exclude).agents/' \
+            ':(exclude).claude/' \
+            ':(exclude).cursor/' \
+            ':(exclude)design/' \
+            ':(exclude).github/workflows/'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - id: local
+        name: Wait for local CI
+        if: >-
+          steps.check.outputs.skip != 'true' && (
+            (github.event_name == 'pull_request' &&
+             github.event.pull_request.user.id == 205838412 &&
+             github.event.pull_request.head.repo.id == 1508015706) ||
+            (github.event_name == 'push' && github.ref == 'refs/heads/main')
+          )
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POLL_MODE: claim
+          POLL_TIMEOUT: '90'
+          POLL_INTERVAL: '5'
+        run: &poll-local-status |
+          context="babykit-local/$GITHUB_RUN_ID"
+          attempt="Attempt $GITHUB_RUN_ATTEMPT"
+          claimed=false
+          while (( SECONDS < POLL_TIMEOUT )); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LOCAL_SHA/statuses?per_page=100" |
+              jq -r --arg context "$context" --arg attempt "$attempt" '
+                first(.[] | select(.context == $context and .description == $attempt and .creator.id == 205838412) | .state) // empty'
+            ) || state=""
+            if [[ -n "$state" && "$POLL_MODE" == claim ]]; then
+              echo "local=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) exit 1 ;;
+              pending) claimed=true ;;
+            esac
+            if [[ "$POLL_MODE" == wait && "$claimed" == false && $SECONDS -ge 90 ]]; then
+              echo "::error::No Mac claimed this attempt. Choose Re-run all jobs to allow hosted fallback."
+              exit 1
+            fi
+            sleep "$POLL_INTERVAL"
+          done
+          if [[ "$POLL_MODE" == wait ]]; then
+            echo "Local CI did not finish in time."
+            exit 1
+          fi
+          echo "No local claim. Running on GitHub."
+
+  fast:
+    name: Fast checks
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.skip != 'true' }}
+    runs-on: ${{ needs.changes.outputs.local == 'true' && 'ubuntu-latest' || 'xcode-27' }}
+    timeout-minutes: ${{ needs.changes.outputs.local == 'true' && 60 || 20 }}
+    steps:
+      - &wait-local-status
+        if: needs.changes.outputs.local == 'true'
+        name: Wait for authenticated local Mac result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POLL_MODE: wait
+          POLL_TIMEOUT: '3300'
+          POLL_INTERVAL: '15'
+        run: *poll-local-status
+      - if: needs.changes.outputs.local != 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - if: needs.changes.outputs.local != 'true'
+        run: scripts/lint.sh
+      - if: needs.changes.outputs.local != 'true'
+        run: scripts/test.sh --swift-only
+      - if: needs.changes.outputs.local != 'true'
+        name: Verify CloudKit schema and Lock Screen evidence
         run: |
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
             scripts/check-cloudkit-schema.sh "$BASE"
@@ -44,7 +134,8 @@ jobs:
           else
             scripts/check-cloudkit-schema.sh HEAD
           fi
-      - name: Test release safeguards with simulated uploads
+      - if: needs.changes.outputs.local != 'true'
+        name: Test release safeguards with simulated uploads
         run: |
           scripts/nightly-archive-test.sh
           scripts/nightly-test.py
@@ -53,17 +144,24 @@ jobs:
 
   app:
     name: App tests
-    runs-on: xcode-27
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.skip != 'true' }}
+    runs-on: ${{ needs.changes.outputs.local == 'true' && 'ubuntu-latest' || 'xcode-27' }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - *wait-local-status
+      - if: needs.changes.outputs.local != 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: brew list --versions xcodegen || brew install xcodegen
-      - name: Build and run BabylogAppTests on Dev and build Watch
+      - if: needs.changes.outputs.local != 'true'
+        run: brew list --versions xcodegen || brew install xcodegen
+      - if: needs.changes.outputs.local != 'true'
+        name: Build and run BabylogAppTests on Dev and build Watch
         run: scripts/test.sh --xcode-only --dev
-      - name: Run affected UI tests on PRs and deferred tests on main
+      - if: needs.changes.outputs.local != 'true'
+        name: Run affected UI tests on PRs and deferred tests on main
         run: |
           tests=(--test-without-building)
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then

@@ -8,6 +8,12 @@ Set `BABYKIT_TEAM_ID` to the signing team's identifier. Point `ASC_ENV` at the e
 
 Use `CKTOOL_ENV` for the CloudKit management token file. The default is `~/.appstoreconnect/cloudkit.env`. Keep device installation credentials in `~/.babylog/r2.env`. Never pass credentials to pull request jobs.
 
+## Dev TestFlight
+
+Add `deploy-dev` to your open BabyKit PR or choose **Actions → Dev TestFlight → Run workflow** on your branch. The owner must push that exact commit from the configured Mac. Manual builds also accept protected `main`. Forks cannot request a build. The label is removed after the run.
+
+The release agent checks the current revision, runs `scripts/test.sh --dev`, verifies Dev CloudKit Production coverage and uploads to Dev TestFlight. Removing the label or cancelling the job before the final check stops a pending upload. See the [release agent setup](local-nightly.md) for both channels.
+
 ## Check the target
 
 Run these commands to inspect the app, extensions and signing profile names without signing or uploading.

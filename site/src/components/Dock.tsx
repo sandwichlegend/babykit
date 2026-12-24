@@ -83,7 +83,7 @@ function OutfitButton({
       aria-checked={collapsed ? undefined : live ? active : undefined}
       aria-expanded={collapsed ? false : undefined}
       aria-label={collapsed ? `Change Outfit (currently ${outfit.name})` : `${outfit.name} (${outfit.fabric})`}
-      title={collapsed ? `Outfit: ${outfit.name} — click to switch` : `${outfit.name} · ${outfit.fabric}`}
+      title={collapsed ? `Outfit: ${outfit.name}. Click to switch` : `${outfit.name} · ${outfit.fabric}`}
       tabIndex={!live || active || collapsed ? 0 : -1}
       data-o={outfit.id}
       className={`dock-outfit pal-${outfit.id}${collapsed ? " is-trigger" : ""}`}
