@@ -147,7 +147,7 @@ struct GoalTrendChart: View {
                             }
                         }
                         .gesture(ChartScrubGesture { location in
-                            guard let location, let index = index(at: location, proxy: proxy, geometry: geometry),
+                            guard let location, let index = index(at: location, proxy: proxy, geometry: geometry, scrubbing: true),
                                   let frame = proxy.plotFrame, let x = proxy.position(forX: Double(index))
                             else {
                                 scrubbed = nil
@@ -252,6 +252,7 @@ struct GoalTrendChart: View {
                 let kind = windowKind(result)
                 let height = scale.plotted(max(0, result.actual))
                 if kind != .future, height > 0 {
+                    let opacity = scrubbed == nil || index == focused ? 1.0 : 0.34
                     let barStart = Double(index) - 0.26
                     let barEnd = Double(index) + 0.26
                     RectangleMark(
@@ -265,7 +266,7 @@ struct GoalTrendChart: View {
                             ? tint.opacity(dark ? 0.36 : 0.28)
                             : tint.opacity(index == focused ? 0.95 : 0.78)
                     )
-                    .opacity(scrubbed == nil || index == focused ? 1 : 0.34)
+                    .opacity(opacity)
                     .barCap(.top)
 
                     if kind == .partial {
@@ -282,6 +283,7 @@ struct GoalTrendChart: View {
                                 series: .value("Series", "partial.\(index)")
                             )
                             .foregroundStyle(tint)
+                            .opacity(opacity)
                             .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round, dash: [4, 3]))
                         }
                     }
@@ -332,10 +334,12 @@ struct GoalTrendChart: View {
         }
     }
 
-    private func index(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) -> Int? {
+    private func index(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy, scrubbing: Bool = false) -> Int? {
         guard let plotFrame = proxy.plotFrame else { return nil }
         let plot = geometry[plotFrame]
-        let relativeX = location.x - plot.minX
+        let visible = proxy.plotContainerFrame.map { geometry[$0] } ?? plot
+        let x = scrubbing ? min(max(location.x, visible.minX), visible.maxX) : location.x
+        let relativeX = x - plot.minX
         guard relativeX >= 0, relativeX <= plot.width, let value: Double = proxy.value(atX: relativeX) else { return nil }
         return min(max(Int(value.rounded()), 0), results.count - 1)
     }
