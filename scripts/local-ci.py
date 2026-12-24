@@ -44,9 +44,19 @@ def authorized_base(run):
         if git("rev-parse", "FETCH_HEAD") != sha:
             return None
         tree = git("rev-parse", sha + "^{tree}")
-        if (STATE / "pushed" / ("tree-" + tree)).is_file():
-            return git("rev-parse", sha + "^")
-        return None
+        if not (STATE / "pushed" / ("tree-" + tree)).is_file():
+            return None
+        activity = api("activity?ref=main&per_page=1")
+        latest = activity[0] if isinstance(activity, list) and activity and isinstance(activity[0], dict) else {}
+        base = latest.get("before")
+        if (latest.get("ref") != "refs/heads/main" or latest.get("after") != sha
+                or not isinstance(base, str) or not re.fullmatch("[0-9a-f]{40}", base)
+                or base in ("0" * 40, sha)):
+            return None
+        try:
+            return base if git("merge-base", base, sha) == base else None
+        except subprocess.CalledProcessError:
+            return None
 
     if len(run["pull_requests"]) != 1:
         return None
