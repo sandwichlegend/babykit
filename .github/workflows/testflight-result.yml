@@ -1,0 +1,52 @@
+name: TestFlight result
+
+on:
+  workflow_call:
+
+permissions:
+  statuses: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wait:
+    name: Wait for trusted Mac
+    if: github.actor_id == '205838412'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Wait for trusted Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CLAIM_TIMEOUT: '600'
+          TOTAL_TIMEOUT: '6600'
+          POLL_INTERVAL: '15'
+        run: |
+          context="testflight/$GITHUB_RUN_ID"
+          prefix="Attempt $GITHUB_RUN_ATTEMPT: "
+          deadline=$CLAIM_TIMEOUT
+          last=""
+          echo "### TestFlight for $SHA" >> "$GITHUB_STEP_SUMMARY"
+          while (( SECONDS < deadline )); do
+            entry=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" |
+              jq -r --arg context "$context" --arg prefix "$prefix" '
+                first(.[] | select(.context == $context and .creator.id == 205838412
+                  and ((.description // "") | startswith($prefix)))
+                  | [.state, .description] | @tsv) // empty'
+            ) || entry=""
+            if [[ -n "$entry" && "$entry" != "$last" ]]; then
+              last=$entry
+              printf -- '- %s\n' "$entry" | tee -a "$GITHUB_STEP_SUMMARY"
+              case "${entry%%$'\t'*}" in
+                success) exit 0 ;;
+                pending) deadline=$TOTAL_TIMEOUT ;;
+                *) exit 1 ;;
+              esac
+            fi
+            sleep "$POLL_INTERVAL"
+          done
+          echo "Trusted Mac timed out. Check the private release log." | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
