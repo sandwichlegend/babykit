@@ -8,7 +8,7 @@ When sharing a recording in T3 Code, embed the local copy as `![What the video s
 
 ## Working in this repo
 
-- Before filing or shaping GitHub issues, read `docs/agents/issue-tracker.md`.
+- Before filing or shaping GitHub issues, read `docs/agents/issue-tracker.md`. For triage label names, read `docs/agents/triage-labels.md`.
 - Before exploring domain behavior, read `docs/agents/domain.md`.
 - Before adding or changing tests, adjusting CI selection or investigating retries, read `docs/agents/testing.md`.
 - For in-app icons, use `babylog-icons`. For Home Screen app icons, use `app-icon`.
