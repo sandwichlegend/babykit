@@ -1,8 +1,7 @@
 import XCTest
 
 final class TimerTests: BabylogUITestCase {
-    func testShortReverseScrollRevealsTimerBar() throws {
-        guard #available(iOS 26.1, *) else { throw XCTSkip("Folding requires iOS 26.1") }
+    func testShortReverseScrollRevealsTimerBar() {
         launch(.running)
         tap("Data")
         let pause = timerBarButton("pause.breastfeed")
@@ -19,6 +18,8 @@ final class TimerTests: BabylogUITestCase {
 
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.2)
         eventually("Timer did not fold again on the next swipe") { pause.frame.midY > expandedY + 30 }
+        tap("Show tabs")
+        XCTAssertTrue(button("Growth").becomesHittable(within: 5))
     }
 
     func testTimerBarDragRoundTrip() {
@@ -191,6 +192,7 @@ final class TimerTests: BabylogUITestCase {
     func testSleepTimer() {
         launch()
         let before = Tally(summaryText("sleep"), unit: "hr").count
+        let homeX = button("Home").frame.midX
         openNew("Sleep")
         tap("Crib")
         let tapped = Date.now
@@ -202,6 +204,7 @@ final class TimerTests: BabylogUITestCase {
         let card = timerCard("sleep")
         XCTAssertTrue(card.appears(within: 10))
         XCTAssertTrue(card.staticTexts["Crib"].appears(within: 10))
+        XCTAssertEqual(button("Home").frame.midX, homeX, accuracy: 1, "Starting Sleep moved the tabs")
         timerBarButton("open.sleep").tap()
         tap("Contact")
         done()

@@ -17,7 +17,7 @@ struct TimerBarCard: View, Equatable {
     /// Half the card's height at default text sizes, so a rounded rectangle traces its capsule for the editor's zoom.
     static let capsuleRadius = minHeight / 2
 
-    @Environment(\.tabViewBottomAccessoryPlacement) private var accessoryPlacement
+    @Environment(TimerBarLayout.self) private var layout: TimerBarLayout?
     @Environment(AppModel.self) private var model
     @Environment(\.openEntryEditor) private var openEntryEditor
     let timer: RunningTimer
@@ -70,9 +70,9 @@ struct TimerBarCard: View, Equatable {
                     titleLine
                     elapsed
                 }
-                if accessoryPlacement == .inline {
+                if layout?.folded == true {
                     elapsed
-                } else if accessoryPlacement == nil {
+                } else {
                     VStack(alignment: .leading, spacing: 0) {
                         titleLine
                         elapsed

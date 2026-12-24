@@ -87,7 +87,11 @@ struct MainTabView: View {
                     .measuresTabBarClearance()
             }
         }
-        .modifier(TabTimerBar(isShared: sharedTimer != nil, canFold: layout.mode == .phoneColumn))
+        .overlay(alignment: .bottom) {
+            if sharedTimer != nil {
+                TimerBarOverlay(canFold: layout.mode == .phoneColumn).centeredColumn()
+            }
+        }
         .environment(\.screenHeader, header)
         .environment(timerBarLayout)
     }

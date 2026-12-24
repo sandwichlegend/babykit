@@ -19,79 +19,29 @@ struct TimerBarState: Equatable {
     }
 }
 
-struct TabTimerBar: ViewModifier {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(TimerBarLayout.self) private var layout
-    let isShared: Bool
-    let canFold: Bool
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26.1, *) {
-            let timers = isShared ? model.read([]) { try model.store.timerBar(in: model.familyID) } : []
-            // Stacks and larger text need the variable height of the overlay.
-            let accessory = canFold && typeSize <= .xLarge && timers.count == 1
-            content
-                .tabBarMinimizeBehavior(accessory && !layout.revealingHeader ? .onScrollDown : .never)
-                .tabViewBottomAccessory(isEnabled: accessory) {
-                    if accessory, let timer = timers.first {
-                        TimerAccessory(timer: timer)
-                    }
-                }
-                .overlay(alignment: .bottom) {
-                    if isShared {
-                        TimerBarOverlay(tabTimers: timers, usesAccessory: accessory)
-                            .centeredColumn()
-                    }
-                }
-        } else {
-            content.overlay(alignment: .bottom) {
-                if isShared { TimerBarOverlay().centeredColumn() }
-            }
-        }
-    }
-}
-
-private struct TimerAccessory: View {
-    @Environment(AppModel.self) private var model
-    @Environment(EntryEditorPresentation.self) private var editor
-    let timer: RunningTimer
-
-    var body: some View {
-        let overlap = timer.entry.kind == .sleep && model.read(false) {
-            try model.store.overlappingSleepIDs(for: timer.entry.babyID).contains(timer.entry.id)
-        }
-        TimerBarCard(
-            timer: timer, placement: .alone, hasSleepOverlap: overlap,
-            isExpanded: .constant(false)
-        )
-        .equatable()
-        .background { TimerBarZoomAnchor(sourceID: editor.timerZoomSourceID(for: timer.entry.id)) }
-        .modifier(TimerCardGestures(timer: timer, allowsDismiss: timer.reading.isEnded))
-    }
-}
-
 struct TimerBarOverlay: View {
     private static let spring = Animation.spring(response: 0.36, dampingFraction: 0.84)
 
     @Environment(AppModel.self) private var model
     @Environment(TimerBarLayout.self) private var layout
     @Environment(EntryEditorPresentation.self) private var editorPresentation
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isExpanded = false
-    var tabTimers: [RunningTimer]?
-    var usesAccessory = false
+    var canFold = false
 
     var body: some View {
-        let timers = tabTimers ?? model.read([]) { try model.store.timerBar(in: model.familyID) }
-        let overlaps = usesAccessory || timers.isEmpty ? [] : model.read([]) { try model.store.overlappingSleepIDs(in: model.familyID) }
+        let timers = model.read([]) { try model.store.timerBar(in: model.familyID) }
+        let folded = layout.folded
+        let overlaps = timers.isEmpty ? [] : model.read([]) { try model.store.overlappingSleepIDs(in: model.familyID) }
         let state = TimerBarState(timers: timers, isExpanded: isExpanded)
         ZStack(alignment: .bottom) {
             if state.expanded {
                 TimerBarScrim(isExpanded: $isExpanded)
             }
-            if !usesAccessory, !state.cards.isEmpty, let clearance = layout.tabBarClearance {
+            if !state.cards.isEmpty, let clearance = layout.tabBarClearance {
                 TimerBarCards(state: state, overlaps: overlaps, isExpanded: $isExpanded)
-                    .placedAboveTabBar(clearance: clearance)
+                    .placedAboveTabBar(clearance: clearance, folded: folded)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if let zoomed = editorPresentation.zoomed, let clearance = layout.tabBarClearance,
@@ -100,8 +50,21 @@ struct TimerBarOverlay: View {
                 // under the top of the collapsed stack. The editor closes into the bar's place instead.
                 TimerBarZoomAnchor(sourceID: zoomed.sourceID)
                     .frame(height: TimerBarCard.minHeight)
-                    .placedAboveTabBar(clearance: clearance)
+                    .placedAboveTabBar(clearance: clearance, folded: folded)
             }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if folded {
+                FoldedTab()
+                    .padding(.leading, 16)
+                    .padding(.bottom, FoldedTab.bottomInset)
+                    .transition(.scale(scale: 0.75).combined(with: .opacity))
+            }
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .animation(reduceMotion ? nil : BabyHeaderMetrics.collapse, value: folded)
+        .onChange(of: canFold && typeSize <= .xLarge && timers.count == 1, initial: true) { _, allowed in
+            layout.canFold = allowed
         }
         .animation(Self.spring, value: state.expanded)
         .animation(Self.spring, value: timers.map(\.id))
@@ -116,9 +79,31 @@ struct TimerBarOverlay: View {
             collapse.disablesAnimations = editor != nil
             withTransaction(collapse) { isExpanded = false }
         }
-        .onChange(of: !usesAccessory && !timers.isEmpty, initial: true) { _, shown in
+        .onChange(of: !timers.isEmpty, initial: true) { _, shown in
             layout.shows(shown)
         }
+    }
+}
+
+private struct FoldedTab: View {
+    static let diameter = TimerBarCard.minHeight
+    static let bottomInset: CGFloat = 22
+
+    @Environment(WindowState.self) private var window
+    @Environment(TimerBarLayout.self) private var layout
+
+    var body: some View {
+        Button {
+            layout.activeHeader?.showControls()
+        } label: {
+            AppIcon("ui-" + window.navigation.selectedTab.rawValue)
+                .foregroundStyle(.tint)
+                .frame(width: Self.diameter, height: Self.diameter)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel("Show tabs")
     }
 }
 
@@ -266,10 +251,10 @@ private struct TimerCardGestures: ViewModifier {
 }
 
 extension View {
-    fileprivate func placedAboveTabBar(clearance: CGFloat) -> some View {
-        padding(.horizontal, 16)
-            .padding(.bottom, clearance + TimerBarLayout.gap)
-            .ignoresSafeArea(edges: .bottom)
+    fileprivate func placedAboveTabBar(clearance: CGFloat, folded: Bool) -> some View {
+        padding(.leading, folded ? FoldedTab.diameter + TimerBarLayout.gap : 0)
+            .padding(.horizontal, 16)
+            .padding(.bottom, folded ? FoldedTab.bottomInset : clearance + TimerBarLayout.gap)
     }
 
     fileprivate func timerCardDismissible(entryID: EntryID, enabled: Bool, onDismiss: @escaping () -> Void) -> some View {

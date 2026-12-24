@@ -72,8 +72,7 @@ enum BabyHeaderMetrics {
     }
 
     static let settle = Animation.spring(duration: 0.4, bounce: 0.16)
-    static let collapseDuration = 0.32
-    static let collapse = Animation.spring(duration: collapseDuration, bounce: 0.1)
+    static let collapse = Animation.spring(duration: 0.32, bounce: 0.1)
     static let collapseOffset: CGFloat = 24
     static let tuckedControlsScale: CGFloat = 0.15
 }
@@ -99,6 +98,10 @@ final class BabyHeaderScroll {
 
     var controlsHidden: Bool { phase == .avatarOnly }
     var siblingsHidden: Bool { phase != .expanded }
+
+    func showControls() {
+        if controlsHidden { phase = .returning }
+    }
 
     func update(offset: CGFloat) {
         let reversal: CGFloat = 6
@@ -435,11 +438,7 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                 .onScrollGeometryChange(for: CGFloat.self) { geometry in
                     geometry.clampedOffset
                 } action: { _, offset in
-                    let wasHidden = scroll.controlsHidden
                     scroll.update(offset: offset)
-                    if wasHidden != scroll.controlsHidden {
-                        timerBar?.revealingHeader = !scroll.controlsHidden
-                    }
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     switch header {
@@ -451,13 +450,10 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                         EmptyView()
                     }
                 }
-                // Restore native folding after the reveal, even if this tab never reports an idle scroll phase.
-                .task(id: timerBar?.revealingHeader) {
-                    guard timerBar?.revealingHeader == true else { return }
-                    try? await Task.sleep(for: .seconds(BabyHeaderMetrics.collapseDuration))
-                    if !Task.isCancelled { timerBar?.revealingHeader = false }
+                .onAppear { timerBar?.activeHeader = scroll }
+                .onDisappear {
+                    if timerBar?.activeHeader === scroll { timerBar?.activeHeader = nil }
                 }
-                .onDisappear { timerBar?.revealingHeader = false }
         }
     }
 
