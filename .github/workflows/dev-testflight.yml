@@ -1,0 +1,59 @@
+name: Dev TestFlight
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    if: >-
+      github.actor_id == '205838412' && (
+        (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') ||
+        (github.event_name == 'pull_request' &&
+         github.event.label.name == 'deploy-dev' &&
+         github.event.pull_request.user.id == 205838412 &&
+         github.event.pull_request.head.repo.id == 1508015706)
+      )
+    permissions:
+      statuses: read
+    uses: ./.github/workflows/testflight-result.yml
+
+  remove-label:
+    name: Remove deploy-dev label
+    needs: deploy
+    if: >-
+      always() &&
+      needs.deploy.result != 'skipped' &&
+      github.actor_id == '205838412' &&
+      github.event_name == 'pull_request' &&
+      github.event.label.name == 'deploy-dev' &&
+      github.event.pull_request.user.id == 205838412 &&
+      github.event.pull_request.head.repo.id == 1508015706
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove deploy-dev label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "Invalid pull request number." >&2
+            exit 1
+          fi
+          if ! output=$(gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/deploy-dev" 2>&1); then
+            if [[ "$output" != *"HTTP 404"* ]]; then
+              echo "$output" >&2
+              exit 1
+            fi
+          fi

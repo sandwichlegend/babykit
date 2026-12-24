@@ -27,4 +27,4 @@ For changes to **At a glance**, use a synthetic log. Save a screenshot cropped t
 
 Run **Extended UI checks** manually for the production simulator build, extended journeys and snapshot comparisons. Set the repository variable `DAILY_UI` to `true` for daily checks. Review baseline changes locally and submit them through a pull request.
 
-The maintainer runs [Nightly](local-nightly.md) separately on a trusted Mac. See [release setup](testflight.md).
+[Nightly TestFlight](local-nightly.md) and [Dev TestFlight](testflight.md) show release progress in Actions. The trusted Mac signs and uploads both channels.
