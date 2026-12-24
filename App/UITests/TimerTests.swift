@@ -1,6 +1,25 @@
 import XCTest
 
 final class TimerTests: BabylogUITestCase {
+    @available(iOS 26.1, *)
+    func testShortReverseScrollRevealsTimerBar() {
+        launch(.running)
+        let pause = timerBarButton("pause.breastfeed")
+        XCTAssertTrue(pause.becomesHittable(within: 10))
+        let expandedY = pause.frame.midY
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+        let end = start.withOffset(CGVector(dx: 0, dy: -360))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.2)
+        eventually("Timer did not fold beside Home") { pause.frame.midY > expandedY + 30 }
+
+        end.press(forDuration: 0.05, thenDragTo: end.withOffset(CGVector(dx: 0, dy: 30)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        eventually("Timer stayed folded after a short scroll back") { abs(pause.frame.midY - expandedY) < 5 }
+        XCTAssertTrue(pause.isHittable)
+
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.2)
+        eventually("Timer did not fold again on the next swipe") { pause.frame.midY > expandedY + 30 }
+    }
+
     func testTimerBarDragRoundTrip() {
         launch(.running)
         let card = timerCard("breastfeed")

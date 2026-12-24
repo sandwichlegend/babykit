@@ -414,11 +414,20 @@ struct BabyMenuItems: View {
     }
 }
 
+struct BabyHeaderReturningKey: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
 private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
     @Environment(\.screenHeader) private var header
     let baby: Baby
     @ViewBuilder let trailing: () -> Trailing
     @State private var scroll = BabyHeaderScroll()
+    @State private var isScrolling = false
 
     func body(content: Content) -> some View {
         if case .wideTabs = header {
@@ -445,6 +454,8 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                         EmptyView()
                     }
                 }
+                .onScrollPhaseChange { _, phase in isScrolling = phase.isScrolling }
+                .preference(key: BabyHeaderReturningKey.self, value: isScrolling && scroll.siblingsHidden && !scroll.controlsHidden)
         }
     }
 
