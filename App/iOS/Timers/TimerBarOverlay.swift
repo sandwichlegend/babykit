@@ -26,6 +26,7 @@ struct TimerBarOverlay: View {
     @Environment(TimerBarLayout.self) private var layout
     @Environment(EntryEditorPresentation.self) private var editorPresentation
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isExpanded = false
     var canFold = false
@@ -63,7 +64,7 @@ struct TimerBarOverlay: View {
         }
         .ignoresSafeArea(edges: .bottom)
         .animation(reduceMotion ? nil : BabyHeaderMetrics.collapse, value: folded)
-        .onChange(of: canFold && typeSize <= .xLarge && timers.count == 1, initial: true) { _, allowed in
+        .onChange(of: canFold && !voiceOverEnabled && typeSize <= .xLarge && timers.count == 1, initial: true) { _, allowed in
             layout.canFold = allowed
         }
         .animation(Self.spring, value: state.expanded)

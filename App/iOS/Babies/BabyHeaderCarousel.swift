@@ -77,10 +77,14 @@ enum BabyHeaderMetrics {
     static let tuckedControlsScale: CGFloat = 0.15
 }
 
-private extension ScrollGeometry {
-    var clampedOffset: CGFloat {
-        let end = contentSize.height + contentInsets.top + contentInsets.bottom - containerSize.height
-        return min(max(contentOffset.y + contentInsets.top, 0), max(end, 0))
+private struct HeaderScrollPosition: Equatable {
+    let offset: CGFloat
+    let end: CGFloat
+
+    init(_ geometry: ScrollGeometry) {
+        let insets = geometry.contentInsets
+        end = max(0, geometry.contentSize.height + insets.top + insets.bottom - geometry.containerSize.height)
+        offset = min(max(geometry.contentOffset.y + insets.top, 0), end)
     }
 }
 
@@ -103,7 +107,7 @@ final class BabyHeaderScroll {
         if controlsHidden { phase = .returning }
     }
 
-    func update(offset: CGFloat) {
+    func update(offset: CGFloat, end: CGFloat = .infinity) {
         let reversal: CGFloat = 6
         if offset <= 0 {
             phase = .expanded
@@ -114,7 +118,8 @@ final class BabyHeaderScroll {
             guard offset >= BabyHeaderMetrics.collapseOffset else { return }
             phase = .avatarOnly
         case .avatarOnly:
-            turnPoint = max(turnPoint, offset)
+            // Hiding the tabs can shorten the list without the user reversing direction.
+            turnPoint = min(end, max(turnPoint, offset))
             guard turnPoint - offset >= reversal else { return }
             phase = .returning
         case .returning:
@@ -435,10 +440,10 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                 .toolbarVisibility(.hidden, for: .navigationBar)
                 .contentMargins(.top, topMargin, for: .scrollContent)
                 .scrollEdgeEffectStyle(.soft, for: .top)
-                .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                    geometry.clampedOffset
-                } action: { _, offset in
-                    scroll.update(offset: offset)
+                .onScrollGeometryChange(for: HeaderScrollPosition.self) { geometry in
+                    HeaderScrollPosition(geometry)
+                } action: { _, position in
+                    scroll.update(offset: position.offset, end: position.end)
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     switch header {
