@@ -153,13 +153,59 @@ extension EntryKind {
     }
 }
 
-extension CustomCategory {
-    var symbol: String {
-        mode == .timed ? "timer" : "star.fill"
+enum CategoryColor: String, CaseIterable {
+    case brown, red, orange, pink, purple, indigo, blue, cyan, teal, mint, green, gray
+
+    var tint: Color {
+        switch self {
+        case .brown: .brown
+        case .red: .red
+        case .orange: .orange
+        case .pink: .pink
+        case .purple: .purple
+        case .indigo: .indigo
+        case .blue: .blue
+        case .cyan: .cyan
+        case .teal: .teal
+        case .mint: .mint
+        case .green: .green
+        case .gray: .gray
+        }
     }
 
-    var iconAsset: String? {
-        EntryKind.custom.style.iconAsset
+    var label: LocalizedStringResource {
+        switch self {
+        case .brown: "Brown"
+        case .red: "Red"
+        case .orange: "Orange"
+        case .pink: "Pink"
+        case .purple: "Purple"
+        case .indigo: "Indigo"
+        case .blue: "Blue"
+        case .cyan: "Cyan"
+        case .teal: "Teal"
+        case .mint: "Mint"
+        case .green: "Green"
+        case .gray: "Gray"
+        }
+    }
+}
+
+extension KindStyle {
+    static func custom(_ name: String, mode: CustomCategoryMode, iconSymbol: String?, colorName: String?) -> KindStyle {
+        let fallback = EntryKind.custom.style
+        return KindStyle(
+            title: "\(name)",
+            symbol: iconSymbol ?? (mode == .timed ? "timer" : fallback.symbol),
+            iconAsset: iconSymbol == nil ? fallback.iconAsset : nil,
+            tint: colorName.flatMap(CategoryColor.init(rawValue:))?.tint ?? fallback.tint
+        )
+    }
+}
+
+extension CustomCategory {
+    var style: KindStyle {
+        .custom(name, mode: mode, iconSymbol: iconSymbol, colorName: colorName)
     }
 
     /// The decimal places a Custom number keeps, in its row and in the editor.

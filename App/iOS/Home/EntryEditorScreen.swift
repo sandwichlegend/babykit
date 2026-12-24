@@ -57,9 +57,10 @@ struct EntryEditorScreen: View {
     }
 
     var body: some View {
+        let context = self.context
         NavigationStack {
             EntryEditorContent(ctx: context)
-                .environment(\.editorTint, payload.kind.descriptor.tint)
+                .environment(\.editorTint, context.kindTint)
                 .navigationTitle(model.title(of: payload))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -76,7 +77,7 @@ struct EntryEditorScreen: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done", action: done)
                             .buttonStyle(.glassProminent)
-                            .tint(payload.kind.descriptor.tint)
+                            .tint(context.kindTint)
                             .disabled(doneDisabled)
                     }
                     ToolbarItem(placement: .principal) {

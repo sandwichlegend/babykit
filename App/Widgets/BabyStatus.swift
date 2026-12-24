@@ -50,7 +50,7 @@ struct BabyStatus {
         switch action {
         case .custom(let id):
             guard let category = categories[id] else { return action.kind.style }
-            return KindStyle(title: "\(category.name)", symbol: category.symbol, iconAsset: category.iconAsset, tint: EntryKind.custom.style.tint)
+            return category.style
         case .dose(let id):
             guard let medication = medications[id] else { return action.kind.style }
             return medication.style

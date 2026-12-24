@@ -391,7 +391,7 @@ private struct WatchBabyVerticalScroll: View {
     private func tint(for page: WatchPage) -> Color {
         switch page {
         case .timer(let entryID):
-            model.state.activeTimers(for: baby?.id).first(where: { $0.entryID == entryID })?.style.tint ?? .teal
+            model.state.activeTimers(for: baby?.id).first(where: { $0.entryID == entryID })?.style(in: model.family).tint ?? .teal
         case .summary:
             Self.summaryTint
         case .action(let action):
@@ -406,7 +406,7 @@ private struct WatchBabyVerticalScroll: View {
         switch page {
         case .timer(let entryID):
             if let timer = model.state.activeTimers(for: baby?.id).first(where: { $0.entryID == entryID }) {
-                WatchTimerSummaryRow(timer: timer) {
+                WatchTimerSummaryRow(timer: timer, style: timer.style(in: model.family)) {
                     model.openTimerDetails(timer.entryID)
                 }
             } else {
@@ -528,6 +528,7 @@ private struct WatchPagesBackdrop: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             WatchPagesBackdropLayers(
+                categoryTints: model.family?.categoryTints ?? [:],
                 days: baby.map { model.state.timeline(for: $0.id, now: context.date) } ?? [],
                 shown: baby.map { model.state.homeSummaryItems(for: $0.id, now: context.date) }?.reduce(into: []) { $0.formUnion($1.actions) } ?? [],
                 nowHour: Calendar.current.clockHours(context.date),
@@ -541,6 +542,7 @@ private struct WatchPagesBackdrop: View {
 }
 
 private struct WatchPagesBackdropLayers: View {
+    let categoryTints: [QuickAction: Color]
     let days: [WatchTimelineDay]
     let shown: Set<QuickAction>
     let nowHour: Double
@@ -558,7 +560,7 @@ private struct WatchPagesBackdropLayers: View {
             glows
             WatchHomeWash()
                 .opacity((1 - WatchHomeLook.ramp(abs(away), 0.1, 0.8)) * (isLuminanceReduced ? 0.35 : 1))
-            WatchHomePatterns(days: days, shown: shown, nowHour: nowHour, size: size, away: away, openDay: openDay)
+            WatchHomePatterns(categoryTints: categoryTints, days: days, shown: shown, nowHour: nowHour, size: size, away: away, openDay: openDay)
         }
     }
 
@@ -784,6 +786,7 @@ private struct WatchGlow: View {
 
 private struct WatchTimerSummaryRow: View {
     let timer: WatchTimerSummary
+    let style: KindStyle
     let onTap: () -> Void
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
@@ -799,11 +802,11 @@ private struct WatchTimerSummaryRow: View {
                 HStack(spacing: 5) {
                     WatchAnimatedTimerGlyph(
                         kind: timer.kind,
-                        style: timer.style,
+                        style: style,
                         size: smallScreen ? 16 : 18,
                         animating: !isLuminanceReduced
                     )
-                    Text(timer.style.watchTitle)
+                    Text(style.watchTitle)
                         .font(.system(.footnote, design: .default, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -1056,14 +1059,15 @@ private struct WatchGlyph: View {
 
 private struct WatchTimerRow: View {
     let timer: WatchTimerSummary
+    let style: KindStyle
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
-                KindIcon(asset: timer.style.iconAsset, symbol: timer.style.symbol, tint: timer.style.tint, size: 14)
-                Text(timer.style.watchTitle)
+                KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: 14)
+                Text(style.watchTitle)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(timer.style.tint)
+                    .foregroundStyle(style.tint)
                     .lineLimit(1)
             }
             WatchElapsedText(timer: timer)
@@ -1185,7 +1189,7 @@ struct WatchTimersListView: View {
             }
             ForEach(timers) { timer in
                 Button { model.openTimerDetails(timer.entryID) } label: {
-                    WatchTimerRow(timer: timer)
+                    WatchTimerRow(timer: timer, style: timer.style(in: model.family))
                 }
             }
         }
@@ -1233,7 +1237,7 @@ private struct WatchChooseTimerSheet: View {
                         model.openTimerDetails(timer.entryID)
                     } label: {
                         VStack(alignment: .leading) {
-                            WatchTimerRow(timer: timer)
+                            WatchTimerRow(timer: timer, style: timer.style(in: model.family))
                             Text("Started \(timer.startedAt.formatted(date: .omitted, time: .shortened)) by \(timer.loggedByName)")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)

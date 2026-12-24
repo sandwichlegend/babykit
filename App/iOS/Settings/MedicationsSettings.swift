@@ -173,11 +173,23 @@ struct MedicationEditorScreen: View {
         }
     }
 
+    private static let suggestedIcons = [
+        "pills", "pill", "cross.vial", "syringe", "bandage", "cross.case", "medical.thermometer", "eyedropper",
+        "drop", "inhaler", "ivfluid.bag", "facemask", "stethoscope", "cross", "staroflife", "heart.text.square",
+        "allergens", "lungs",
+    ]
+
     private var iconRow: some View {
         let unit = draft.unit ?? .other("")
         let style = KindStyle.dose(draft.name, symbol: draft.symbol, unit: unit)
+        let defaultStyle = KindStyle.dose("", symbol: nil, unit: unit)
         return NavigationLink {
-            MedicationIconPicker(symbol: $draft.symbol, unit: unit)
+            SymbolIconPicker(
+                symbol: $draft.symbol,
+                defaultStyle: defaultStyle,
+                suggested: Self.suggestedIcons,
+                identifierPrefix: "medicationIcon"
+            )
         } label: {
             LabeledContent("Icon") {
                 KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: 24)

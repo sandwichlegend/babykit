@@ -362,6 +362,13 @@ private struct PatternsCanvas: View, Animatable {
     }
 }
 
+private extension PatternEvent {
+    var tint: Color {
+        if case .custom(let category, _, _) = detail { return category.style.tint }
+        return kind.style.tint
+    }
+}
+
 /// Bars for Timed entries, dots for Moments, and bands for Sleep. Every mark is ringed in the card's color so it stands out over the ones below.
 private struct PatternInk {
 
@@ -369,7 +376,7 @@ private struct PatternInk {
     let halo: Color
 
     func draw(_ event: PatternEvent, in context: inout GraphicsContext, column: Column, grid: PatternGrid) {
-        let tint = event.kind.style.tint
+        let tint = event.tint
         let x = column.x
         let width = column.markWidth
         switch (event.kind, event.mark) {
@@ -489,7 +496,7 @@ private struct ExpandedDay: View {
                     leader.addLine(to: CGPoint(x: markEdge + 6, y: label.markY))
                     leader.addLine(to: CGPoint(x: leading - 5, y: label.y))
                     leader.addLine(to: CGPoint(x: leading - 2, y: label.y))
-                    context.stroke(leader, with: .color(label.event.kind.style.tint.opacity(0.7)), lineWidth: 1)
+                    context.stroke(leader, with: .color(label.event.tint.opacity(0.7)), lineWidth: 1)
                 }
             }
             .allowsHitTesting(false)
@@ -556,7 +563,7 @@ private struct EventLabel: View {
                 .layoutPriority(2)
             title
                 .fontWeight(.bold)
-                .foregroundStyle(event.kind.style.tint)
+                .foregroundStyle(event.tint)
                 .layoutPriority(1)
             Text(verbatim: details.joined(separator: " · "))
                 .foregroundStyle(.secondary)

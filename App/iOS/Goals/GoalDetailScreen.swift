@@ -161,7 +161,7 @@ private struct SingleGoalDetail: View {
                     }
                 }
                 GoalTrendChart(
-                    results: results, now: now, tint: goal.subject.style.tint, format: format,
+                    results: results, now: now, tint: goal.subject.style(in: model.customCategories).tint, format: format,
                     selection: Binding(get: { index }, set: { selection = series.windowID(at: $0) })
                 )
                 .padding(.top, 6)

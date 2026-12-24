@@ -170,7 +170,7 @@ extension GoalSubject {
     }
 
     /// The icon of the kind it measures, as the rest of babylog shows it.
-    var style: KindStyle {
+    func style(in categories: [CustomCategory]) -> KindStyle {
         switch self {
         // Matches the Feeds row of Last 24 hours, which counts the same Entries.
         case .feed: KindStyle(title: "Feeds", symbol: "fork.knife", iconAsset: "glyph-feeds", tint: .pink)
@@ -179,13 +179,13 @@ extension GoalSubject {
         case .pumping: EntryKind.pumping.style
         case .diaper: EntryKind.diaper.style
         case .sleep: EntryKind.sleep.style
-        case .custom: EntryKind.custom.style
+        case .custom: category(in: categories)?.style ?? EntryKind.custom.style
         }
     }
 
     func icon(size: CGFloat, categories: [CustomCategory]) -> KindIcon {
-        let category = category(in: categories)
-        return KindIcon(asset: style.iconAsset, symbol: category?.symbol ?? style.symbol, tint: style.tint, size: size, badge: true)
+        let style = style(in: categories)
+        return KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: size, badge: true)
     }
 }
 

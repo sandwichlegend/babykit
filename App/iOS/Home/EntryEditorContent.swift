@@ -29,7 +29,7 @@ struct EntryEditorContext {
 
     var isNew: Bool { existing == nil }
 
-    var kindTint: Color { payload.wrappedValue.kind.descriptor.tint }
+    var kindTint: Color { category?.style.tint ?? payload.wrappedValue.kind.descriptor.tint }
 
     /// The running Side, if any.
     var runningSide: PumpingBreast? {
@@ -610,7 +610,7 @@ struct EntryEditorContent: View {
     private func sleepBody(_ sleep: Sleep) -> some View {
         let update: (Sleep) -> Void = { ctx.payload.wrappedValue = .sleep($0) }
         if isLive {
-            intervalTimerCard(start: sleep.start, symbol: "glyph-sleep", startTitle: "Start sleep", stopSymbol: "ui-sun-horizon", stopTitle: "Wake up")
+            intervalTimerCard(start: sleep.start, startTitle: "Start sleep", stopSymbol: "ui-sun-horizon", stopTitle: "Wake up")
                 .transition(Self.leaves)
         }
         card {
@@ -642,15 +642,16 @@ struct EntryEditorContent: View {
 
     /// The card for a timer with no Sides: Start, then the running time with a way to stop it.
     @ViewBuilder
-    private func intervalTimerCard(start: Date, symbol: String, startTitle: LocalizedStringKey, stopSymbol: String, stopTitle: LocalizedStringKey) -> some View {
+    private func intervalTimerCard(start: Date, startTitle: LocalizedStringKey, stopSymbol: String, stopTitle: LocalizedStringKey) -> some View {
         VStack(spacing: 14) {
             // One glyph, clock, and button for both states, so starting the timer morphs them in place.
             let idle = ctx.isNew
             GlyphMedallion(active: !idle) {
-                if symbol == "glyph-sleep" {
+                if payload.kind == .sleep {
                     SleepingGlyph(size: 34, animating: !idle)
                 } else {
-                    EditorIcon(symbol, size: 34)
+                    let style = ctx.category?.style ?? payload.kind.style
+                    KindIcon(asset: style.iconAsset, symbol: style.symbol, size: 34)
                 }
             }
             bigTime(idle ? Self.zero : TimerReading.SideTime(finished: 0, runningStart: start))
@@ -741,7 +742,7 @@ struct EntryEditorContent: View {
     private func customBody(_ custom: CustomEntry) -> some View {
         let update: (CustomEntry) -> Void = { ctx.payload.wrappedValue = .custom($0) }
         if ctx.category?.mode == .timed, isLive {
-            intervalTimerCard(start: custom.timing.start, symbol: "glyph-custom", startTitle: "Start", stopSymbol: "ui-stop", stopTitle: "Stop")
+            intervalTimerCard(start: custom.timing.start, startTitle: "Start", stopSymbol: "ui-stop", stopTitle: "Stop")
                 .transition(Self.leaves)
         }
         if let category = ctx.category, category.tracksNumber {

@@ -135,7 +135,7 @@ struct QuickActionEntity: AppEntity {
         self.action = action
         if case .custom(let id) = action, let category = choices.categories[id] {
             title = "\(category.name)"
-            symbol = category.symbol
+            symbol = category.style.symbol
         } else if case .dose(let id) = action, let medication = choices.medications[id] {
             title = "\(medication.name)"
             symbol = medication.style.symbol

@@ -12,7 +12,7 @@ struct WatchTimerControlsView: View {
         if let timer = model.state.activeTimers(for: nil).first(where: { $0.entryID == entryID }) {
             WatchTimerDetailScroll(model: model, timer: timer)
                 .navigationTitle(model.family?.baby(timer.babyID)?.name ?? "BabyKit")
-                .containerBackground(for: .navigation) { WatchBackdrop(tint: timer.style.tint) }
+                .containerBackground(for: .navigation) { WatchBackdrop(tint: timer.style(in: model.family).tint) }
         } else {
             VStack(spacing: 8) {
                 Image(systemName: "checkmark.circle").font(.title2).foregroundStyle(.secondary)
@@ -43,7 +43,7 @@ struct WatchTimerBottomBarButtons: View {
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.circle)
             .controlSize(.large)
-            .tint(timer.style.tint)
+            .tint(timer.style(in: model.family).tint)
             .accessibilityLabel(Text("Pause"))
         } else {
             Button(role: .destructive) {
@@ -69,6 +69,7 @@ private struct WatchTimerDetailScroll: View {
 
     private var smallScreen: Bool { WKInterfaceDevice.current().screenBounds.height < 220 }
     private var narrowScreen: Bool { WKInterfaceDevice.current().screenBounds.width < 190 }
+    private var style: KindStyle { timer.style(in: model.family) }
     private var entryID: EntryID { timer.entryID }
     private var supportsPause: Bool { timer.kind == .breastfeed || timer.kind == .pumping }
     private var canDelete: Bool { model.family?.canDelete(timer) ?? false }
@@ -103,11 +104,11 @@ private struct WatchTimerDetailScroll: View {
         HStack(spacing: 6) {
             WatchAnimatedTimerGlyph(
                 kind: timer.kind,
-                style: timer.style,
+                style: style,
                 size: smallScreen ? 18 : 20,
                 animating: !isLuminanceReduced
             )
-            Text(timer.style.watchTitle)
+            Text(style.watchTitle)
                 .font(.system(.footnote, design: .default, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
@@ -136,7 +137,7 @@ private struct WatchTimerDetailScroll: View {
                 Breast.allCases,
                 active: timer.activeBreast,
                 compactLabels: false,
-                tint: timer.style.tint,
+                tint: style.tint,
                 tapActive: { model.endTimer(entryID) },
                 switchTo: { breast in
                     model.change { engine, now in try engine.switchBreastfeedSide(entryID, to: breast, now: now) }
@@ -147,7 +148,7 @@ private struct WatchTimerDetailScroll: View {
                 [PumpingBreast.left, .both, .right],
                 active: timer.activePumpingBreast,
                 compactLabels: narrowScreen,
-                tint: timer.style.tint,
+                tint: style.tint,
                 tapActive: nil,
                 switchTo: { breast in
                     model.change { engine, now in try engine.switchPumpingSide(entryID, to: breast, now: now) }
@@ -168,7 +169,7 @@ private struct WatchTimerDetailScroll: View {
                         .font(.body.weight(.bold))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .glassEffect(.regular.tint(timer.style.tint).interactive(), in: .circle)
+                        .glassEffect(.regular.tint(style.tint).interactive(), in: .circle)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Pause"))

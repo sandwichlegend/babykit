@@ -24,12 +24,14 @@ final class TimerSheet {
     }
 
     let kind: EntryKind
+    let categoryID: CustomCategoryID?
     var position: Position = .collapsed
     @ObservationIgnored var atTop = true
 
     init?(payload: EntryPayload?) {
         guard Self.isSupported, let payload, payload.timerKind != nil else { return nil }
         kind = payload.kind
+        categoryID = if case .custom(let custom) = payload { custom.categoryID } else { nil }
     }
 
     var isOpening: Bool {
@@ -124,23 +126,25 @@ struct TimerSheetPan: UIGestureRecognizerRepresentable {
 }
 
 struct TimerSheetView<Editor: View>: View {
+    @Environment(AppModel.self) private var model
     let sheet: TimerSheet
     let presentation: EntryEditorPresentation
     let target: CGRect?
     @ViewBuilder let editor: Editor
 
     var body: some View {
+        let style = sheet.categoryID.flatMap { model.customCategory($0) }?.style ?? sheet.kind.style
         GeometryReader { proxy in
             let top = proxy.frame(in: .global).minY
             let bounds = CGRect(origin: .zero, size: proxy.size)
             let card = target?.offsetBy(dx: 0, dy: -top)
                 ?? CGRect(x: 0, y: bounds.maxY, width: bounds.width, height: 0)
-            TimerSheetMotion(progress: sheet.progress(travel: max(bounds.height / 2, card.minY)), card: card, sheet: bounds, kind: presentation.zoomed == nil ? nil : sheet.kind) {
+            TimerSheetMotion(progress: sheet.progress(travel: max(bounds.height / 2, card.minY)), card: card, sheet: bounds, style: presentation.zoomed == nil ? nil : style) {
                 editor
                     .padding(.top, 6)
                     .background {
                         OutfitBackdrop(scene: .editor)
-                            .environment(\.editorTint, sheet.kind.descriptor.tint)
+                            .environment(\.editorTint, style.tint)
                     }
                     .gesture(
                         TimerSheetPan(
@@ -173,7 +177,7 @@ private struct TimerSheetMotion<Editor: View>: View, Animatable {
     nonisolated var progress: CGFloat
     let card: CGRect
     let sheet: CGRect
-    let kind: EntryKind?
+    let style: KindStyle?
     @ViewBuilder var editor: Editor
 
     nonisolated var animatableData: CGFloat {
@@ -187,14 +191,14 @@ private struct TimerSheetMotion<Editor: View>: View, Animatable {
         let height = card.height + (sheet.height - card.height) * p
         let radius = card.height / 2 + (36 - card.height / 2) * p
         let handoff: CGFloat = 0.07
-        let aligned: CGFloat = kind == nil ? 0 : 0.23
+        let aligned: CGFloat = style == nil ? 0 : 0.23
         let reveal = min(1, max(0, (p - aligned) / 0.28))
         let scale = width / sheet.width
         editor
             .frame(width: sheet.width, height: sheet.height)
             .opacity(reveal)
             .overlayPreferenceValue(TimerGlyphBounds.self) { anchor in
-                if let kind, let anchor, reveal < 1 {
+                if let style, let anchor, reveal < 1 {
                     GeometryReader { proxy in
                         let glyph = proxy[anchor]
                         let travel = min(1, max(0, (p - handoff) / (aligned - handoff)))
@@ -203,7 +207,7 @@ private struct TimerSheetMotion<Editor: View>: View, Animatable {
                             x: (direction == .rightToLeft ? width - inset : inset) / scale,
                             y: (card.height / 2 + min(p, handoff) * card.minY) / scale
                         )
-                        TimerBarArtwork(descriptor: kind.descriptor, baby: nil)
+                        TimerBarArtwork(descriptor: style, baby: nil)
                             .scaleEffect((1 - travel) / scale + travel * glyph.width / TimerBarArtwork.diameter)
                             .position(
                                 x: start.x + (glyph.midX - start.x) * travel,

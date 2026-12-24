@@ -243,6 +243,7 @@ private struct WatchHomePreviewScreen: View {
             if let baby = state.selectedBaby, let family = state.family {
                 let items = state.homeSummaryItems(for: baby.id, now: now)
                 WatchHomePatterns(
+                    categoryTints: family.categoryTints,
                     days: state.timeline(for: baby.id, now: now),
                     shown: items.reduce(into: []) { $0.formUnion($1.actions) },
                     nowHour: Calendar.current.clockHours(now),
@@ -494,12 +495,7 @@ private func actionStyle(for action: QuickAction, categories: [CustomCategory], 
     switch action {
     case .custom(let id):
         if let category = categories.first(where: { $0.id == id }) {
-            return KindStyle(
-                title: "\(category.name)",
-                symbol: category.symbol,
-                iconAsset: category.iconAsset,
-                tint: EntryKind.custom.style.tint
-            )
+            return category.style
         }
         return EntryKind.custom.style
     case .dose(let id):

@@ -13,6 +13,8 @@ struct TimerActivityAttributes: ActivityAttributes {
     var kind: EntryKind
     /// The Custom category's name for a Custom timer. Empty for the built-in kinds, which take their title from the kind.
     var customTitle: String
+    var iconSymbol: String?
+    var colorName: String?
 }
 
 /// Keeps one Live Activity per running Timed entry on this phone. Stopped Breastfeed and Pumping
@@ -50,15 +52,17 @@ enum TimerActivities {
                     for entry in try store.runningEntries(for: baby.id) {
                         runningEntries.append(entry)
                         guard let state = TimerReading(entry.payload) else { continue }
-                        var customTitle = ""
+                        var category: CustomCategory?
                         if case .custom(let custom) = entry.payload {
-                            customTitle = try store.customCategory(custom.categoryID)?.name ?? ""
+                            category = try store.customCategory(custom.categoryID)
                         }
                         let attributes = TimerActivityAttributes(
                             entryID: entry.id.rawValue,
                             babyName: baby.name,
                             kind: entry.kind,
-                            customTitle: customTitle
+                            customTitle: category?.name ?? "",
+                            iconSymbol: category?.iconSymbol,
+                            colorName: category?.colorName
                         )
                         unshown[entry.id.rawValue] = (attributes, state)
                     }
