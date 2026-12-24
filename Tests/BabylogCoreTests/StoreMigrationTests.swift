@@ -44,6 +44,8 @@ struct StoreMigrationTests {
         #expect(category.tracksNumber)
         #expect(category.unit == "min")
         #expect(category.timerLimit == .seconds(30 * 60))
+        #expect(category.iconSymbol == nil)
+        #expect(category.colorName == nil)
     }
 
     @Test("Every v1 Member reads as a Parent, and the Family has no owner yet")
@@ -240,5 +242,23 @@ struct StoreMigrationTests {
         #expect(try reopened.baby(robin.id) == robin)
         #expect(try reopened.baby(robin.id)?.birthTime == ClockTime(hour: 7, minute: 25))
         #expect(Set(try reopened.goals(for: robin.id)) == Set(goals))
+    }
+
+    @Test("A Custom category's icon and color save to a v1 store and are there after reopening")
+    func customCategoryStyleCommits() throws {
+        let updated = try {
+            let log = try open()
+            let family = try #require(try log.families().first)
+            let tummy = try #require(try log.customCategories(in: family.id).first)
+            return try log.updateCustomCategory(tummy.id) {
+                $0.iconSymbol = "figure.play"
+                $0.colorName = "teal"
+            }
+        }()
+
+        let reopened = try open()
+
+        let loaded = try #require(try reopened.customCategory(updated.id))
+        #expect(loaded == updated)
     }
 }

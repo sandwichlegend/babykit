@@ -25,7 +25,7 @@ extension BabyLog {
                 .sorted { ($0.name, $0.id.rawValue) < ($1.name, $1.id.rawValue) }
                 .map {
                     .init(id: $0.id.rawValue, name: $0.name, mode: $0.mode, tracksNumber: $0.tracksNumber, unit: $0.unit,
-                          timerLimit: $0.timerLimit?.timeInterval, deletedAt: $0.deletedAt)
+                          timerLimit: $0.timerLimit?.timeInterval, iconSymbol: $0.iconSymbol, colorName: $0.colorName, deletedAt: $0.deletedAt)
                 },
             medications: try medications(in: familyID, includeArchived: true).map { medication in
                 .init(id: medication.id.rawValue, name: medication.name, unit: medication.unit, symbol: medication.symbol,
@@ -131,8 +131,10 @@ extension BabyLog {
                     unit: category.unit,
                     tracksNumber: category.tracksNumber,
                     timerLimit: category.timerLimit.map { .seconds($0) },
+                    iconSymbol: category.iconSymbol,
+                    colorName: category.colorName,
                     deletedAt: category.deletedAt
-                ), in: familyID)
+                ).normalized, in: familyID)
             }
             for medication in archive.medications {
                 let id = medicationIDs[medication.id]!

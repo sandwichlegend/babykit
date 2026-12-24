@@ -28,6 +28,8 @@ extension FieldKey {
     public static let unit: FieldKey = "unit"
     public static let tracksNumber: FieldKey = "tracksNumber"
     public static let timerLimit: FieldKey = "timerLimit"
+    public static let iconSymbol: FieldKey = "iconSymbol"
+    public static let colorName: FieldKey = "colorName"
 
     public static let archivedAt: FieldKey = "archivedAt"
     public static let symbol: FieldKey = "symbol"
@@ -213,6 +215,8 @@ extension CustomCategory: FieldMapConvertible {
         writer.set(.unit, unit)
         writer.set(.tracksNumber, tracksNumber)
         writer.set(.timerLimit, timerLimit)
+        writer.set(.iconSymbol, iconSymbol)
+        writer.set(.colorName, colorName)
         writer.set(.deletedAt, deletedAt)
         return writer.fields
     }
@@ -227,6 +231,8 @@ extension CustomCategory: FieldMapConvertible {
             unit: try reader.optionalString(.unit),
             tracksNumber: try reader.bool(.tracksNumber),
             timerLimit: try reader.optionalDuration(.timerLimit),
+            iconSymbol: try reader.optionalString(.iconSymbol),
+            colorName: try reader.optionalString(.colorName),
             deletedAt: try reader.optionalDate(.deletedAt)
         )
     }

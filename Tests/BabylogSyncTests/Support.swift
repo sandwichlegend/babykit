@@ -103,6 +103,8 @@ enum Samples {
             unit: "°C",
             tracksNumber: true,
             timerLimit: .seconds(600),
+            iconSymbol: "thermometer.medium",
+            colorName: "orange",
             deletedAt: fine
         ),
     ]

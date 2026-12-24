@@ -192,6 +192,8 @@ public struct WatchCustomCategory: Codable, Equatable, Sendable, Identifiable {
     public var mode: CustomCategoryMode
     public var unit: String?
     public var tracksNumber: Bool
+    public var iconSymbol: String?
+    public var colorName: String?
 
     public init(_ category: CustomCategory) {
         id = category.id
@@ -200,10 +202,21 @@ public struct WatchCustomCategory: Codable, Equatable, Sendable, Identifiable {
         mode = category.mode
         unit = category.unit
         tracksNumber = category.tracksNumber
+        iconSymbol = category.iconSymbol
+        colorName = category.colorName
     }
 
     var customCategory: CustomCategory {
-        CustomCategory(id: id, familyID: familyID, name: name, mode: mode, unit: unit, tracksNumber: tracksNumber)
+        CustomCategory(
+            id: id,
+            familyID: familyID,
+            name: name,
+            mode: mode,
+            unit: unit,
+            tracksNumber: tracksNumber,
+            iconSymbol: iconSymbol,
+            colorName: colorName
+        )
     }
 }
 

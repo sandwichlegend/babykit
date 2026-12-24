@@ -686,4 +686,41 @@ struct PendingUploadTests {
         #expect(try home.dads.log.entry(home.entry.id)?.notes == "v2")
         #expect(try home.mums.sync.reconcile().isEmpty)
     }
+
+    @Test("A Custom category's icon and color sync, merge across phones, and clear when removed")
+    func customCategoryStyleSyncs() throws {
+        let home = try Household()
+        let family = try home.mums.family.id
+        let bath = try home.mums.log.createCustomCategory(
+            in: family, name: "Bath", mode: .timed, iconSymbol: "bathtub.fill", colorName: "blue"
+        )
+        try home.settle()
+
+        #expect(try home.dads.log.customCategory(bath.id) == bath)
+
+        home.mums.clock.set(utc(2026, 3, 10, 9, 5))
+        try home.mums.log.updateCustomCategory(bath.id) { $0.iconSymbol = "drop.fill" }
+        home.dads.clock.set(utc(2026, 3, 10, 9, 6))
+        try home.dads.log.updateCustomCategory(bath.id) { $0.colorName = "teal" }
+        try home.settle()
+
+        for phone in [home.mums, home.dads] {
+            let merged = try #require(try phone.log.customCategory(bath.id))
+            #expect(merged.iconSymbol == "drop.fill")
+            #expect(merged.colorName == "teal")
+        }
+
+        home.mums.clock.set(utc(2026, 3, 10, 9, 7))
+        try home.mums.log.updateCustomCategory(bath.id) {
+            $0.iconSymbol = nil
+            $0.colorName = nil
+        }
+        try home.settle()
+
+        for phone in [home.mums, home.dads] {
+            let cleared = try #require(try phone.log.customCategory(bath.id))
+            #expect(cleared.iconSymbol == nil)
+            #expect(cleared.colorName == nil)
+        }
+    }
 }
