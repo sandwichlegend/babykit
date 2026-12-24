@@ -13,6 +13,8 @@ struct GoalTrendChart: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var plotHeight: CGFloat = 175
     @State private var scrollPosition: Double
+    @State private var scrubbed: (index: Int, x: CGFloat)?
+    @ScaledMetric(relativeTo: .subheadline) private var tooltipClearance: CGFloat = 56
 
     private static let defaultVisibleSlots = 14
     private static let largeTypeVisibleSlots = 7
@@ -38,12 +40,15 @@ struct GoalTrendChart: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 legend
+                    .frame(minHeight: tooltipClearance)
+                    .opacity(scrubbed == nil ? 1 : 0)
                 plot(selected: selected, scale: scale, ticks: ticks, visibleSlots: visibleSlots, scrollable: scrollable)
                     .frame(height: min(plotHeight, 240))
             }
             .onAppear { ensureSelectionVisible(visibleSlots: visibleSlots) }
             .onChange(of: selection) { ensureSelectionVisible(visibleSlots: visibleSlots) }
             .onChange(of: dynamicTypeSize) { ensureSelectionVisible(visibleSlots: visibleSlots) }
+            .onDisappear { scrubbed = nil }
         }
     }
 
@@ -137,10 +142,28 @@ struct GoalTrendChart: View {
                     Color.clear
                         .contentShape(.rect)
                         .onTapGesture { location in
-                            select(at: location, proxy: proxy, geometry: geometry)
+                            if let index = index(at: location, proxy: proxy, geometry: geometry) {
+                                selection = index
+                            }
                         }
+                        .gesture(ChartScrubGesture { location in
+                            guard let location, let index = index(at: location, proxy: proxy, geometry: geometry),
+                                  let frame = proxy.plotFrame, let x = proxy.position(forX: Double(index))
+                            else {
+                                scrubbed = nil
+                                return
+                            }
+                            scrubbed = (index, geometry[frame].minX + x)
+                        })
                 }
             }
+            .overlay(alignment: .topLeading) {
+                if let scrubbed, results.indices.contains(scrubbed.index) {
+                    let result = results[scrubbed.index]
+                    ChartTooltip(x: scrubbed.x, tint: tint.mix(with: .black, by: 0.28), label: tooltipText(for: result))
+                }
+            }
+            .sensoryFeedback(.selection, trigger: scrubbed?.index) { _, new in new != nil }
             .sensoryFeedback(.selection, trigger: selection)
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("goal.detail.chart")
@@ -154,6 +177,21 @@ struct GoalTrendChart: View {
                 @unknown default: break
                 }
             }
+    }
+
+    private func tooltipText(for result: GoalWindowResult) -> Text {
+        let summary: Text
+        if windowKind(result) == .future {
+            summary = Text("Scheduled · \(format.target(result.target))")
+        } else {
+            switch result.target {
+            case .atLeast(let target), .atMost(let target):
+                summary = Text("\(format.number(result.actual)) of \(format(target))")
+            case .range:
+                summary = Text("\(format(result.actual)) · Target \(format.target(result.target))")
+            }
+        }
+        return ChartTooltip.text(summary, detail: Text(verbatim: result.label.title))
     }
 
     @ViewBuilder private func scrollableChart(selected: Int, scale: TrendScale, ticks: [Int], visibleSlots: Int, scrollable: Bool) -> some View {
@@ -172,10 +210,16 @@ struct GoalTrendChart: View {
         let labelSteps = results.count <= 7 && results.contains { $0.target != results.first?.target }
         let showAllTicks = min(results.count, visibleSlots) <= 7
 
+        let focused = scrubbed?.index ?? selected
         return Chart {
+            if let scrubbed {
+                RuleMark(x: .value("Index", Double(scrubbed.index)))
+                    .foregroundStyle(tint.opacity(0.65))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+            }
             RectangleMark(
-                xStart: .value("Start", Double(selected) - 0.45),
-                xEnd: .value("End", Double(selected) + 0.45)
+                xStart: .value("Start", Double(focused) - 0.45),
+                xEnd: .value("End", Double(focused) + 0.45)
             )
             .foregroundStyle(tint.opacity(dark ? 0.18 : 0.10))
             .cornerRadius(8)
@@ -219,8 +263,9 @@ struct GoalTrendChart: View {
                     .foregroundStyle(
                         kind == .partial
                             ? tint.opacity(dark ? 0.36 : 0.28)
-                            : tint.opacity(index == selected ? 0.95 : 0.78)
+                            : tint.opacity(index == focused ? 0.95 : 0.78)
                     )
+                    .opacity(scrubbed == nil || index == focused ? 1 : 0.34)
                     .barCap(.top)
 
                     if kind == .partial {
@@ -287,12 +332,12 @@ struct GoalTrendChart: View {
         }
     }
 
-    private func select(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) {
-        guard let plotFrame = proxy.plotFrame else { return }
+    private func index(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) -> Int? {
+        guard let plotFrame = proxy.plotFrame else { return nil }
         let plot = geometry[plotFrame]
         let relativeX = location.x - plot.minX
-        guard relativeX >= 0, relativeX <= plot.width, let value: Double = proxy.value(atX: relativeX) else { return }
-        selection = min(max(Int(value.rounded()), 0), results.count - 1)
+        guard relativeX >= 0, relativeX <= plot.width, let value: Double = proxy.value(atX: relativeX) else { return nil }
+        return min(max(Int(value.rounded()), 0), results.count - 1)
     }
 
     private func ensureSelectionVisible(visibleSlots: Int) {
