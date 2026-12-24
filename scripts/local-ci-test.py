@@ -45,22 +45,37 @@ class LocalCI(unittest.TestCase):
             self.ci["git"].side_effect = ["", self.sha, actual, "parent"]
             self.assertEqual(self.ci["authorized_base"](self.run), expected)
 
-    def test_failed_check_reports_failure_for_this_attempt(self):
+    def test_partial_retry_replaces_failed_attempt_and_runs_only_once(self):
         self.push()
         self.run.update(id=123, run_attempt=2)
-        job = dict(steps=[dict(name="Wait for local CI", status="in_progress")])
+        job = dict(steps=[dict(name="Wait for authenticated local Mac result", status="in_progress")])
         pr = dict(user=dict(id=205838412), state="open", base=dict(ref="main", sha="base"),
                   head=dict(repo=dict(id=1508015706), sha=self.sha))
         api = self.ci["api"]
-        api.side_effect = [dict(workflow_runs=[self.run]), dict(jobs=[job]), pr, {}, {}]
+        requests = [dict(workflow_runs=[self.run]), dict(jobs=[job])]
+        old = dict(context="babykit-local/123", description="Attempt 1", creator=dict(id=205838412), state="failure")
+        current = dict(old, description="Attempt 2", state="success")
+        api.side_effect = [*requests, [old], pr, {}, {}, *requests, [current]]
         self.ci["git"].side_effect = ["", self.sha, "base"]
+        self.ci["poll"]()
+        self.ci["checks"].assert_called_once_with(self.sha, "base", "pull_request")
+        self.ci["poll"]()
+        self.ci["checks"].assert_called_once_with(self.sha, "base", "pull_request")
+        self.assertEqual([call.args for call in api.call_args_list if call.args[0].startswith("statuses/")], [
+            ("statuses/" + self.sha, "-f", "context=babykit-local/123", "-f", "description=Attempt 2",
+             "-f", "state=" + state) for state in ("pending", "success")])
+
+    def test_failed_check_reports_failure_for_this_attempt(self):
+        self.push()
+        self.run.update(id=123, run_attempt=1)
+        job = dict(steps=[dict(name="Wait for local CI", status="in_progress")])
+        self.ci["authorized_base"] = Mock(return_value="base")
+        api = self.ci["api"]
+        api.side_effect = [dict(workflow_runs=[self.run]), dict(jobs=[job]), [], {}, {}]
         self.ci["checks"].side_effect = RuntimeError("test failed")
         with self.assertRaisesRegex(RuntimeError, "test failed"):
             self.ci["poll"]()
-        self.ci["checks"].assert_called_once_with(self.sha, "base", "pull_request")
-        self.assertEqual([call.args for call in api.call_args_list[-2:]], [
-            ("statuses/" + self.sha, "-f", "context=babykit-local/123/2", "-f", "state=" + state)
-            for state in ("pending", "failure")])
+        self.assertEqual(api.call_args.args[-1], "state=failure")
 
     def test_changed_pr_ref_cannot_switch_checkout(self):
         self.push()
