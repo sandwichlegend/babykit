@@ -41,9 +41,61 @@ class LocalCI(unittest.TestCase):
         self.push()
         self.run.update(event="push", head_branch="main")
         tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
-        for actual, expected in [(tree, "parent"), ("0"*40, None)]:
-            self.ci["git"].side_effect = ["", self.sha, actual, "parent"]
+        base = "a" * 40
+        self.ci["api"].return_value = [dict(ref="refs/heads/main", before=base, after=self.sha)]
+        for actual, expected in [(tree, base), ("0"*40, None)]:
+            self.ci["git"].side_effect = ["", self.sha, actual, base]
             self.assertEqual(self.ci["authorized_base"](self.run), expected)
+        self.ci["api"].assert_called_once_with("activity?ref=main&per_page=1")
+
+    def test_main_push_uses_activity_before_across_multiple_commits(self):
+        work = self.home / "work"
+        work.mkdir()
+
+        def git(*args):
+            return subprocess.check_output(
+                ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                 "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                cwd=work, text=True, stderr=subprocess.PIPE).strip()
+
+        git("init", "-b", "main")
+        git("remote", "add", "origin", ".")
+        for name in ("base", "first", "second"):
+            git("commit", "--allow-empty", "-m", name)
+        base, head = git("rev-parse", "HEAD~2"), git("rev-parse", "HEAD")
+        self.ci.update(git=git)
+        self.run.update(event="push", head_branch="main", head_sha=head)
+        receipts = self.ci["STATE"] / "pushed"
+        receipts.mkdir(parents=True)
+        (receipts / ("tree-" + git("rev-parse", "HEAD^{tree}"))).touch()
+        self.ci["api"].return_value = [dict(ref="refs/heads/main", before=base, after=head)]
+        self.assertEqual(self.ci["authorized_base"](self.run), base)
+
+        git("checkout", "-b", "diverged", base)
+        git("commit", "--allow-empty", "-m", "unrelated")
+        for invalid in (git("rev-parse", "HEAD"), "f" * 40):
+            self.ci["api"].return_value = [dict(ref="refs/heads/main", before=invalid, after=head)]
+            self.assertIsNone(self.ci["authorized_base"](self.run))
+
+    def test_main_push_rejects_mismatched_or_invalid_activity(self):
+        self.push()
+        self.run.update(event="push", head_branch="main")
+        tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
+        base = "a" * 40
+        invalid_payloads = [
+            [],
+            [dict(ref="refs/heads/other", before=base, after=self.sha)],
+            [dict(ref="refs/heads/main", before=base, after="b" * 40)],
+            [dict(ref="refs/heads/main", before="0" * 40, after=self.sha)],
+            [dict(ref="refs/heads/main", before=self.sha, after=self.sha)],
+            [dict(ref="refs/heads/main", before="not-a-sha", after=self.sha)],
+            [dict(ref="refs/heads/main", before="A" * 40, after=self.sha)],
+            [dict(ref="refs/heads/main", before=None, after=self.sha)],
+        ]
+        for payload in invalid_payloads:
+            self.ci["git"].side_effect = ["", self.sha, tree]
+            self.ci["api"].return_value = payload
+            self.assertIsNone(self.ci["authorized_base"](self.run), payload)
 
     def test_partial_retry_replaces_failed_attempt_and_runs_only_once(self):
         self.push()
