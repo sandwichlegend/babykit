@@ -85,17 +85,25 @@ def poll():
             continue
         sha = run["head_sha"]
         attempt = f'{run["id"]}/{run["run_attempt"]}'
-        context = "babykit-local/" + attempt
+        context = f'babykit-local/{run["id"]}'
+        description = f'Attempt {run["run_attempt"]}'
         jobs = api(f'actions/runs/{run["id"]}/attempts/{run["run_attempt"]}/jobs')["jobs"]
-        if not any(step["name"] == "Wait for local CI" and step["status"] == "in_progress"
+        # Partial reruns skip the original claim job.
+        waiting = {"Wait for local CI", "Wait for authenticated local Mac result"}
+        if not any(step["name"] in waiting and step["status"] == "in_progress"
                    for job in jobs for step in job["steps"]):
+            continue
+        statuses = api(f"commits/{sha}/statuses?per_page=100")
+        if any(s["context"] == context and s["description"] == description
+               and (s["creator"] or {}).get("id") == OWNER for s in statuses):
             continue
         base = authorized_base(run)
         if not base:
             continue
 
         def report(state):
-            api("statuses/" + sha, "-f", "context=" + context, "-f", "state=" + state)
+            api("statuses/" + sha, "-f", "context=" + context, "-f", "description=" + description,
+                "-f", "state=" + state)
 
         print(time.ctime(), attempt, sha)
         report("pending")

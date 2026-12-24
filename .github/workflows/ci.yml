@@ -70,11 +70,13 @@ jobs:
           POLL_TIMEOUT: '90'
           POLL_INTERVAL: '5'
         run: &poll-local-status |
-          context="babykit-local/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          context="babykit-local/$GITHUB_RUN_ID"
+          attempt="Attempt $GITHUB_RUN_ATTEMPT"
+          claimed=false
           while (( SECONDS < POLL_TIMEOUT )); do
             state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LOCAL_SHA/statuses?per_page=100" |
-              jq -r --arg context "$context" '
-                first(.[] | select(.context == $context and .creator.id == 205838412) | .state) // empty'
+              jq -r --arg context "$context" --arg attempt "$attempt" '
+                first(.[] | select(.context == $context and .description == $attempt and .creator.id == 205838412) | .state) // empty'
             ) || state=""
             if [[ -n "$state" && "$POLL_MODE" == claim ]]; then
               echo "local=true" >> "$GITHUB_OUTPUT"
@@ -83,7 +85,12 @@ jobs:
             case "$state" in
               success) exit 0 ;;
               failure|error) exit 1 ;;
+              pending) claimed=true ;;
             esac
+            if [[ "$POLL_MODE" == wait && "$claimed" == false && $SECONDS -ge 90 ]]; then
+              echo "::error::No Mac claimed this attempt. Choose Re-run all jobs to allow hosted fallback."
+              exit 1
+            fi
             sleep "$POLL_INTERVAL"
           done
           if [[ "$POLL_MODE" == wait ]]; then
