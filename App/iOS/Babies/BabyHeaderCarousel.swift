@@ -72,16 +72,19 @@ enum BabyHeaderMetrics {
     }
 
     static let settle = Animation.spring(duration: 0.4, bounce: 0.16)
-    static let collapseDuration = 0.32
-    static let collapse = Animation.spring(duration: collapseDuration, bounce: 0.1)
+    static let collapse = Animation.spring(duration: 0.32, bounce: 0.1)
     static let collapseOffset: CGFloat = 24
     static let tuckedControlsScale: CGFloat = 0.15
 }
 
-private extension ScrollGeometry {
-    var clampedOffset: CGFloat {
-        let end = contentSize.height + contentInsets.top + contentInsets.bottom - containerSize.height
-        return min(max(contentOffset.y + contentInsets.top, 0), max(end, 0))
+private struct HeaderScrollPosition: Equatable {
+    let offset: CGFloat
+    let end: CGFloat
+
+    init(_ geometry: ScrollGeometry) {
+        let insets = geometry.contentInsets
+        end = max(0, geometry.contentSize.height + insets.top + insets.bottom - geometry.containerSize.height)
+        offset = min(max(geometry.contentOffset.y + insets.top, 0), end)
     }
 }
 
@@ -100,7 +103,11 @@ final class BabyHeaderScroll {
     var controlsHidden: Bool { phase == .avatarOnly }
     var siblingsHidden: Bool { phase != .expanded }
 
-    func update(offset: CGFloat) {
+    func showControls() {
+        if controlsHidden { phase = .returning }
+    }
+
+    func update(offset: CGFloat, end: CGFloat = .infinity) {
         let reversal: CGFloat = 6
         if offset <= 0 {
             phase = .expanded
@@ -111,7 +118,8 @@ final class BabyHeaderScroll {
             guard offset >= BabyHeaderMetrics.collapseOffset else { return }
             phase = .avatarOnly
         case .avatarOnly:
-            turnPoint = max(turnPoint, offset)
+            // Hiding the tabs can shorten the list without the user reversing direction.
+            turnPoint = min(end, max(turnPoint, offset))
             guard turnPoint - offset >= reversal else { return }
             phase = .returning
         case .returning:
@@ -432,14 +440,10 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                 .toolbarVisibility(.hidden, for: .navigationBar)
                 .contentMargins(.top, topMargin, for: .scrollContent)
                 .scrollEdgeEffectStyle(.soft, for: .top)
-                .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                    geometry.clampedOffset
-                } action: { _, offset in
-                    let wasHidden = scroll.controlsHidden
-                    scroll.update(offset: offset)
-                    if wasHidden != scroll.controlsHidden {
-                        timerBar?.revealingHeader = !scroll.controlsHidden
-                    }
+                .onScrollGeometryChange(for: HeaderScrollPosition.self) { geometry in
+                    HeaderScrollPosition(geometry)
+                } action: { _, position in
+                    scroll.update(offset: position.offset, end: position.end)
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     switch header {
@@ -451,13 +455,10 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                         EmptyView()
                     }
                 }
-                // Restore native folding after the reveal, even if this tab never reports an idle scroll phase.
-                .task(id: timerBar?.revealingHeader) {
-                    guard timerBar?.revealingHeader == true else { return }
-                    try? await Task.sleep(for: .seconds(BabyHeaderMetrics.collapseDuration))
-                    if !Task.isCancelled { timerBar?.revealingHeader = false }
+                .onAppear { timerBar?.activeHeader = scroll }
+                .onDisappear {
+                    if timerBar?.activeHeader === scroll { timerBar?.activeHeader = nil }
                 }
-                .onDisappear { timerBar?.revealingHeader = false }
         }
     }
 
