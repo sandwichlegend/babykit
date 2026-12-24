@@ -72,7 +72,8 @@ enum BabyHeaderMetrics {
     }
 
     static let settle = Animation.spring(duration: 0.4, bounce: 0.16)
-    static let collapse = Animation.spring(duration: 0.32, bounce: 0.1)
+    static let collapseDuration = 0.32
+    static let collapse = Animation.spring(duration: collapseDuration, bounce: 0.1)
     static let collapseOffset: CGFloat = 24
     static let tuckedControlsScale: CGFloat = 0.15
 }
@@ -450,9 +451,13 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                         EmptyView()
                     }
                 }
-                .onScrollPhaseChange { _, phase in
-                    if phase == .idle { timerBar?.revealingHeader = false }
+                // Restore native folding after the reveal, even if this tab never reports an idle scroll phase.
+                .task(id: timerBar?.revealingHeader) {
+                    guard timerBar?.revealingHeader == true else { return }
+                    try? await Task.sleep(for: .seconds(BabyHeaderMetrics.collapseDuration))
+                    if !Task.isCancelled { timerBar?.revealingHeader = false }
                 }
+                .onDisappear { timerBar?.revealingHeader = false }
         }
     }
 

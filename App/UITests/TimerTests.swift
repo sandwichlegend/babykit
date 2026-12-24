@@ -1,8 +1,8 @@
 import XCTest
 
 final class TimerTests: BabylogUITestCase {
-    @available(iOS 26.1, *)
-    func testShortReverseScrollRevealsTimerBar() {
+    func testShortReverseScrollRevealsTimerBar() throws {
+        guard #available(iOS 26.1, *) else { throw XCTSkip("Folding requires iOS 26.1") }
         launch(.running)
         tap("Data")
         let pause = timerBarButton("pause.breastfeed")

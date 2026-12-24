@@ -65,17 +65,14 @@ struct TimerBarCard: View, Equatable {
 
     private var labels: some View {
         VStack(alignment: .leading, spacing: 1) {
-            // At the largest text sizes a long title and its time no longer share a line, so the time drops below
-            // instead of squeezing the title down to an ellipsis.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     titleLine
                     elapsed
                 }
-                if accessoryPlacement != nil {
-                    // The system accessory has a fixed height. Keep the time and status on two lines.
+                if accessoryPlacement == .inline {
                     elapsed
-                } else {
+                } else if accessoryPlacement == nil {
                     VStack(alignment: .leading, spacing: 0) {
                         titleLine
                         elapsed
