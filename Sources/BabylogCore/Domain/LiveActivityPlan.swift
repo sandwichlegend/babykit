@@ -51,12 +51,14 @@ public enum LiveActivityPlan {
         for activity: LiveActivitySnapshot,
         entry: Entry?,
         running: [Entry],
+        categoryAppearance: TimerReading.CategoryAppearance? = nil,
         stoppedControlsUntil: Date?,
         now: Date
     ) -> LiveActivityDirective {
         guard let entry, entry.deletedAt == nil else { return .dismiss }
         if entry.payload.isRunning {
-            guard let reading = TimerReading(entry.payload) else { return .dismiss }
+            guard var reading = TimerReading(entry.payload) else { return .dismiss }
+            reading.categoryAppearance = categoryAppearance
             switch activity.phase {
             case .pending, .active, .stale:
                 return activity.state == reading && activity.staleDate == nil ? .keep : .update(reading, staleDate: nil)
@@ -67,8 +69,9 @@ public enum LiveActivityPlan {
         guard let kind = entry.payload.timerKind,
               !running.contains(where: { $0.babyID == entry.babyID && $0.payload.timerKind == kind }),
               let endedAt = entry.payload.endedAt,
-              let reading = TimerReading.ended(entry.payload)
+              var reading = TimerReading.ended(entry.payload)
         else { return .dismiss }
+        reading.categoryAppearance = activity.state.categoryAppearance
         if kind.keepsStoppedControls {
             guard let dismissAt = stoppedControlsUntil, now < dismissAt else { return .dismiss }
             switch activity.phase {

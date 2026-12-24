@@ -40,6 +40,18 @@ public struct TimerReading: Codable, Hashable, Sendable {
     /// Whether the underlying Timed entry has stopped, so its controls show frozen elapsed time until dismissed.
     public var isEnded: Bool
 
+    public struct CategoryAppearance: Codable, Hashable, Sendable {
+        public let iconSymbol: String?
+        public let colorName: String?
+
+        public init(_ category: CustomCategory) {
+            iconSymbol = category.iconSymbol
+            colorName = category.colorName
+        }
+    }
+
+    public var categoryAppearance: CategoryAppearance?
+
     public init?(_ payload: EntryPayload) {
         switch payload {
         case .breastfeed(let breastfeed):
@@ -142,7 +154,7 @@ public struct TimerReading: Codable, Hashable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case breast, stretchStart, finished, left, right, both, isEnded
+        case breast, stretchStart, finished, left, right, both, isEnded, categoryAppearance
     }
 
     public init(from decoder: any Decoder) throws {
@@ -154,6 +166,7 @@ public struct TimerReading: Codable, Hashable, Sendable {
         right = try container.decode(SideTime.self, forKey: .right)
         both = try container.decode(SideTime.self, forKey: .both)
         let decodedEnded = try container.decodeIfPresent(Bool.self, forKey: .isEnded) ?? false
+        categoryAppearance = try container.decodeIfPresent(CategoryAppearance.self, forKey: .categoryAppearance)
         isEnded = decodedEnded || stretchStart == nil
     }
 

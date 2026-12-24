@@ -13,7 +13,7 @@ struct TimerLiveActivity: Widget {
                 .activityBackgroundTint(Color.black.opacity(0.85))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            let style = context.attributes.style
+            let style = context.style
             let iconStyle = IconStyle.current()
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -60,13 +60,17 @@ struct TimerLiveActivity: Widget {
     }
 }
 
+private extension ActivityViewContext where Attributes == TimerActivityAttributes {
+    var style: KindStyle {
+        guard attributes.kind == .custom else { return attributes.kind.style }
+        let appearance = state.categoryAppearance
+        return .custom(attributes.customTitle, mode: .timed, iconSymbol: appearance?.iconSymbol, colorName: appearance?.colorName)
+    }
+}
+
 extension TimerActivityAttributes {
     var title: Text {
         kind == .custom && !customTitle.isEmpty ? Text(customTitle) : Text(kind.style.shortTitle)
-    }
-
-    var style: KindStyle {
-        kind == .custom ? .custom(customTitle, mode: .timed, iconSymbol: iconSymbol, colorName: colorName) : kind.style
     }
 
     var hasSides: Bool {
@@ -101,7 +105,7 @@ private struct TimerSmartStackView: View {
     let context: ActivityViewContext<TimerActivityAttributes>
 
     var body: some View {
-        let style = context.attributes.style
+        let style = context.style
         let tint = style.tint
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
@@ -128,7 +132,7 @@ private struct TimerLockScreenView: View {
     let context: ActivityViewContext<TimerActivityAttributes>
 
     var body: some View {
-        let style = context.attributes.style
+        let style = context.style
         let tint = style.tint
         HStack(alignment: .center, spacing: 12) {
             KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: tint, size: 44, badge: true)
@@ -186,7 +190,7 @@ private struct TimerRows: View {
     }
 
     var body: some View {
-        let tint = context.attributes.style.tint
+        let tint = context.style.tint
         VStack(alignment: .trailing, spacing: 8) {
             ForEach(context.state.rows, id: \.side) { row in
                 HStack(spacing: 8) {
@@ -214,7 +218,7 @@ private struct TimerRows: View {
     @ViewBuilder
     private func buttons(for row: TimerReading.Row) -> some View {
         let entryID = context.attributes.entryID
-        let style = context.attributes.style
+        let style = context.style
         let tint = style.tint
         HStack(spacing: 8) {
             if row.time.isRunning {
