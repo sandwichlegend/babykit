@@ -55,6 +55,26 @@ struct LiveActivityPlanTests {
         #expect(BabyLog.continueWindow == .seconds(30 * 60))
     }
 
+    @Test("Editing a running category updates its Live Activity without restarting the timer")
+    func categoryAppearanceChanges() throws {
+        let phone = try Phone(now: at(0))
+        let baby = try phone.addBaby()
+        let bath = try phone.log.createCustomCategory(in: phone.family.id, name: "Bath", mode: .timed)
+        let entry = try phone.log.log(.custom(bath.newEntry(at: at(0))), for: baby.id)
+        let original = try reading(phone, entry.id)
+        let updated = try phone.log.updateCustomCategory(bath.id) {
+            $0.iconSymbol = "bathtub"
+            $0.colorName = "blue"
+        }
+        var expected = original
+        expected.categoryAppearance = .init(updated)
+        let change = LiveActivityPlan.directive(
+            for: LiveActivitySnapshot(phase: .active, state: original),
+            entry: entry, running: [entry], categoryAppearance: .init(updated), stoppedControlsUntil: nil, now: at(1)
+        )
+        #expect(change == .update(expected))
+    }
+
     @Test("A running entry keeps an up-to-date activity and updates one showing an older reading", arguments: [
         LiveActivitySnapshot.Phase.active, .stale, .pending,
     ])

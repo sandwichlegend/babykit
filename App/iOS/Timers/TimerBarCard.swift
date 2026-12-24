@@ -37,7 +37,7 @@ struct TimerBarCard: View, Equatable {
     var body: some View {
         HStack(spacing: 10) {
             Button(action: edit) {
-                TimerBarArtwork(descriptor: kind.descriptor, baby: timer.baby)
+                TimerBarArtwork(descriptor: timer.customCategory?.style ?? kind.style, baby: timer.baby)
                     .frame(width: TimerBarArtwork.hitSize, height: TimerBarArtwork.hitSize)
                     .contentShape(.rect)
             }
@@ -118,7 +118,7 @@ struct TimerBarCard: View, Equatable {
         StoreSideTimeText(time: timer.reading.current)
             .font(.subheadline.monospacedDigit().weight(.bold))
             .contentTransition(.numericText())
-            .foregroundStyle(timer.reading.isEnded ? Color.secondary : kind.descriptor.tint)
+            .foregroundStyle(timer.reading.isEnded ? Color.secondary : (timer.customCategory?.style.tint ?? kind.style.tint))
             .lineLimit(1)
             .fixedSize()
     }
@@ -172,7 +172,7 @@ private struct TimerBarButtons: View {
 
     var body: some View {
         let rows = timer.reading.rows
-        let tint = timer.entry.kind.descriptor.tint
+        let tint = timer.customCategory?.style.tint ?? timer.entry.kind.style.tint
         HStack(spacing: 0) {
             ForEach(rows.filter { !$0.time.isRunning }.compactMap(\.side), id: \.self) { side in
                 Button {
@@ -234,7 +234,7 @@ struct TimerBarArtwork: View {
     static let centerInset = inset + hitSize / 2
 
     @Environment(\.colorScheme) private var colorScheme
-    let descriptor: EntryKindDescriptor
+    let descriptor: KindStyle
     let baby: Baby?
 
     var body: some View {

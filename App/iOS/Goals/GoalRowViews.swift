@@ -29,7 +29,7 @@ private struct SingleGoalRow: View {
         let current = evaluation.current
         let format = GoalValueFormat(goal: goal, unitSystem: unitSystem, categories: categories)
         let bodyIndent: CGFloat = dynamicTypeSize >= .xxxLarge ? 0 : 40
-        let tint = goal.subject.style.tint
+        let tint = goal.subject.style(in: categories).tint
 
         VStack(alignment: .leading, spacing: 8) {
             header(goal: goal)

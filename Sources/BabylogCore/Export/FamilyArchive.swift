@@ -109,6 +109,8 @@ public struct FamilyArchive: Hashable, Sendable, Codable {
         public var unit: String?
         /// Seconds. `nil` means no limit.
         public var timerLimit: Double?
+        public var iconSymbol: String? = nil
+        public var colorName: String? = nil
         public var deletedAt: Date?
     }
 

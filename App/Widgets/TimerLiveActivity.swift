@@ -13,14 +13,14 @@ struct TimerLiveActivity: Widget {
                 .activityBackgroundTint(Color.black.opacity(0.85))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            let style = context.attributes.kind.style
+            let style = context.style
             let iconStyle = IconStyle.current()
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Label {
                         StatusText(context: context)
                     } icon: {
-                        KindIcon(asset: context.attributes.iconAsset, symbol: context.attributes.symbol, tint: style.tint, size: 17)
+                        KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: 17)
                     }
                     .environment(\.iconStyle, iconStyle)
                     .font(.headline)
@@ -32,7 +32,7 @@ struct TimerLiveActivity: Widget {
                 }
             } compactLeading: {
                 HStack(spacing: 2) {
-                    KindIcon(asset: context.attributes.iconAsset, symbol: context.attributes.symbol, tint: style.tint, size: 14)
+                    KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: 14)
                     if !context.state.isEnded, let breast = context.state.breast {
                         Text(breast.initial)
                     }
@@ -49,7 +49,7 @@ struct TimerLiveActivity: Widget {
                         AppIcon("ui-pause", size: 16)
                             .foregroundStyle(style.tint)
                     } else {
-                        KindIcon(asset: context.attributes.iconAsset, symbol: context.attributes.symbol, tint: style.tint, size: 14)
+                        KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: 14)
                     }
                 }
                 .environment(\.iconStyle, iconStyle)
@@ -60,17 +60,17 @@ struct TimerLiveActivity: Widget {
     }
 }
 
+private extension ActivityViewContext where Attributes == TimerActivityAttributes {
+    var style: KindStyle {
+        guard attributes.kind == .custom else { return attributes.kind.style }
+        let appearance = state.categoryAppearance
+        return .custom(attributes.customTitle, mode: .timed, iconSymbol: appearance?.iconSymbol, colorName: appearance?.colorName)
+    }
+}
+
 extension TimerActivityAttributes {
     var title: Text {
         kind == .custom && !customTitle.isEmpty ? Text(customTitle) : Text(kind.style.shortTitle)
-    }
-
-    var symbol: String {
-        kind == .custom ? "timer" : kind.style.symbol
-    }
-
-    var iconAsset: String? {
-        kind.style.iconAsset
     }
 
     var hasSides: Bool {
@@ -105,10 +105,11 @@ private struct TimerSmartStackView: View {
     let context: ActivityViewContext<TimerActivityAttributes>
 
     var body: some View {
-        let tint = context.attributes.kind.style.tint
+        let style = context.style
+        let tint = style.tint
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                KindIcon(asset: context.attributes.iconAsset, symbol: context.attributes.symbol, tint: tint, size: 18)
+                KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: tint, size: 18)
                 Text("\(context.attributes.babyName) · \(context.attributes.title)")
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
@@ -131,9 +132,10 @@ private struct TimerLockScreenView: View {
     let context: ActivityViewContext<TimerActivityAttributes>
 
     var body: some View {
-        let tint = context.attributes.kind.style.tint
+        let style = context.style
+        let tint = style.tint
         HStack(alignment: .center, spacing: 12) {
-            KindIcon(asset: context.attributes.iconAsset, symbol: context.attributes.symbol, tint: tint, size: 44, badge: true)
+            KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: tint, size: 44, badge: true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(context.attributes.babyName) · \(context.attributes.title)")
                     .font(.subheadline.weight(.semibold))
@@ -188,7 +190,7 @@ private struct TimerRows: View {
     }
 
     var body: some View {
-        let tint = context.attributes.kind.style.tint
+        let tint = context.style.tint
         VStack(alignment: .trailing, spacing: 8) {
             ForEach(context.state.rows, id: \.side) { row in
                 HStack(spacing: 8) {
@@ -216,7 +218,8 @@ private struct TimerRows: View {
     @ViewBuilder
     private func buttons(for row: TimerReading.Row) -> some View {
         let entryID = context.attributes.entryID
-        let tint = context.attributes.kind.style.tint
+        let style = context.style
+        let tint = style.tint
         HStack(spacing: 8) {
             if row.time.isRunning {
                 Button(intent: TimerActionIntent(entryID: entryID, action: .end)) {

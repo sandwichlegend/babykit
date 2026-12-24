@@ -555,6 +555,8 @@ extension BabyLog {
                 unit: archived.unit,
                 tracksNumber: archived.tracksNumber,
                 timerLimit: archived.timerLimit.map { .seconds($0) },
+                iconSymbol: archived.iconSymbol,
+                colorName: archived.colorName,
                 deletedAt: archived.deletedAt
             ).normalized
             resolved[archived.id] = (category, unit(of: archived))

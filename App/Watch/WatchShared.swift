@@ -69,10 +69,17 @@ enum WatchAppRoute: Hashable {
     }
 }
 
-extension WatchTimerSummary {
+extension WatchCustomCategory {
     var style: KindStyle {
+        .custom(name, mode: mode, iconSymbol: iconSymbol, colorName: colorName)
+    }
+}
+
+extension WatchTimerSummary {
+    func style(in family: WatchFamilyState?) -> KindStyle {
+        if let id = customCategoryID, let category = family?.category(id) { return category.style }
         guard let name = customCategoryName else { return kind.style }
-        return KindStyle(title: "\(name)", symbol: "timer", iconAsset: EntryKind.custom.style.iconAsset, tint: EntryKind.custom.style.tint)
+        return .custom(name, mode: .timed, iconSymbol: nil, colorName: nil)
     }
 
     var countingFrom: Date? {
@@ -85,17 +92,14 @@ extension WatchTimerSummary {
 }
 
 extension WatchFamilyState {
+    var categoryTints: [QuickAction: Color] {
+        Dictionary(uniqueKeysWithValues: categories.map { (QuickAction.custom($0.id), $0.style.tint) })
+    }
+
     func style(for action: QuickAction) -> KindStyle {
         switch action {
         case .custom(let id):
-            let custom = EntryKind.custom.style
-            let category = category(id)
-            return KindStyle(
-                title: "\(category?.name ?? String(localized: custom.title))",
-                symbol: category?.mode == .timed ? "timer" : custom.symbol,
-                iconAsset: custom.iconAsset,
-                tint: custom.tint
-            )
+            return category(id)?.style ?? EntryKind.custom.style
         case .dose(let id):
             guard let medication = medication(id) else { return EntryKind.dose.style }
             return .dose(medication.name, symbol: nil, unit: medication.unit)

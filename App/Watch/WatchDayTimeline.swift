@@ -69,7 +69,7 @@ struct WatchDayTimeline: View {
                 ScrollView {
                     ZStack(alignment: .topLeading) {
                         WatchDayMarks(
-                            marks: current.marks, rows: rows, day: current.start, nowHour: back == 0 ? nowHour : nil, onHome: onHome,
+                            categoryTints: family.categoryTints, marks: current.marks, rows: rows, day: current.start, nowHour: back == 0 ? nowHour : nil, onHome: onHome,
                             home: WatchHomeColumn(back: back, size: size), offset: anchorOffset, lane: small ? 33...53 : 41...65, labelX: labelX,
                             growth: growth
                         )
@@ -204,6 +204,7 @@ private final class WatchTimelineScrollOffset {
 
 /// The column and its marks, drawn anywhere between Home's chart and the full timeline.
 private struct WatchDayMarks: View, Animatable {
+    let categoryTints: [QuickAction: Color]
     let marks: [WatchTimelineMark]
     let rows: [CGFloat]
     let day: Date
@@ -245,7 +246,7 @@ private struct WatchDayMarks: View, Animatable {
             }
 
             for (index, mark) in marks.enumerated() {
-                let tint = mark.action.kind.style.tint
+                let tint = categoryTints[mark.action] ?? mark.action.kind.style.tint
                 let at = y(mark.start)
                 let anchor = mark.end == nil ? at : at + 3
                 var leader = context

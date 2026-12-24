@@ -49,16 +49,17 @@ enum TimerActivities {
                 for baby in try store.babies(in: family.id) {
                     for entry in try store.runningEntries(for: baby.id) {
                         runningEntries.append(entry)
-                        guard let state = TimerReading(entry.payload) else { continue }
-                        var customTitle = ""
+                        guard var state = TimerReading(entry.payload) else { continue }
+                        var category: CustomCategory?
                         if case .custom(let custom) = entry.payload {
-                            customTitle = try store.customCategory(custom.categoryID)?.name ?? ""
+                            category = try store.customCategory(custom.categoryID)
                         }
+                        state.categoryAppearance = category.map(TimerReading.CategoryAppearance.init)
                         let attributes = TimerActivityAttributes(
                             entryID: entry.id.rawValue,
                             babyName: baby.name,
                             kind: entry.kind,
-                            customTitle: customTitle
+                            customTitle: category?.name ?? ""
                         )
                         unshown[entry.id.rawValue] = (attributes, state)
                     }
@@ -83,6 +84,7 @@ enum TimerActivities {
                 for: snapshot,
                 entry: entry,
                 running: runningEntries,
+                categoryAppearance: unshown[entryID]?.state.categoryAppearance,
                 stoppedControlsUntil: store.stoppedTimerExpiry(for: id),
                 now: store.now
             )

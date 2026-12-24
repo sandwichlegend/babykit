@@ -203,6 +203,8 @@ public struct CustomCategory: Hashable, Sendable, Identifiable {
     public var unit: String?
     public var tracksNumber: Bool
     public var timerLimit: Duration?
+    public var iconSymbol: String?
+    public var colorName: String?
     public var deletedAt: Date?
 
     public init(
@@ -213,6 +215,8 @@ public struct CustomCategory: Hashable, Sendable, Identifiable {
         unit: String? = nil,
         tracksNumber: Bool = false,
         timerLimit: Duration? = nil,
+        iconSymbol: String? = nil,
+        colorName: String? = nil,
         deletedAt: Date? = nil
     ) {
         self.id = id
@@ -222,6 +226,8 @@ public struct CustomCategory: Hashable, Sendable, Identifiable {
         self.unit = unit
         self.tracksNumber = tracksNumber
         self.timerLimit = timerLimit
+        self.iconSymbol = iconSymbol
+        self.colorName = colorName
         self.deletedAt = deletedAt
     }
 }

@@ -447,6 +447,7 @@ private enum DailySummaryRows {
 
         for custom in summary.custom where custom.count > 0 {
             let category = custom.category
+            let style = category.style
             let detail: String? = if category.tracksNumber, let total = custom.totalValue {
                 category.formatted(total)
             } else if category.mode == .timed, custom.duration > 0 {
@@ -463,9 +464,9 @@ private enum DailySummaryRows {
                 SummaryLine(
                     id: "custom-\(category.id.rawValue)",
                     label: category.name,
-                    symbol: category.symbol,
-                    iconAsset: category.iconAsset,
-                    tint: EntryKind.custom.style.tint,
+                    symbol: style.symbol,
+                    iconAsset: style.iconAsset,
+                    tint: style.tint,
                     value: value
                 )
             )

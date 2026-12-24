@@ -588,10 +588,11 @@ struct QuickActionLabel {
         switch action {
         case .custom(let id):
             guard let category = categories.first(where: { $0.id == id }) else { return nil }
+            let style = category.style
             title = category.name
-            symbol = category.symbol
-            iconAsset = category.iconAsset
-            tint = EntryKindDescriptor.custom.tint
+            symbol = style.symbol
+            iconAsset = style.iconAsset
+            tint = style.tint
         case .dose(let id):
             guard let medication = medications.first(where: { $0.id == id }) else { return nil }
             let style = medication.style

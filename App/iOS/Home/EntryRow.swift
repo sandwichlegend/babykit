@@ -40,14 +40,7 @@ struct EntryRowLayout<Detail: View>: View {
     var style: KindStyle?
     @ViewBuilder var detail: Detail
 
-    private var descriptor: EntryKindDescriptor {
-        var descriptor = entry.kind.descriptor
-        if let style {
-            descriptor.symbol = style.symbol
-            descriptor.iconAsset = style.iconAsset
-        }
-        return descriptor
-    }
+    private var descriptor: KindStyle { style ?? entry.kind.style }
 
     var body: some View {
         switch rowStyle {
@@ -59,7 +52,7 @@ struct EntryRowLayout<Detail: View>: View {
     }
 
     // Compact (1-line first)
-    private func singleLineRow(descriptor: EntryKindDescriptor) -> some View {
+    private func singleLineRow(descriptor: KindStyle) -> some View {
         HStack(spacing: rowStyle.iconSpacing) {
             KindIcon(asset: descriptor.iconAsset, symbol: descriptor.symbol, tint: descriptor.tint, size: rowStyle.iconSize, badge: true)
             VStack(alignment: .leading, spacing: 2) {
@@ -96,7 +89,7 @@ struct EntryRowLayout<Detail: View>: View {
     }
 
     // Comfortable (matches default iOS inset-grouped list density)
-    private func twoLineRow(descriptor: EntryKindDescriptor) -> some View {
+    private func twoLineRow(descriptor: KindStyle) -> some View {
         HStack(spacing: rowStyle.iconSpacing) {
             KindIcon(asset: descriptor.iconAsset, symbol: descriptor.symbol, tint: descriptor.tint, size: rowStyle.iconSize, badge: true)
             VStack(alignment: .leading, spacing: 2) {

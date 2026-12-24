@@ -539,6 +539,30 @@ struct WatchHandoffSyncTests {
         #expect(try home.mums.log.entry(entryID(of: bottle))?.payload == .bottle(BottleFeed(at: link.now - 20 * 60, amount: Volume(4, .fluidOunces), contents: .formula)))
     }
 
+    @Test("A Watch snapshot carries each Custom category's icon and color, and decodes legacy categories without them")
+    func customCategoryStyleTransport() throws {
+        let home = try Household()
+        let familyID = try home.mums.family.id
+        let styled = try home.mums.log.createCustomCategory(
+            in: familyID, name: "Bath", mode: .timed, iconSymbol: "bathtub.fill", colorName: "blue"
+        )
+        let plain = try home.mums.log.createCustomCategory(in: familyID, name: "Walk", mode: .moment)
+        let link = try paired(home)
+
+        let family = try #require(link.resolved.family)
+        #expect(family.category(styled.id)?.iconSymbol == "bathtub.fill")
+        #expect(family.category(styled.id)?.colorName == "blue")
+        #expect(family.category(plain.id)?.iconSymbol == nil)
+        #expect(family.category(plain.id)?.colorName == nil)
+
+        let legacyJSON = Data("""
+        {"id":"legacy","familyID":"\(familyID.rawValue)","name":"Legacy","mode":"moment","tracksNumber":false}
+        """.utf8)
+        let decoded = try JSONDecoder().decode(WatchCustomCategory.self, from: legacyJSON)
+        #expect(decoded.iconSymbol == nil)
+        #expect(decoded.colorName == nil)
+    }
+
     @Test("A Note and a Measurement keep their words, value, and time across reconnection")
     func noteAndMeasurement() throws {
         let home = try Household()

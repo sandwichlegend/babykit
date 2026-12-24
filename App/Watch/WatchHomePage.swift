@@ -58,6 +58,7 @@ struct WatchHomeColumn: Equatable {
 
 /// The Data tab's Patterns behind Home: today on the right, earlier days fading out to the left.
 struct WatchHomePatterns: View {
+    let categoryTints: [QuickAction: Color]
     let days: [WatchTimelineDay]
     /// Only the kinds Home shows, so every color has its icon beside it.
     let shown: Set<QuickAction>
@@ -72,7 +73,7 @@ struct WatchHomePatterns: View {
     var body: some View {
         ForEach(days.indices, id: \.self) { back in
             let spot = WatchHomeColumn(back: back, size: size)
-            WatchHomePatternsColumn(marks: days[back].marks.filter { shown.contains($0.action) }, nowHour: back == 0 ? nowHour : nil)
+            WatchHomePatternsColumn(categoryTints: categoryTints, marks: days[back].marks.filter { shown.contains($0.action) }, nowHour: back == 0 ? nowHour : nil)
                 .equatable()
                 .frame(width: spot.rect.width + 10, height: spot.rect.height)
                 .position(x: spot.rect.midX, y: spot.rect.midY - away * Double(back + 2) * 26)
@@ -85,6 +86,7 @@ struct WatchHomePatterns: View {
 
 /// Equatable so scrolling moves a column without drawing it again.
 private struct WatchHomePatternsColumn: View, Equatable {
+    let categoryTints: [QuickAction: Color]
     let marks: [WatchTimelineMark]
     let nowHour: Double?
 
@@ -96,7 +98,7 @@ private struct WatchHomePatternsColumn: View, Equatable {
             var inside = context
             inside.clip(to: shape)
             for mark in marks {
-                let tint = mark.action.kind.style.tint
+                let tint = categoryTints[mark.action] ?? mark.action.kind.style.tint
                 let y = size.height * mark.start / 24
                 if let end = mark.end {
                     let isSleep = mark.action == .sleep

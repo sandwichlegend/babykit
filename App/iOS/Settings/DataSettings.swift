@@ -161,7 +161,8 @@ private struct CategoryRow: View {
             Label {
                 Text(category.name)
             } icon: {
-                KindIcon(asset: category.iconAsset, symbol: category.symbol, tint: EntryKind.custom.style.tint, size: 22)
+                let style = category.style
+                KindIcon(asset: style.iconAsset, symbol: style.symbol, tint: style.tint, size: 22)
             }
         }
     }

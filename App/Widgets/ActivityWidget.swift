@@ -203,7 +203,7 @@ struct CustomCategoryEntity: AppEntity {
     init(_ category: CustomCategory) {
         id = category.id.rawValue
         name = category.name
-        symbol = category.symbol
+        symbol = category.style.symbol
     }
 
     var displayRepresentation: DisplayRepresentation {
@@ -297,7 +297,7 @@ struct ActivityFace {
     var style: KindStyle {
         switch state.subject {
         case .custom(let category, _):
-            KindStyle(title: "\(category.name)", symbol: category.symbol, iconAsset: category.iconAsset, tint: EntryKind.custom.style.tint)
+            category.style
         case .dose(let medication, _): medication.style
         case .breastfeed, .pumping, .sleep, .diaper, .bottle: state.action.kind.style
         }

@@ -8,7 +8,9 @@ extension BabyLog {
         mode: CustomCategoryMode,
         tracksNumber: Bool = false,
         unit: String? = nil,
-        timerLimit: Duration? = nil
+        timerLimit: Duration? = nil,
+        iconSymbol: String? = nil,
+        colorName: String? = nil
     ) throws -> CustomCategory {
         try transaction {
             guard try family(familyID) != nil else { throw StoreError.notFound(.family, id: familyID.rawValue) }
@@ -19,7 +21,9 @@ extension BabyLog {
                 mode: mode,
                 unit: unit,
                 tracksNumber: tracksNumber,
-                timerLimit: timerLimit
+                timerLimit: timerLimit,
+                iconSymbol: iconSymbol,
+                colorName: colorName
             ).normalized
             try insert(category, in: familyID)
             return category
@@ -86,6 +90,8 @@ extension CustomCategory {
         let unit = unit?.trimmingCharacters(in: .whitespacesAndNewlines)
         category.unit = tracksNumber && unit?.isEmpty == false ? unit : nil
         if mode == .moment { category.timerLimit = nil }
+        category.iconSymbol = iconSymbol.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+        category.colorName = colorName.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
         return category
     }
 }

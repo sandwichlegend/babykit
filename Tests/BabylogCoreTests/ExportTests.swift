@@ -22,7 +22,10 @@ struct ExportTests {
         let wren = try log.addBaby(to: phone.family.id, name: "Wren", birthDate: utc(2026, 1, 6), sex: .male, avatar: .emoji("🦉"))
         try log.addBaby(to: phone.family.id, name: "Kit", birthDate: utc(2026, 1, 7), sex: .male, avatar: .photo(Data([0xFF, 0xD8, 0xFF, 0xE0])))
         try log.addBaby(to: phone.family.id, name: "Juno", birthDate: utc(2026, 1, 8), sex: .female, avatar: .emoji("🦊", color: .sky))
-        let temperature = try log.createCustomCategory(in: phone.family.id, name: "Temperature", mode: .moment, tracksNumber: true, unit: "°C")
+        let temperature = try log.createCustomCategory(
+            in: phone.family.id, name: "Temperature", mode: .moment, tracksNumber: true, unit: "°C",
+            iconSymbol: "thermometer.medium", colorName: "orange"
+        )
         let bath = try log.createCustomCategory(in: phone.family.id, name: "Bath", mode: .timed, timerLimit: .seconds(1200))
         let gone = try log.createCustomCategory(in: phone.family.id, name: "Walk", mode: .moment)
 
@@ -282,6 +285,8 @@ struct ExportTests {
         let family = phone.family.id
         let kit = try #require(try phone.log.babies(in: family).first)
         let bath = try #require(try phone.log.customCategories(in: family).first)
+        #expect(bath.iconSymbol == nil)
+        #expect(bath.colorName == nil)
         #expect(try phone.log.family(family)?.settings.overnight == .default)
         #expect(kit.birthTime == ClockTime(hour: 7, minute: 25))
         let goals = try phone.log.goals(for: kit.id, includeArchived: true)

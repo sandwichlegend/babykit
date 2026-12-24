@@ -234,7 +234,10 @@ struct FieldMapTests {
 
     @Test("A Custom category survives the trip", arguments: [
         CustomCategory(familyID: family, name: "Bath", mode: .timed, timerLimit: .seconds(20 * 60)),
-        CustomCategory(familyID: family, name: "Temperature", mode: .moment, unit: "°C", tracksNumber: true, deletedAt: utc(2026, 3, 1)),
+        CustomCategory(
+            familyID: family, name: "Temperature", mode: .moment, unit: "°C", tracksNumber: true,
+            iconSymbol: "thermometer.medium", colorName: "orange", deletedAt: utc(2026, 3, 1)
+        ),
     ])
     func customCategoryRoundTrip(category: CustomCategory) throws {
         #expect(try Self.roundTrip(category) == category)

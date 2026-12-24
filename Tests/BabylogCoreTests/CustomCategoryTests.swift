@@ -108,7 +108,8 @@ struct CustomCategoryTests {
     func categoryIsARecord() throws {
         let phone = try Phone()
         let category = try phone.log.createCustomCategory(
-            in: phone.family.id, name: "Temperature", mode: .moment, tracksNumber: true, unit: "°C"
+            in: phone.family.id, name: "Temperature", mode: .moment, tracksNumber: true, unit: "°C",
+            iconSymbol: "thermometer.medium", colorName: "orange"
         )
 
         let record = try #require(try phone.log.record(for: RecordRef(familyID: phone.family.id, type: .customCategory, id: category.id.rawValue)))

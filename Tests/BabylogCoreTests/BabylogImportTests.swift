@@ -15,7 +15,9 @@ struct BabylogImportTests {
         }
         let robin = try log.addBaby(to: phone.family.id, name: "Robin", birthDate: utc(2026, 1, 5), sex: .female, avatar: .emoji("🦉"))
         let wren = try log.addBaby(to: phone.family.id, name: "Wren", birthDate: utc(2026, 1, 6), sex: .male)
-        let bath = try log.createCustomCategory(in: phone.family.id, name: "Bath", mode: .timed)
+        let bath = try log.createCustomCategory(
+            in: phone.family.id, name: "Bath", mode: .timed, iconSymbol: "bathtub.fill", colorName: "blue"
+        )
         let tylenol = try log.createMedication(in: phone.family.id, name: "Tylenol", unit: .milliliters)
         try log.setDefaultDose(2.5, of: tylenol.id, for: robin.id)
 
@@ -173,6 +175,9 @@ struct BabylogImportTests {
         #expect(!summary.restoredFamilySettings)
         #expect(summary.createdBabies == ["Wren"])
         #expect(summary.createdMedications.isEmpty && summary.createdCategories == ["Bath"])
+        let importedBath = try #require(try phone.log.customCategories(in: phone.family.id).first { $0.name == "Bath" })
+        #expect(importedBath.iconSymbol == "bathtub.fill")
+        #expect(importedBath.colorName == "blue")
         #expect(summary.trashedImported == 0)
         #expect(try phone.log.family(phone.family.id)?.name == "Home")
         #expect(try phone.log.family(phone.family.id)?.settings.bottleContentsDefault == .breastMilk)

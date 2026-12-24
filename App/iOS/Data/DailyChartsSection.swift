@@ -55,13 +55,14 @@ struct DailyChartsSection: View {
                     .id(DataCard.scrollID("sleep"))
             }
             ForEach(charts.custom) { custom in
+                let style = custom.category.style
                 CardSection {
                     DailyChartCard(
                         id: "custom.\(custom.id.rawValue)",
                         title: Text(verbatim: custom.category.name),
-                        symbol: custom.category.symbol,
-                        iconAsset: custom.category.iconAsset,
-                        tint: EntryKind.custom.style.tint,
+                        symbol: style.symbol,
+                        iconAsset: style.iconAsset,
+                        tint: style.tint,
                         series: custom.series,
                         parts: [],
                         scale: ChartScale(custom.series, unitSystem: unitSystem, category: custom.category),

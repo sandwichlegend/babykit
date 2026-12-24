@@ -96,13 +96,13 @@ private struct CustomCategoryRow: View {
         let category = summary.category
         let times = Text("^[\(summary.count) time](inflect: true)")
         if category.tracksNumber, let total = summary.totalValue {
-            TotalRow(title: category.name, symbol: category.symbol, value: category.formatted(total)) {
+            TotalRow(style: category.style, value: category.formatted(total)) {
                 if category.mode == .timed { Text("\(times) · \(summary.duration.minutesText)") } else { times }
             }
         } else if category.mode == .timed {
-            TotalRow(title: category.name, symbol: category.symbol, value: summary.duration.minutesText) { times }
+            TotalRow(style: category.style, value: summary.duration.minutesText) { times }
         } else {
-            TotalRow(title: category.name, symbol: category.symbol, value: summary.count.formatted())
+            TotalRow(style: category.style, value: summary.count.formatted())
         }
     }
 }
@@ -143,13 +143,8 @@ private struct TotalRow<Detail: View>: View {
         )
     }
 
-    init(title: String, symbol: String, value: String, @ViewBuilder detail: () -> Detail = { EmptyView() }) {
-        self.title = Text(verbatim: title)
-        self.symbol = symbol
-        iconAsset = EntryKind.custom.style.iconAsset
-        tint = EntryKind.custom.style.tint
-        self.value = value
-        self.detail = detail()
+    init(style: KindStyle, value: String, @ViewBuilder detail: () -> Detail = { EmptyView() }) {
+        self.init(title: style.title, symbol: style.symbol, iconAsset: style.iconAsset, tint: style.tint, value: value, detail: detail)
     }
 
     var body: some View {
