@@ -17,6 +17,7 @@ struct TimerBarCard: View, Equatable {
     /// Half the card's height at default text sizes, so a rounded rectangle traces its capsule for the editor's zoom.
     static let capsuleRadius = minHeight / 2
 
+    @Environment(\.tabViewBottomAccessoryPlacement) private var accessoryPlacement
     @Environment(AppModel.self) private var model
     @Environment(\.openEntryEditor) private var openEntryEditor
     let timer: RunningTimer
@@ -64,16 +65,18 @@ struct TimerBarCard: View, Equatable {
 
     private var labels: some View {
         VStack(alignment: .leading, spacing: 1) {
-            // At the largest text sizes a long title and its time no longer share a line, so the time drops below
-            // instead of squeezing the title down to an ellipsis.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     titleLine
                     elapsed
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    titleLine
+                if accessoryPlacement == .inline {
                     elapsed
+                } else if accessoryPlacement == nil {
+                    VStack(alignment: .leading, spacing: 0) {
+                        titleLine
+                        elapsed
+                    }
                 }
             }
             HStack(spacing: 6) {

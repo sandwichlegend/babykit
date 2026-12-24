@@ -19,8 +19,58 @@ struct TimerBarState: Equatable {
     }
 }
 
-/// The Timer bar: every running Timed entry in the Family, floating above the tab bar on all three tabs. It alone asks
-/// the store for running timers, so a store write redraws this subtree and leaves each tab to its own queries.
+struct TabTimerBar: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(TimerBarLayout.self) private var layout
+    let isShared: Bool
+    let canFold: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) {
+            let timers = isShared ? model.read([]) { try model.store.timerBar(in: model.familyID) } : []
+            // Stacks and larger text need the variable height of the overlay.
+            let accessory = canFold && typeSize <= .xLarge && timers.count == 1
+            content
+                .tabBarMinimizeBehavior(accessory && !layout.revealingHeader ? .onScrollDown : .never)
+                .tabViewBottomAccessory(isEnabled: accessory) {
+                    if accessory, let timer = timers.first {
+                        TimerAccessory(timer: timer)
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if isShared {
+                        TimerBarOverlay(tabTimers: timers, usesAccessory: accessory)
+                            .centeredColumn()
+                    }
+                }
+        } else {
+            content.overlay(alignment: .bottom) {
+                if isShared { TimerBarOverlay().centeredColumn() }
+            }
+        }
+    }
+}
+
+private struct TimerAccessory: View {
+    @Environment(AppModel.self) private var model
+    @Environment(EntryEditorPresentation.self) private var editor
+    let timer: RunningTimer
+
+    var body: some View {
+        let overlap = timer.entry.kind == .sleep && model.read(false) {
+            try model.store.overlappingSleepIDs(for: timer.entry.babyID).contains(timer.entry.id)
+        }
+        TimerBarCard(
+            timer: timer, placement: .alone, hasSleepOverlap: overlap,
+            isExpanded: .constant(false)
+        )
+        .equatable()
+        .background { TimerBarZoomAnchor(sourceID: editor.timerZoomSourceID(for: timer.entry.id)) }
+        .modifier(TimerCardGestures(timer: timer, allowsDismiss: timer.reading.isEnded))
+    }
+}
+
 struct TimerBarOverlay: View {
     private static let spring = Animation.spring(response: 0.36, dampingFraction: 0.84)
 
@@ -28,16 +78,18 @@ struct TimerBarOverlay: View {
     @Environment(TimerBarLayout.self) private var layout
     @Environment(EntryEditorPresentation.self) private var editorPresentation
     @State private var isExpanded = false
+    var tabTimers: [RunningTimer]?
+    var usesAccessory = false
 
     var body: some View {
-        let timers = model.read([]) { try model.store.timerBar(in: model.familyID) }
-        let overlaps = timers.isEmpty ? [] : model.read([]) { try model.store.overlappingSleepIDs(in: model.familyID) }
+        let timers = tabTimers ?? model.read([]) { try model.store.timerBar(in: model.familyID) }
+        let overlaps = usesAccessory || timers.isEmpty ? [] : model.read([]) { try model.store.overlappingSleepIDs(in: model.familyID) }
         let state = TimerBarState(timers: timers, isExpanded: isExpanded)
         ZStack(alignment: .bottom) {
             if state.expanded {
                 TimerBarScrim(isExpanded: $isExpanded)
             }
-            if !state.cards.isEmpty, let clearance = layout.tabBarClearance {
+            if !usesAccessory, !state.cards.isEmpty, let clearance = layout.tabBarClearance {
                 TimerBarCards(state: state, overlaps: overlaps, isExpanded: $isExpanded)
                     .placedAboveTabBar(clearance: clearance)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -64,8 +116,8 @@ struct TimerBarOverlay: View {
             collapse.disablesAnimations = editor != nil
             withTransaction(collapse) { isExpanded = false }
         }
-        .onChange(of: timers.isEmpty, initial: true) { _, isEmpty in
-            layout.shows(!isEmpty)
+        .onChange(of: !usesAccessory && !timers.isEmpty, initial: true) { _, shown in
+            layout.shows(shown)
         }
     }
 }
@@ -87,7 +139,6 @@ private struct TimerBarCards: View {
     let overlaps: Set<EntryID>
     @Binding var isExpanded: Bool
     @Namespace private var glass
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // Half the gap between rows, so rows blend only while they move apart and stay separate at rest.
@@ -103,17 +154,7 @@ private struct TimerBarCards: View {
                         .equatable()
                         .glassEffect(.regular.interactive(), in: .capsule)
                         .glassEffectID(timer.id, in: glass)
-                        .timerCardDismissible(entryID: timer.entry.id, enabled: state.allowsSwipeDismiss(for: timer)) {
-                            model.dismissStoppedTimer(timer.entry.id)
-                        }
-                        .gesture(
-                            TimerSheetPan(
-                                direction: .up,
-                                canStart: { _ in TimerSheet.isSupported(reduceMotion: reduceMotion) },
-                                changed: { editorPresentation.pullUp(timer.entry, distance: $0) },
-                                ended: { editorPresentation.releaseBar(projectedDistance: $0) }
-                            )
-                        )
+                        .modifier(TimerCardGestures(timer: timer, allowsDismiss: state.allowsSwipeDismiss(for: timer)))
                         .anchorPreference(key: RowBounds.self, value: .bounds) { [timer.entry.id: $0] }
                         .zIndex(timer.id == state.cards.first?.id ? 1 : 0)
                         .transition(CardRowTransition())
@@ -198,6 +239,29 @@ private struct TimerBarZoomAnchor: View {
         Color.white.opacity(0.001)
             .entryEditorZoomSource(sourceID, cornerRadius: TimerBarCard.capsuleRadius)
             .allowsHitTesting(false)
+    }
+}
+
+private struct TimerCardGestures: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(EntryEditorPresentation.self) private var editorPresentation
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let timer: RunningTimer
+    let allowsDismiss: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .timerCardDismissible(entryID: timer.entry.id, enabled: allowsDismiss) {
+                model.dismissStoppedTimer(timer.entry.id)
+            }
+            .gesture(
+                TimerSheetPan(
+                    direction: .up,
+                    canStart: { _ in TimerSheet.isSupported(reduceMotion: reduceMotion) },
+                    changed: { editorPresentation.pullUp(timer.entry, distance: $0) },
+                    ended: { editorPresentation.releaseBar(projectedDistance: $0) }
+                )
+            )
     }
 }
 

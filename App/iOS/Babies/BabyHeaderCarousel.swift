@@ -72,7 +72,8 @@ enum BabyHeaderMetrics {
     }
 
     static let settle = Animation.spring(duration: 0.4, bounce: 0.16)
-    static let collapse = Animation.spring(duration: 0.32, bounce: 0.1)
+    static let collapseDuration = 0.32
+    static let collapse = Animation.spring(duration: collapseDuration, bounce: 0.1)
     static let collapseOffset: CGFloat = 24
     static let tuckedControlsScale: CGFloat = 0.15
 }
@@ -419,6 +420,7 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
     let baby: Baby
     @ViewBuilder let trailing: () -> Trailing
     @State private var scroll = BabyHeaderScroll()
+    @Environment(TimerBarLayout.self) private var timerBar: TimerBarLayout?
 
     func body(content: Content) -> some View {
         if case .wideTabs = header {
@@ -433,7 +435,11 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                 .onScrollGeometryChange(for: CGFloat.self) { geometry in
                     geometry.clampedOffset
                 } action: { _, offset in
+                    let wasHidden = scroll.controlsHidden
                     scroll.update(offset: offset)
+                    if wasHidden != scroll.controlsHidden {
+                        timerBar?.revealingHeader = !scroll.controlsHidden
+                    }
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     switch header {
@@ -445,6 +451,13 @@ private struct BabyHeaderBarModifier<Trailing: View>: ViewModifier {
                         EmptyView()
                     }
                 }
+                // Restore native folding after the reveal, even if this tab never reports an idle scroll phase.
+                .task(id: timerBar?.revealingHeader) {
+                    guard timerBar?.revealingHeader == true else { return }
+                    try? await Task.sleep(for: .seconds(BabyHeaderMetrics.collapseDuration))
+                    if !Task.isCancelled { timerBar?.revealingHeader = false }
+                }
+                .onDisappear { timerBar?.revealingHeader = false }
         }
     }
 
