@@ -69,3 +69,5 @@ xcrun swift -I "$swift_host" -L "$swift_host" scripts/check-lock-screen-fixedsiz
 scripts/e2e-test.sh --check-table
 scripts/e2e-selection-test.sh
 scripts/ci-timings-test.py
+
+scripts/local-ci-test.py
