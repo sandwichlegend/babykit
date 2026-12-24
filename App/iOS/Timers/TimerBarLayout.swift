@@ -10,6 +10,7 @@ final class TimerBarLayout {
     /// From the bottom of the screen up to the top of the tab bar. `nil` until a tab has measured it.
     private(set) var tabBarClearance: CGFloat?
     var expandedHeight: CGFloat = 0
+    var revealingHeader = false
     private var collapsedHeight: CGFloat = 0
     private var showsBar = false
 

@@ -22,7 +22,7 @@ struct TimerBarState: Equatable {
 struct TabTimerBar: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var headerReturning = false
+    @Environment(TimerBarLayout.self) private var layout
     let isShared: Bool
     let canFold: Bool
 
@@ -32,8 +32,7 @@ struct TabTimerBar: ViewModifier {
             // Stacks and larger text need the variable height of the overlay.
             let accessory = canFold && typeSize <= .xLarge && timers.count == 1
             content
-                .onPreferenceChange(BabyHeaderReturningKey.self) { headerReturning = $0 }
-                .tabBarMinimizeBehavior(accessory && !headerReturning ? .onScrollDown : .never)
+                .tabBarMinimizeBehavior(accessory && !layout.revealingHeader ? .onScrollDown : .never)
                 .tabViewBottomAccessory(isEnabled: accessory) {
                     if accessory, let timer = timers.first {
                         TimerAccessory(timer: timer)
