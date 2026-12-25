@@ -18,9 +18,17 @@ public enum WatchCareQueryTopic: String, Codable, Hashable, Sendable, CaseIterab
 }
 
 extension WatchResolvedState {
-    /// The Baby's newest Entry for `topic` by start time, running or not, the Watch's own saves included.
+    /// The Baby's newest Entry for `topic`, running or not, the Watch's own saves included.
+    /// For Sleep, a running Sleep wins, otherwise the one that ended last.
     public func latest(_ topic: WatchCareQueryTopic, for babyID: BabyID) -> WatchRecentEntry? {
-        recentEntries(for: babyID).filter { topic.matches($0.kind) }.max {
+        let matching = recentEntries(for: babyID).filter { topic.matches($0.kind) }
+        if topic == .sleep {
+            return matching.max {
+                ($0.isRunning ? 1 : 0, $0.endedAt ?? $0.startedAt, $0.startedAt, $0.entryID.rawValue)
+                    < ($1.isRunning ? 1 : 0, $1.endedAt ?? $1.startedAt, $1.startedAt, $1.entryID.rawValue)
+            }
+        }
+        return matching.max {
             ($0.startedAt, $0.entryID.rawValue) < ($1.startedAt, $1.entryID.rawValue)
         }
     }
