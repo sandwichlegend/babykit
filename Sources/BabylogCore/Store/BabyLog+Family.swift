@@ -53,8 +53,8 @@ extension BabyLog {
 }
 
 /// A Baby being added or edited.
+/// Saving writes only what changed since it was opened, so another Parent's edits in the meantime stay.
 public struct BabyDraft: Equatable, Sendable {
-    public let existingID: BabyID?
     public let id: BabyID
     public var name: String
     public var birthDate: Date
@@ -62,9 +62,9 @@ public struct BabyDraft: Equatable, Sendable {
     public var sex: Sex?
     public var dueDate: Date?
     public var avatar: BabyAvatar?
+    let opened: Baby?
 
     public init(editing baby: Baby? = nil, id: BabyID = BabyID(), now: Date) {
-        existingID = baby?.id
         self.id = baby?.id ?? id
         name = baby?.name ?? ""
         birthDate = baby?.birthDate ?? now
@@ -72,9 +72,10 @@ public struct BabyDraft: Equatable, Sendable {
         sex = baby?.sex
         dueDate = baby?.dueDate
         avatar = baby?.avatar
+        opened = baby
     }
 
-    public var isEditing: Bool { existingID != nil }
+    public var isEditing: Bool { opened != nil }
 
     public var canSave: Bool {
         !trimmedName.isEmpty && sex != nil
@@ -86,17 +87,18 @@ public struct BabyDraft: Equatable, Sendable {
 }
 
 extension BabyLog {
+    /// Creates the draft's Baby, or writes only what the draft changed.
     @discardableResult
     public func save(_ draft: BabyDraft, in familyID: FamilyID) throws -> Baby {
         guard let sex = draft.sex else { preconditionFailure("Save a Baby draft only when canSave") }
-        if let id = draft.existingID {
-            return try updateBaby(id) {
-                $0.name = draft.trimmedName
-                $0.birthDate = draft.birthDate
-                $0.sex = sex
-                $0.dueDate = draft.dueDate
-                $0.birthTime = draft.birthTime
-                $0.avatar = draft.avatar
+        if let opened = draft.opened {
+            return try updateBaby(opened.id) {
+                if draft.trimmedName != opened.name.trimmingCharacters(in: .whitespacesAndNewlines) { $0.name = draft.trimmedName }
+                if draft.birthDate != opened.birthDate { $0.birthDate = draft.birthDate }
+                if draft.birthTime != opened.birthTime { $0.birthTime = draft.birthTime }
+                if sex != opened.sex { $0.sex = sex }
+                if draft.dueDate != opened.dueDate { $0.dueDate = draft.dueDate }
+                if draft.avatar != opened.avatar { $0.avatar = draft.avatar }
             }
         }
         return try addBaby(
