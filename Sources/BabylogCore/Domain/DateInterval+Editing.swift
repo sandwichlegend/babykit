@@ -21,3 +21,36 @@ extension DateInterval {
         return end < start ? DateInterval(start: end - duration, end: end) : DateInterval(start: start, end: end)
     }
 }
+
+public struct BottleTimingEditor: Hashable, Sendable {
+    public enum PickedBound: Hashable, Sendable {
+        case start
+        case end
+    }
+
+    public init() {}
+
+    public mutating func setTimed(
+        _ timed: Bool,
+        on bottle: inout BottleFeed,
+        isNew: Bool,
+        unpickedStart: inout Date?
+    ) {
+        if timed {
+            let start = bottle.at.addingTimeInterval(-15 * 60)
+            bottle.end = bottle.at
+            bottle.start = start
+            bottle.at = start
+            if isNew { unpickedStart = start }
+        } else {
+            bottle.start = nil
+            bottle.end = nil
+        }
+    }
+
+    public mutating func apply(_ times: DateInterval, picked: PickedBound?, to bottle: inout BottleFeed) {
+        bottle.start = times.start
+        bottle.at = times.start
+        bottle.end = times.end
+    }
+}
