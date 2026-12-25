@@ -140,6 +140,13 @@ public struct UnitPreferences: @unchecked Sendable {
         defaults.set(system.rawValue, forKey: key(member))
     }
 
+    public func copy(from source: MemberID, to destination: MemberID) {
+        guard source != destination else { return }
+        let destinationKey = key(destination)
+        guard defaults.object(forKey: destinationKey) == nil, let value = defaults.object(forKey: key(source)) else { return }
+        defaults.set(value, forKey: destinationKey)
+    }
+
     private func key(_ member: MemberID) -> String {
         "unitSystem.\(member.rawValue)"
     }
