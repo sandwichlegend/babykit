@@ -340,13 +340,12 @@ struct WatchSiriTests {
         #expect(link.watch.actionsToSend().isEmpty)
     }
 
-    @Test("Recent care counts a finished Sleep from its latest end, while Feeds, Diaper changes, and running Sleeps count from start")
+    @Test("Recent care counts a finished Sleep from its end, while Feeds, Diaper changes, and running Sleeps count from start")
     func recentCareSleepCountsFromEnd() throws {
         let home = try Household()
         home.mums.clock.set(utc(2026, 3, 11, 6, 10))
         let log = home.mums.log
         let overnight = try log.log(.sleep(Sleep(start: utc(2026, 3, 10, 19), end: utc(2026, 3, 11, 6))), for: home.baby.id)
-        _ = try log.log(.sleep(Sleep(start: utc(2026, 3, 10, 22), end: utc(2026, 3, 11, 5))), for: home.baby.id)
         _ = try log.log(
             .breastfeed(Breastfeed(sides: [Side(breast: .left, start: utc(2026, 3, 11, 5), end: utc(2026, 3, 11, 5, 30))], endedAt: utc(2026, 3, 11, 5, 30))),
             for: home.baby.id

@@ -72,13 +72,9 @@ public struct WatchSnapshotBuilder {
             let entries = try store.entries(for: baby.id)
             var seenActions = Set<QuickAction>()
             let latestOfEachAction = entries.filter { seenActions.insert($0.payload.quickAction).inserted }
-            let latestEndedSleep = entries.filter { $0.kind == .sleep }.max {
-                ($0.payload.endedAt ?? .distantPast, $0.startedAt, $0.id.rawValue)
-                    < ($1.payload.endedAt ?? .distantPast, $1.startedAt, $1.id.rawValue)
-            }
             var seen = Set<EntryID>()
             history += entries.filter { $0.startedAt >= weekAgo || $0.payload.isRunning || ($0.payload.endedAt ?? .distantPast) > weekAgo }
-            recent += (entries.prefix(recentLimit) + latestOfEachAction + [latestEndedSleep].compactMap(\.self)).filter { seen.insert($0.id).inserted }
+            recent += (entries.prefix(recentLimit) + latestOfEachAction).filter { seen.insert($0.id).inserted }
         }
 
         history = Array(history.sorted { ($0.startedAt, $0.id.rawValue) > ($1.startedAt, $1.id.rawValue) }.prefix(Self.historyLimit))
