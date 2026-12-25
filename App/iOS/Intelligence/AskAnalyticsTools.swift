@@ -120,23 +120,35 @@ final class AskAnalyticsSession {
     }
 
     private struct NamedRange {
-        let start: String
-        let end: String
+        let start: CalendarDay
+        let end: CalendarDay
+
+        static func iso(_ day: CalendarDay) -> String {
+            String(format: "%04d-%02d-%02d", day.year, day.month, day.day)
+        }
     }
 
     private var namedRanges: [NamedRange] {
+        guard !question.contains(/\b(?:19|20)[0-9]{2}\b/) else { return [] }
         let ranges = question.matches(of: /\b([a-z]+) ([0-9]{1,2})\s*(?:through|to|[-–])\s*(?:([a-z]+) )?([0-9]{1,2})\b/)
         guard !ranges.isEmpty else { return [] }
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_US_POSIX")
+        calendar.timeZone = context.calendar.timeZone
+        let today = CalendarDay(context.store.now, in: calendar)
         let months = calendar.monthSymbols.map { $0.lowercased() }
-        func day(_ month: Substring, _ number: Substring) -> String? {
-            guard let index = months.firstIndex(where: { $0 == month || $0.prefix(3) == month }), let date = Int(number) else { return nil }
-            return String(format: "%02d-%02d", index + 1, date)
+        func monthDay(_ month: Substring, _ number: Substring) -> (month: Int, day: Int)? {
+            guard let index = months.firstIndex(where: { $0 == month || $0.prefix(3) == month }), let day = Int(number) else { return nil }
+            return (index + 1, day)
         }
         return ranges.compactMap { range in
-            guard let start = day(range.1, range.2), let end = day(range.3 ?? range.1, range.4) else { return nil }
-            return NamedRange(start: start, end: end)
+            guard let start = monthDay(range.1, range.2), let end = monthDay(range.3 ?? range.1, range.4) else { return nil }
+            let startYear = (start.month, start.day) <= (today.month, today.day) ? today.year : today.year - 1
+            let endYear = end.month < start.month ? startYear + 1 : startYear
+            return NamedRange(
+                start: CalendarDay(year: startYear, month: start.month, day: start.day),
+                end: CalendarDay(year: endYear, month: end.month, day: end.day)
+            )
         }
     }
 
@@ -146,9 +158,8 @@ final class AskAnalyticsSession {
     }
 
     private func period(_ first: String, _ last: String, range: NamedRange?) throws(AskDateRangeError) -> AskSummaryPeriod {
-        let year = first.prefix(4)
-        if let range, year == last.prefix(4) {
-            return try AskSummaryPeriod(startDate: "\(year)-\(range.start)", endDate: "\(year)-\(range.end)", now: context.store.now, calendar: context.calendar)
+        if let range {
+            return try AskSummaryPeriod(startDate: NamedRange.iso(range.start), endDate: NamedRange.iso(range.end), now: context.store.now, calendar: context.calendar)
         }
         return try AskSummaryPeriod(startDate: first, endDate: last, now: context.store.now, calendar: context.calendar)
     }
@@ -163,7 +174,7 @@ final class AskAnalyticsSession {
         }
         do {
             if question.contains("per day") { statistic = .perDay }
-            let ranges = namedRanges.sorted { $0.start < $1.start }
+            let ranges = namedRanges.sorted { ($0.start, $0.end) < ($1.start, $1.end) }
             let earlier = try period(args.earlierStartDate, args.earlierEndDate, range: ranges.count == 2 ? ranges.first : nil)
             let later = try period(args.laterStartDate, args.laterEndDate, range: ranges.count == 2 ? ranges.last : nil)
             guard earlier != later else { return "Both periods are the same. Retry with the two different date ranges requested." }
