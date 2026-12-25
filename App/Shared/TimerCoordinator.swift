@@ -53,7 +53,7 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
                 stoppedExpiryTask = nil
                 WidgetCenter.shared.reloadAllTimelines()
                 ControlCenter.shared.reloadAllControls()
-                await rescheduleCheckIns([])
+                await clearCheckIns()
                 await TimerActivities.endAll()
                 return
             }
@@ -91,6 +91,17 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
             return
         }
         await rescheduleCheckIns(checkIns)
+    }
+
+    private func clearCheckIns() async {
+        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.idPrefix) }
+        let delivered = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.idPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+        center.removeDeliveredNotifications(withIdentifiers: delivered)
+        var schedule = CheckInSchedule.load(from: defaults)
+        let before = schedule
+        schedule.clearPending(pending.map(Self.checkInID))
+        if schedule != before { schedule.save(to: defaults) }
     }
 
     private func rescheduleCheckIns(_ checkIns: [CheckIn]) async {

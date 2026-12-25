@@ -385,26 +385,49 @@ public struct CheckInSchedule: Equatable, Sendable {
         let wanted = Set(checkIns.map(\.id))
         let removePending = pendingIDs.filter { !wanted.contains($0) }
         let removeDelivered = deliveredIDs.filter { !wanted.contains($0) }
-        guard authorized else {
-            return CheckInPlan(removePending: removePending, removeDelivered: removeDelivered)
-        }
+        recorded = recorded.filter { wanted.contains($0.key) }
+
         let delivered = Set(deliveredIDs)
-        return CheckInPlan(
-            removePending: removePending,
-            removeDelivered: removeDelivered,
-            schedule: checkIns.filter { !delivered.contains($0.id) }
-        )
+        var schedule: [CheckIn] = []
+        for checkIn in checkIns {
+            let due = Self.dueStamp(for: checkIn)
+            if recorded[checkIn.id] == due { continue }
+            if recorded[checkIn.id] == nil && delivered.contains(checkIn.id) {
+                recorded[checkIn.id] = due
+                continue
+            }
+            if authorized {
+                schedule.append(checkIn)
+            }
+        }
+        return CheckInPlan(removePending: removePending, removeDelivered: removeDelivered, schedule: schedule)
     }
 
-    public mutating func markScheduled(_ checkIn: CheckIn) {}
+    public mutating func markScheduled(_ checkIn: CheckIn) {
+        recorded[checkIn.id] = Self.dueStamp(for: checkIn)
+    }
 
-    public mutating func clearPending(_ pendingIDs: [String]) {}
+    public mutating func clearPending(_ pendingIDs: [String]) {
+        for id in pendingIDs {
+            recorded.removeValue(forKey: id)
+        }
+    }
 
     public static func load(from defaults: UserDefaults) -> CheckInSchedule {
-        CheckInSchedule()
+        CheckInSchedule(recorded: defaults.dictionary(forKey: storageKey) as? [String: Int] ?? [:])
     }
 
-    public func save(to defaults: UserDefaults) {}
+    public func save(to defaults: UserDefaults) {
+        if recorded.isEmpty {
+            defaults.removeObject(forKey: Self.storageKey)
+        } else {
+            defaults.set(recorded, forKey: Self.storageKey)
+        }
+    }
+
+    private static func dueStamp(for checkIn: CheckIn) -> Int {
+        Int(checkIn.due.timeIntervalSinceReferenceDate)
+    }
 }
 
 extension EntryPayload {
