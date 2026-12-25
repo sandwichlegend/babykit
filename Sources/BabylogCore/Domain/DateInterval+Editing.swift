@@ -28,6 +28,14 @@ public struct BottleTimingEditor: Hashable, Sendable {
         case end
     }
 
+    private struct UntimedState: Hashable, Sendable {
+        var at: Date
+        var wasUnpicked: Bool
+        var picked: PickedBound?
+    }
+
+    private var untimed: UntimedState?
+
     public init() {}
 
     public mutating func setTimed(
@@ -37,14 +45,33 @@ public struct BottleTimingEditor: Hashable, Sendable {
         unpickedStart: inout Date?
     ) {
         if timed {
+            guard bottle.start == nil else { return }
+            untimed = UntimedState(at: bottle.at, wasUnpicked: unpickedStart == bottle.at, picked: nil)
             let start = bottle.at.addingTimeInterval(-15 * 60)
             bottle.end = bottle.at
             bottle.start = start
             bottle.at = start
             if isNew { unpickedStart = start }
         } else {
+            guard bottle.start != nil else { return }
+            if let untimed {
+                switch untimed.picked {
+                case nil:
+                    bottle.at = untimed.at
+                    unpickedStart = untimed.wasUnpicked ? untimed.at : nil
+                case .start:
+                    bottle.at = bottle.start ?? bottle.at
+                    unpickedStart = nil
+                case .end:
+                    bottle.at = bottle.end ?? bottle.at
+                    unpickedStart = nil
+                }
+            } else {
+                bottle.at = bottle.start ?? bottle.at
+            }
             bottle.start = nil
             bottle.end = nil
+            untimed = nil
         }
     }
 
@@ -52,5 +79,10 @@ public struct BottleTimingEditor: Hashable, Sendable {
         bottle.start = times.start
         bottle.at = times.start
         bottle.end = times.end
+        guard let picked, var current = untimed else { return }
+        if picked == .start || current.picked == nil {
+            current.picked = picked
+            untimed = current
+        }
     }
 }
