@@ -221,7 +221,7 @@ public final class WatchLocalEngine {
 
     public func startBreastfeed(on breast: Breast? = nil, at time: Date? = nil, for babyID: BabyID? = nil, now: Date) throws -> WatchStartResult {
         let (_, baby) = try target(babyID)
-        let side = breast ?? baby.suggestedBreastSide
+        let side = breast ?? resolvedState(now: now).family?.baby(baby.id)?.suggestedBreastSide ?? baby.suggestedBreastSide
         return try start(.breastfeed(Breastfeed(sides: [Side(breast: side, start: time ?? now)])), for: baby.id, now: now)
     }
 

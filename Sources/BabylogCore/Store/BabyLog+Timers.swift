@@ -123,17 +123,7 @@ extension BabyLog {
             guard case .breastfeed(let breastfeed) = entry.payload, !breastfeed.timing.isRunning else { return nil }
             return breastfeed.timing
         }.first
-        switch last {
-        case nil:
-            return nil
-        case .moment(_, let sides):
-            return sides.last
-        case .timed(let timer):
-            guard let endedOn = timer.sides.last?.breast else { return nil }
-            let end = timer.endedAt ?? now
-            let other = endedOn.other
-            return timer.elapsed(on: other, at: end) < timer.elapsed(on: endedOn, at: end) ? other : endedOn
-        }
+        return last?.nextSide(at: now)
     }
 
     /// The breast the newest Breastfeed not running started on, timed or a Moment. `nil` before the first Breastfeed.
