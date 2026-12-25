@@ -23,15 +23,18 @@ private func merge<Value: Equatable>(_ base: Value, _ edited: Value, _ latest: V
 
 private func merge(_ base: EntryPayload, _ edited: EntryPayload, _ latest: EntryPayload) -> EntryPayload {
     if edited == base { return latest }
-    switch (base, edited, latest) {
-    case (.diaper(let base), .diaper(let edited), .diaper(let latest)):
+    switch base {
+    case .diaper(let base):
+        guard case .diaper(let edited) = edited, case .diaper(let latest) = latest else { return edited }
         return .diaper(DiaperChange(
             at: merge(base.at, edited.at, latest.at),
             contents: merge(base.contents, edited.contents, latest.contents)
         ))
-    case (.breastfeed(let base), .breastfeed(let edited), .breastfeed(let latest)):
+    case .breastfeed(let base):
+        guard case .breastfeed(let edited) = edited, case .breastfeed(let latest) = latest else { return edited }
         return .breastfeed(Breastfeed(merge(base.timing, edited.timing, latest.timing)))
-    case (.bottle(let base), .bottle(let edited), .bottle(let latest)):
+    case .bottle(let base):
+        guard case .bottle(let edited) = edited, case .bottle(let latest) = latest else { return edited }
         return .bottle(BottleFeed(
             at: merge(base.at, edited.at, latest.at),
             amount: merge(base.amount, edited.amount, latest.amount),
@@ -39,33 +42,43 @@ private func merge(_ base: EntryPayload, _ edited: EntryPayload, _ latest: Entry
             start: merge(base.start, edited.start, latest.start),
             end: merge(base.end, edited.end, latest.end)
         ))
-    case (.pumping(let base), .pumping(let edited), .pumping(let latest)):
+    case .pumping(let base):
+        guard case .pumping(let edited) = edited, case .pumping(let latest) = latest else { return edited }
         var amounts: [PumpingBreast: Volume] = [:]
         for breast in PumpingBreast.allCases {
             amounts[breast] = merge(base.amounts[breast], edited.amounts[breast], latest.amounts[breast])
         }
         return .pumping(PumpingSession(merge(base.timing, edited.timing, latest.timing), amounts: amounts))
-    case (.sleep(let base), .sleep(let edited), .sleep(let latest)):
+    case .sleep(let base):
+        guard case .sleep(let edited) = edited, case .sleep(let latest) = latest else { return edited }
         return .sleep(Sleep(
             start: merge(base.start, edited.start, latest.start),
             end: merge(base.end, edited.end, latest.end),
             location: merge(base.location, edited.location, latest.location)
         ))
-    case (.measurement(let base), .measurement(let edited), .measurement(let latest)):
+    case .measurement(let base):
+        guard case .measurement(let edited) = edited, case .measurement(let latest) = latest else { return edited }
         return .measurement(BabyMeasurement(
             at: merge(base.at, edited.at, latest.at),
             kind: merge(base.kind, edited.kind, latest.kind),
             value: merge(base.value, edited.value, latest.value)
         ))
-    case (.custom(let base), .custom(let edited), .custom(let latest)):
+    case .custom(let base):
+        guard case .custom(let edited) = edited, case .custom(let latest) = latest else { return edited }
         return .custom(CustomEntry(
             categoryID: latest.categoryID,
             timing: merge(base.timing, edited.timing, latest.timing),
             value: merge(base.value, edited.value, latest.value)
         ))
-    case (.note(let base), .note(let edited), .note(let latest)):
+    case .dose(let base):
+        guard case .dose(let edited) = edited, case .dose(let latest) = latest else { return edited }
+        return .dose(Dose(
+            medicationID: merge(base.medicationID, edited.medicationID, latest.medicationID),
+            at: merge(base.at, edited.at, latest.at),
+            amount: merge(base.amount, edited.amount, latest.amount)
+        ))
+    case .note(let base):
+        guard case .note(let edited) = edited, case .note(let latest) = latest else { return edited }
         return .note(Note(at: merge(base.at, edited.at, latest.at)))
-    default:
-        return edited
     }
 }
