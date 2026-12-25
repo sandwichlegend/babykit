@@ -271,6 +271,45 @@ struct WatchSiriTests {
         #expect(ask(link, WatchSiriRequest(intent: .sleep(.end))) == .noActiveTimer)
     }
 
+    @Test("Ending or updating a timer names the Entry, whether started on the Watch or iPhone")
+    func timerCommandsNameEntryOfflineAndOnline() throws {
+        let home = try Household()
+        _ = try home.mums.log.createCustomCategory(in: try familyID(home), name: "Tummy time", mode: .timed)
+        guard case .started(let phoneSleep) = try home.mums.log.startSleep(for: home.baby.id) else {
+            throw WatchEngineError.timerNotFound
+        }
+        let link = try paired(home)
+
+        let endedPhoneSleep = ask(link, WatchSiriRequest(intent: .sleep(.end)))
+        #expect(try savedAction(endedPhoneSleep).command.entryID == phoneSleep.id)
+        #expect(endedPhoneSleep.spokenText.hasPrefix("Saved Sleep for Robin"))
+
+        link.isOnline = false
+
+        _ = try savedAction(ask(link, WatchSiriRequest(intent: .sleep(.start))))
+        home.mums.clock.set(link.now + 60)
+        let endedSleep = ask(link, WatchSiriRequest(intent: .sleep(.end)))
+        #expect(endedSleep.spokenText.hasPrefix("Saved Sleep for Robin"))
+
+        _ = try savedAction(ask(link, WatchSiriRequest(intent: .breastfeed(.start, side: .left))))
+        home.mums.clock.set(link.now + 60)
+        let switchedBreastfeed = ask(link, WatchSiriRequest(intent: .breastfeed(.switchSide, side: .right)))
+        #expect(switchedBreastfeed.spokenText.hasPrefix("Saved Breastfeed"))
+        home.mums.clock.set(link.now + 60)
+        let endedBreastfeed = ask(link, WatchSiriRequest(intent: .breastfeed(.end, side: nil)))
+        #expect(endedBreastfeed.spokenText.hasPrefix("Saved Breastfeed"))
+
+        _ = try savedAction(ask(link, WatchSiriRequest(intent: .pumping(.start, side: .both))))
+        home.mums.clock.set(link.now + 60)
+        let endedPumping = ask(link, WatchSiriRequest(intent: .pumping(.end, side: nil)))
+        #expect(endedPumping.spokenText.hasPrefix("Saved Pumping"))
+
+        _ = try savedAction(ask(link, WatchSiriRequest(intent: .custom(categoryName: "Tummy time", verb: .start, value: nil))))
+        home.mums.clock.set(link.now + 60)
+        let endedCustom = ask(link, WatchSiriRequest(intent: .custom(categoryName: "Tummy time", verb: .end, value: nil)))
+        #expect(endedCustom.spokenText.hasPrefix("Saved Tummy time for Robin"))
+    }
+
     @Test("Retrying a request, even after a restart, returns its first save and never logs twice")
     func retryByRequestID() throws {
         let home = try Household()
