@@ -280,7 +280,7 @@ public struct AskMedicationSummary: Hashable, Sendable, Identifiable {
 
     public var formattedForTool: String {
         var text = "\(name)\(isArchived ? " (archived)" : ""): \(doses) Doses on \(daysWithDose) of \(days) days"
-        if let totalAmount { text += ", \(InsightFormat.decimal(totalAmount)) \(unit.askSymbol) total" }
+        if let totalAmount { text += ", \(InsightFormat.amount(totalAmount, maxFractionDigits: 2)) \(unit.askSymbol) total" }
         if let lastDoseAt { text += ", last \(InsightFormat.moment(lastDoseAt, calendar))" }
         return text
     }
@@ -300,7 +300,7 @@ public struct AskCustomCategorySummary: Hashable, Sendable, Identifiable {
     public var formattedForTool: String {
         var text = "\(name): \(entries) on \(daysLogged) of \(days) days"
         if totalDuration > 0 { text += ", \(InsightFormat.duration(totalDuration)) total" }
-        if let totalValue { text += ", \(InsightFormat.decimal(totalValue))\(unit.map { " \($0)" } ?? "") total" }
+        if let totalValue { text += ", \(InsightFormat.amount(totalValue, maxFractionDigits: 6))\(unit.map { " \($0)" } ?? "") total" }
         return text
     }
 }
@@ -676,11 +676,11 @@ extension EntryPayload {
             let category = categories[custom.categoryID]
             var text = category?.name ?? "Custom category"
             if case .timed(let start, let end?) = custom.timing { text += " \(InsightFormat.duration(end.timeIntervalSince(start)))" }
-            if let value = custom.value { text += " \(InsightFormat.decimal(value))\(category?.unit.map { " \($0)" } ?? "")" }
+            if let value = custom.value { text += " \(InsightFormat.amount(value, maxFractionDigits: 6))\(category?.unit.map { " \($0)" } ?? "")" }
             return text + running
         case .dose(let dose):
             let medication = medications[dose.medicationID]
-            let amount = dose.amount.map { " \(InsightFormat.decimal($0)) \(medication?.unit.askSymbol ?? "")" } ?? ""
+            let amount = dose.amount.map { " \(InsightFormat.amount($0, maxFractionDigits: 2)) \(medication?.unit.askSymbol ?? "")" } ?? ""
             return "Dose of \(medication?.name ?? "a Medication")\(amount)"
         case .note:
             return "Note"
