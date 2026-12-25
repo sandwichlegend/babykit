@@ -52,7 +52,65 @@ extension BabyLog {
     }
 }
 
+/// A Baby being added or edited.
+public struct BabyDraft: Equatable, Sendable {
+    public let existingID: BabyID?
+    public let id: BabyID
+    public var name: String
+    public var birthDate: Date
+    public var birthTime: ClockTime?
+    public var sex: Sex?
+    public var dueDate: Date?
+    public var avatar: BabyAvatar?
+
+    public init(editing baby: Baby? = nil, id: BabyID = BabyID(), now: Date) {
+        existingID = baby?.id
+        self.id = baby?.id ?? id
+        name = baby?.name ?? ""
+        birthDate = baby?.birthDate ?? now
+        birthTime = baby?.birthTime
+        sex = baby?.sex
+        dueDate = baby?.dueDate
+        avatar = baby?.avatar
+    }
+
+    public var isEditing: Bool { existingID != nil }
+
+    public var canSave: Bool {
+        !trimmedName.isEmpty && sex != nil
+    }
+
+    var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 extension BabyLog {
+    @discardableResult
+    public func save(_ draft: BabyDraft, in familyID: FamilyID) throws -> Baby {
+        guard let sex = draft.sex else { preconditionFailure("Save a Baby draft only when canSave") }
+        if let id = draft.existingID {
+            return try updateBaby(id) {
+                $0.name = draft.trimmedName
+                $0.birthDate = draft.birthDate
+                $0.sex = sex
+                $0.dueDate = draft.dueDate
+                $0.birthTime = draft.birthTime
+                $0.avatar = draft.avatar
+            }
+        }
+        return try addBaby(
+            id: draft.id,
+            to: familyID,
+            name: draft.trimmedName,
+            birthDate: draft.birthDate,
+            sex: sex,
+            dueDate: draft.dueDate,
+            avatar: draft.avatar,
+            birthTime: draft.birthTime
+        )
+    }
+
     @discardableResult
     public func addBaby(
         id: BabyID = BabyID(),
