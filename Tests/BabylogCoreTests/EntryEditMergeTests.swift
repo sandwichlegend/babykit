@@ -58,6 +58,31 @@ struct EntryEditMergeTests {
         #expect(saved.pumping?.amounts == [.left: Volume(milliliters: 60), .right: Volume(milliliters: 45)])
     }
 
+    @Test("Editing a Dose keeps time, Medication, or amount changed elsewhere")
+    func doseFieldsMerge() throws {
+        let phone = try Phone(now: utc(2026, 3, 10, 10))
+        let baby = try phone.addBaby()
+        let tylenol = try phone.log.createMedication(in: baby.familyID, name: "Tylenol", unit: .milliliters)
+        let motrin = try phone.log.createMedication(in: baby.familyID, name: "Motrin", unit: .milliliters)
+
+        func dose(_ medication: Medication, at hour: Int, amount: Double?) -> EntryPayload {
+            .dose(Dose(medicationID: medication.id, at: utc(2026, 3, 10, hour), amount: amount))
+        }
+
+        func mergeSave(edited: EntryPayload, elsewhere: EntryPayload) throws -> EntryPayload {
+            let base = try phone.log.log(dose(tylenol, at: 9, amount: 5), for: baby.id)
+            try phone.log.updateEntry(base.id) { $0.payload = elsewhere }
+            let saved = try save(EntryEdit(payload: edited, notes: base.notes), from: base, in: phone)
+            return saved.payload
+        }
+
+        #expect(try mergeSave(edited: dose(tylenol, at: 9, amount: 2.5), elsewhere: dose(tylenol, at: 8, amount: 5)) == dose(tylenol, at: 8, amount: 2.5))
+        #expect(try mergeSave(edited: dose(tylenol, at: 8, amount: 5), elsewhere: dose(tylenol, at: 9, amount: 2.5)) == dose(tylenol, at: 8, amount: 2.5))
+        #expect(try mergeSave(edited: dose(tylenol, at: 9, amount: 2.5), elsewhere: dose(motrin, at: 9, amount: 5)) == dose(motrin, at: 9, amount: 2.5))
+        #expect(try mergeSave(edited: dose(motrin, at: 9, amount: 5), elsewhere: dose(tylenol, at: 9, amount: 2.5)) == dose(motrin, at: 9, amount: 2.5))
+        #expect(try mergeSave(edited: dose(motrin, at: 9, amount: 5), elsewhere: dose(tylenol, at: 8, amount: 5)) == dose(motrin, at: 8, amount: 5))
+    }
+
     @Test("Editing the Sides keeps the Member's Sides over a pause elsewhere")
     func sideEditWins() throws {
         let phone = try Phone(now: utc(2026, 3, 10, 9))
