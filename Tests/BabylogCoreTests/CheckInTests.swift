@@ -153,6 +153,124 @@ struct CheckInTests {
         #expect(next.due == utc(2026, 3, 10, 10, 35))
     }
 
+    @Test("A check-in that fired and was cleared does not return on refresh or relaunch, while a new Side or timer still notifies")
+    func clearedCheckInDoesNotReturnAfterRelaunch() throws {
+        let suite = "checkin-schedule.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let phone = try Phone(now: utc(2026, 3, 10, 9).addingTimeInterval(0.427))
+        let baby = try phone.addBaby()
+        let feed = try phone.log.startBreastfeed(for: baby.id, on: .left).entry
+
+        var schedule = CheckInSchedule.load(from: defaults)
+        let first = try phone.log.checkIns(in: phone.family.id)
+        let initial = schedule.reconcile(checkIns: first, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(initial.schedule == first)
+        for checkIn in initial.schedule { schedule.markScheduled(checkIn) }
+        schedule.save(to: defaults)
+
+        phone.clock.advance(by: .seconds(50 * 60))
+        var afterRelaunch = CheckInSchedule.load(from: defaults)
+        let afterClear = afterRelaunch.reconcile(
+            checkIns: try phone.log.checkIns(in: phone.family.id),
+            pendingIDs: [],
+            deliveredIDs: [],
+            authorized: true
+        )
+        #expect(afterClear.schedule.isEmpty)
+
+        try phone.log.perform(.switchSide, on: feed.id)
+        let nextSide = try phone.log.checkIns(in: phone.family.id)
+        let switched = afterRelaunch.reconcile(checkIns: nextSide, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(switched.schedule == nextSide)
+        for checkIn in switched.schedule { afterRelaunch.markScheduled(checkIn) }
+        afterRelaunch.save(to: defaults)
+
+        let sleep = try phone.log.startSleep(for: baby.id).entry
+        let both = try phone.log.checkIns(in: phone.family.id)
+        let withNewTimer = afterRelaunch.reconcile(checkIns: both, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(withNewTimer.schedule.map(\.entryID) == [sleep.id])
+    }
+
+    @Test("Changing a Timer limit reschedules a pending check-in, and an unscheduled check-in still fires once")
+    func changedLimitAndDeferredScheduling() throws {
+        let suite = "checkin-schedule.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let phone = try Phone(now: utc(2026, 3, 10, 9))
+        let baby = try phone.addBaby()
+        _ = try phone.log.startBreastfeed(for: baby.id, on: .left)
+        let initialCheckIns = try phone.log.checkIns(in: phone.family.id)
+
+        var schedule = CheckInSchedule.load(from: defaults)
+        let unauthorized = schedule.reconcile(checkIns: initialCheckIns, pendingIDs: [], deliveredIDs: [], authorized: false)
+        #expect(unauthorized.schedule.isEmpty)
+        #expect(schedule.recorded.isEmpty)
+
+        let failedAttempt = schedule.reconcile(checkIns: initialCheckIns, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(failedAttempt.schedule == initialCheckIns)
+
+        phone.clock.advance(by: .seconds(50 * 60))
+        let retry = schedule.reconcile(checkIns: initialCheckIns, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(retry.schedule == initialCheckIns)
+        for checkIn in retry.schedule { schedule.markScheduled(checkIn) }
+        schedule.save(to: defaults)
+
+        #expect(schedule.reconcile(checkIns: initialCheckIns, pendingIDs: [], deliveredIDs: [], authorized: true).schedule.isEmpty)
+
+        try phone.log.updateFamily(phone.family.id) { $0.settings.timerLimits.side = .seconds(60 * 60) }
+        let updated = try phone.log.checkIns(in: phone.family.id)
+        let moved = schedule.reconcile(checkIns: updated, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(moved.schedule == updated)
+        for checkIn in moved.schedule { schedule.markScheduled(checkIn) }
+        #expect(schedule.reconcile(checkIns: updated, pendingIDs: [], deliveredIDs: [], authorized: true).schedule.isEmpty)
+    }
+
+    @Test("Check-in records prune ended timers, survive unavailable-store clears for fired alerts, and capture already-delivered alerts")
+    func pruningUnavailableClearAndDeliveredCapture() throws {
+        let suite = "checkin-schedule.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let phone = try Phone(now: utc(2026, 3, 10, 9))
+        let baby = try phone.addBaby()
+        let feed = try phone.log.startBreastfeed(for: baby.id, on: .left).entry
+        let sleep = try phone.log.startSleep(for: baby.id).entry
+        let checkIns = try phone.log.checkIns(in: phone.family.id)
+        let feedCheckIn = try #require(checkIns.first { $0.entryID == feed.id })
+        let sleepCheckIn = try #require(checkIns.first { $0.entryID == sleep.id })
+
+        var schedule = CheckInSchedule.load(from: defaults)
+        let captured = schedule.reconcile(
+            checkIns: checkIns,
+            pendingIDs: [],
+            deliveredIDs: [feedCheckIn.id],
+            authorized: true
+        )
+        #expect(captured.schedule == [sleepCheckIn])
+        schedule.markScheduled(sleepCheckIn)
+        schedule.save(to: defaults)
+
+        schedule.clearPending([sleepCheckIn.id])
+        schedule.save(to: defaults)
+
+        var recovered = CheckInSchedule.load(from: defaults)
+        let afterRecovery = recovered.reconcile(checkIns: checkIns, pendingIDs: [], deliveredIDs: [], authorized: true)
+        #expect(afterRecovery.schedule == [sleepCheckIn])
+        recovered.markScheduled(sleepCheckIn)
+
+        try phone.log.perform(.end, on: feed.id)
+        try phone.log.perform(.end, on: sleep.id)
+        let ended = recovered.reconcile(checkIns: [], pendingIDs: [sleepCheckIn.id], deliveredIDs: [feedCheckIn.id], authorized: true)
+        #expect(ended.removePending == [sleepCheckIn.id])
+        #expect(ended.removeDelivered == [feedCheckIn.id])
+        #expect(recovered.recorded.isEmpty)
+        recovered.save(to: defaults)
+        #expect(defaults.object(forKey: CheckInSchedule.storageKey) == nil)
+    }
+
     @Test("An answer to a check-in for a Side that already ended changes nothing")
     func staleAnswer() throws {
         let phone = try Phone(now: utc(2026, 3, 10, 9))
