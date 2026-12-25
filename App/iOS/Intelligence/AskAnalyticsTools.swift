@@ -129,7 +129,7 @@ final class AskAnalyticsSession {
     }
 
     private var namedRanges: [NamedRange] {
-        guard !question.contains(/\b(?:19|20)[0-9]{2}\b/) else { return [] }
+        guard !question.contains(/\b(?:(?:19|20)[0-9]{2}|years?)\b/) else { return [] }
         let ranges = question.matches(of: /\b([a-z]+) ([0-9]{1,2})\s*(?:through|to|[-–])\s*(?:([a-z]+) )?([0-9]{1,2})\b/)
         guard !ranges.isEmpty else { return [] }
         var calendar = Calendar(identifier: .gregorian)

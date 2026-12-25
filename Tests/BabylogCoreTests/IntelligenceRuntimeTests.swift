@@ -642,6 +642,16 @@ struct AskPromptTests {
         sameYearSession.question = "compare pumping march 6 through march 8 with march 2 through march 4"
         let laterFirst = try sameYearSession.periods(marchArgs)
         #expect(laterFirst.contains("200 mL for Mar 6 – Mar 8, 2026 (3 days) vs. baseline 100 mL for Mar 2 – Mar 4, 2026 (3 days)"), "\(laterFirst)")
+
+        try sameYearBook.add(.pumping(PumpingSession(.moment(at: utc(2025, 3, 3, 9), sides: [.both]), amounts: [.both: Volume(milliliters: 50)])))
+        sameYearSession.question = "compare pumping march 2 to march 4 last year with march 2 to march 4 this year"
+        let lastYear = try sameYearSession.periods(PeriodComparisonArguments(
+            metric: "pumpingVolume",
+            earlierStartDate: "2025-03-02", earlierEndDate: "2025-03-04",
+            laterStartDate: "2026-03-02", laterEndDate: "2026-03-04",
+            statistic: "total"
+        ))
+        #expect(lastYear.contains("100 mL for Mar 2 – Mar 4, 2026 (3 days) vs. baseline 50 mL for Mar 2 – Mar 4, 2025 (3 days)"), "\(lastYear)")
     }
 
     @MainActor
