@@ -123,7 +123,7 @@ extension SideTimer {
         }
     }
 
-    mutating func put(on target: Choice, at time: Date) throws(TimerError) {
+    public mutating func put(on target: Choice, at time: Date) throws(TimerError) {
         switch state {
         case .running(let side) where side.breast == target: return
         case .running, .ended: try switchSide(to: target, at: time)
@@ -132,7 +132,7 @@ extension SideTimer {
 
     /// Continues an ended timer after a break: reopens it with a new Side on `target` from `time`.
     /// The break stays a gap between Sides, so it never counts toward the timer's time.
-    mutating func `continue`(on target: Choice, at time: Date) throws(TimerError) {
+    public mutating func `continue`(on target: Choice, at time: Date) throws(TimerError) {
         guard case .ended = state else { throw .notEnded }
         guard let lastEnd = sides.last?.end else { throw .noSides }
         guard time >= lastEnd else { throw .sidesOverlap }
@@ -140,12 +140,34 @@ extension SideTimer {
         sides.append(Side(breast: target, start: time, continued: true))
     }
 
-    mutating func end(at time: Date) throws(TimerError) {
+    public mutating func end(at time: Date) throws(TimerError) {
         switch state {
         case .ended: throw .alreadyEnded
         case .running:
             sides[sides.count - 1].end = time
             endedAt = time
+        }
+    }
+}
+
+extension SideTimer where Choice == Breast {
+    /// The breast to start the next Breastfeed on after this timed one: the one it spent less time on,
+    /// or the one it ended on when both got the same time.
+    public func nextSide(at now: Date) -> Breast? {
+        guard let endedOn = sides.last?.breast else { return nil }
+        let end = endedAt ?? now
+        let other = endedOn.other
+        return elapsed(on: other, at: end) < elapsed(on: endedOn, at: end) ? other : endedOn
+    }
+}
+
+extension SideTiming where Choice == Breast {
+    /// The breast to start the next Breastfeed on after this one: the one a timed Breastfeed spent
+    /// less time on, or the one it ended on when both got the same time, or a Moment's last Side.
+    public func nextSide(at now: Date) -> Breast? {
+        switch self {
+        case .moment(_, let sides): sides.last
+        case .timed(let timer): timer.nextSide(at: now)
         }
     }
 }
@@ -210,7 +232,7 @@ extension SideTimer {
 
 extension SideTiming {
     /// Changes the timer. A Moment has none to change.
-    mutating func updateTimer(_ change: (inout SideTimer<Choice>) throws(TimerError) -> Void) throws(TimerError) {
+    public mutating func updateTimer(_ change: (inout SideTimer<Choice>) throws(TimerError) -> Void) throws(TimerError) {
         guard case .timed(var timer) = self else { throw .notATimer }
         try change(&timer)
         self = .timed(timer)
@@ -350,6 +372,84 @@ public enum CheckInAnswer: Hashable, Sendable {
     case endedAgo(Duration)
     /// Keeps the timer running and keeps this check-in from coming back.
     case stillGoing
+}
+
+/// What `TimerCoordinator` should change in `UNUserNotificationCenter` to match the active check-ins.
+public struct CheckInPlan: Equatable, Sendable {
+    public var removePending: [String]
+    public var removeDelivered: [String]
+    public var schedule: [CheckIn]
+
+    public init(removePending: [String] = [], removeDelivered: [String] = [], schedule: [CheckIn] = []) {
+        self.removePending = removePending
+        self.removeDelivered = removeDelivered
+        self.schedule = schedule
+    }
+}
+
+/// Per-device record of check-ins already scheduled or delivered on this device, keyed by `CheckIn.id`
+/// to its due timestamp in whole seconds. Kept out of iCloud so clearing a notification only quiets this device.
+public struct CheckInSchedule: Equatable, Sendable {
+    public static let storageKey = "checkInSchedule"
+
+    public var recorded: [String: Int]
+
+    public init(recorded: [String: Int] = [:]) {
+        self.recorded = recorded
+    }
+
+    public mutating func reconcile(
+        checkIns: [CheckIn],
+        pendingIDs: [String],
+        deliveredIDs: [String],
+        authorized: Bool
+    ) -> CheckInPlan {
+        let wanted = Set(checkIns.map(\.id))
+        let removePending = pendingIDs.filter { !wanted.contains($0) }
+        let removeDelivered = deliveredIDs.filter { !wanted.contains($0) }
+        recorded = recorded.filter { wanted.contains($0.key) }
+
+        let delivered = Set(deliveredIDs)
+        var schedule: [CheckIn] = []
+        for checkIn in checkIns {
+            let due = Self.dueStamp(for: checkIn)
+            if recorded[checkIn.id] == due { continue }
+            if recorded[checkIn.id] == nil && delivered.contains(checkIn.id) {
+                recorded[checkIn.id] = due
+                continue
+            }
+            if authorized {
+                schedule.append(checkIn)
+            }
+        }
+        return CheckInPlan(removePending: removePending, removeDelivered: removeDelivered, schedule: schedule)
+    }
+
+    public mutating func markScheduled(_ checkIn: CheckIn) {
+        recorded[checkIn.id] = Self.dueStamp(for: checkIn)
+    }
+
+    public mutating func clearPending(_ pendingIDs: [String]) {
+        for id in pendingIDs {
+            recorded.removeValue(forKey: id)
+        }
+    }
+
+    public static func load(from defaults: UserDefaults) -> CheckInSchedule {
+        CheckInSchedule(recorded: defaults.dictionary(forKey: storageKey) as? [String: Int] ?? [:])
+    }
+
+    public func save(to defaults: UserDefaults) {
+        if recorded.isEmpty {
+            defaults.removeObject(forKey: Self.storageKey)
+        } else {
+            defaults.set(recorded, forKey: Self.storageKey)
+        }
+    }
+
+    private static func dueStamp(for checkIn: CheckIn) -> Int {
+        Int(checkIn.due.timeIntervalSinceReferenceDate)
+    }
 }
 
 extension EntryPayload {
