@@ -1,5 +1,6 @@
 import BabylogCore
 import BabylogSync
+import BabylogWatchCore
 import CloudKit
 import Observation
 import OSLog
@@ -789,6 +790,37 @@ extension CloudSync {
             logger.error("Could not join the Family: \(error)")
             model.fail(error)
         }
+    }
+}
+
+extension AccountStores {
+    @discardableResult
+    func activate(_ user: String, in store: BabyLog) throws -> Bool {
+        let previous = account
+        let original = originalAccount ?? user
+        let switched = previous != nil && previous != user
+        if activeAccount == nil {
+            let former = store.currentMemberID
+            let adopted = MemberID(rawValue: original)
+            try store.adoptMemberID(adopted)
+            copyPreferences(from: former, to: adopted)
+            defaults.set(original, forKey: Self.originalAccountKey)
+            MemberID.remember(store.currentMemberID, in: defaults)
+        }
+        if switched {
+            isUnavailable = true
+            store.rebind(to: try container(for: user), currentMemberID: MemberID(rawValue: user))
+        }
+        defaults.set(user, forKey: Self.activeAccountKey)
+        MemberID.remember(store.currentMemberID, in: defaults)
+        isUnavailable = false
+        return switched
+    }
+
+    private func copyPreferences(from source: MemberID, to destination: MemberID) {
+        UnitPreferences(defaults: defaults).copy(from: source, to: destination)
+        QuickActionPreferences(defaults: defaults).copy(from: source, to: destination)
+        WatchFavoritesPreferences(defaults: defaults).copy(from: source, to: destination)
     }
 }
 

@@ -255,6 +255,7 @@ public struct WatchTimerSummary: Codable, Equatable, Sendable, Identifiable {
     /// Emitted as `false` so paired Watches still on the previous build decode snapshots without error.
     private var isPaused: Bool? = false
     var pausedAt: Date?
+    var breastfeedSides: [Side<Breast>]?
 
     public init(
         entryID: EntryID,
@@ -293,9 +294,11 @@ public struct WatchTimerSummary: Codable, Equatable, Sendable, Identifiable {
         guard entry.payload.isRunning, let timerKind = entry.payload.timerKind, let reading = TimerReading(entry.payload) else { return nil }
         var breast: Breast?
         var pumpingBreast: PumpingBreast?
+        var breastfeedSides: [Side<Breast>]?
         switch entry.payload {
         case .breastfeed(let breastfeed):
             breast = breastfeed.timing.timer?.sides.last?.breast
+            breastfeedSides = breastfeed.timing.timer?.sides
         case .pumping(let pumping):
             pumpingBreast = pumping.timing.timer?.sides.last?.breast
         case .diaper, .bottle, .sleep, .measurement, .custom, .dose, .note:
@@ -318,6 +321,7 @@ public struct WatchTimerSummary: Codable, Equatable, Sendable, Identifiable {
             loggedByName: loggedByName,
             isPendingOnWatch: isPendingOnWatch
         )
+        self.breastfeedSides = breastfeedSides
     }
 
     public var id: EntryID { entryID }
@@ -347,6 +351,7 @@ public struct WatchContinuableSummary: Codable, Equatable, Sendable, Identifiabl
     public var lastPumpingBreast: PumpingBreast?
     public var loggedBy: MemberID?
     public var loggedByName: String?
+    var breastfeedSides: [Side<Breast>]?
 
     public init(
         entryID: EntryID,
@@ -384,6 +389,7 @@ public struct WatchContinuableSummary: Codable, Equatable, Sendable, Identifiabl
                 elapsed: reading.finished, lastBreast: breastfeed.timing.breasts.last,
                 loggedBy: entry.loggedBy, loggedByName: loggedByName
             )
+            self.breastfeedSides = breastfeed.timing.timer?.sides
         case .pumping(let pumping):
             self.init(
                 entryID: entry.id, babyID: entry.babyID, kind: .pumping, startedAt: entry.startedAt, endedAt: end,

@@ -163,6 +163,15 @@ public struct WatchFavoritesPreferences: @unchecked Sendable {
         defaults.set(choices.map(\.storageKey), forKey: homeSummaryKey(member))
     }
 
+    public func copy(from source: MemberID, to destination: MemberID) {
+        guard source != destination else { return }
+        for makeKey in [orderKey, homeSummaryKey] {
+            let destinationKey = makeKey(destination)
+            guard defaults.object(forKey: destinationKey) == nil, let value = defaults.object(forKey: makeKey(source)) else { continue }
+            defaults.set(value, forKey: destinationKey)
+        }
+    }
+
     /// What Home can show, in order, without deleted Custom categories and Archived Medications. Never empty, so Home
     /// isn't blank once the last one picked is gone.
     public func homeChoices(
