@@ -571,6 +571,90 @@ struct AskPromptTests {
     }
 
     @MainActor
+    @Test("Named date ranges resolve years across New Year and keep chronological order either way")
+    func namedDateRangesAcrossNewYear() throws {
+        let newYearBook = try InsightLog(now: utc(2026, 1, 8, 21))
+        for (date, amount) in [
+            (utc(2025, 12, 23, 9), 100.0),
+            (utc(2025, 12, 30, 9), 150.0),
+            (utc(2026, 1, 2, 9), 200.0),
+            (utc(2026, 1, 6, 9), 300.0),
+        ] {
+            try newYearBook.add(.pumping(PumpingSession(.moment(at: date, sides: [.both]), amounts: [.both: Volume(milliliters: amount)])))
+        }
+        let newYearSession = AskAnalyticsSession(context: AskSessionContext(
+            store: newYearBook.log, babyID: newYearBook.baby.id, babyName: "Robin", unitSystem: .metric, calendar: .utc, seedHighlight: nil
+        ))
+        let decToJanArgs = PeriodComparisonArguments(
+            metric: "pumpingVolume",
+            earlierStartDate: "2025-12-22", earlierEndDate: "2025-12-28",
+            laterStartDate: "2026-01-01", laterEndDate: "2026-01-07",
+            statistic: "total"
+        )
+
+        newYearSession.question = "compare pumping dec 22 to dec 28 with jan 1 to jan 7"
+        let decFirst = try newYearSession.periods(decToJanArgs)
+        #expect(decFirst.contains("500 mL for Jan 1 – Jan 7, 2026 (7 days) vs. baseline 100 mL for Dec 22 – Dec 28, 2025 (7 days)"), "\(decFirst)")
+
+        newYearSession.question = "compare pumping jan 1 to jan 7 with dec 22 to dec 28"
+        let janFirst = try newYearSession.periods(decToJanArgs)
+        #expect(janFirst.contains("500 mL for Jan 1 – Jan 7, 2026 (7 days) vs. baseline 100 mL for Dec 22 – Dec 28, 2025 (7 days)"), "\(janFirst)")
+
+        newYearSession.question = "how much did i pump dec 28 to jan 3?"
+        let spanCorrect = try newYearSession.statistics(StatisticsArguments(
+            metric: "pumpingVolume", startDate: "2025-12-28", endDate: "2026-01-03",
+            minimumSessionsPerDay: nil, groupBy: "none", bottleContents: nil, limits: nil
+        ))
+        #expect(spanCorrect.contains("Dec 28, 2025 – Jan 3, 2026") && spanCorrect.contains("Total 350 mL"), "\(spanCorrect)")
+        let spanSameYear = try newYearSession.statistics(StatisticsArguments(
+            metric: "pumpingVolume", startDate: "2026-12-28", endDate: "2026-01-03",
+            minimumSessionsPerDay: nil, groupBy: "none", bottleContents: nil, limits: nil
+        ))
+        #expect(spanSameYear.contains("Dec 28, 2025 – Jan 3, 2026") && spanSameYear.contains("Total 350 mL"), "\(spanSameYear)")
+
+        newYearSession.question = "compare pumping jan 4 to jan 7 with dec 28 to jan 3"
+        let spanComparison = try newYearSession.periods(PeriodComparisonArguments(
+            metric: "pumpingVolume",
+            earlierStartDate: "2025-12-28", earlierEndDate: "2026-01-03",
+            laterStartDate: "2026-01-04", laterEndDate: "2026-01-07",
+            statistic: "total"
+        ))
+        #expect(spanComparison.contains("300 mL for Jan 4 – Jan 7, 2026 (4 days) vs. baseline 350 mL for Dec 28, 2025 – Jan 3, 2026 (7 days)"), "\(spanComparison)")
+
+        let sameYearBook = try InsightLog(now: utc(2026, 3, 10, 21))
+        for (date, amount) in [(utc(2026, 3, 3, 9), 100.0), (utc(2026, 3, 7, 9), 200.0)] {
+            try sameYearBook.add(.pumping(PumpingSession(.moment(at: date, sides: [.both]), amounts: [.both: Volume(milliliters: amount)])))
+        }
+        let sameYearSession = AskAnalyticsSession(context: AskSessionContext(
+            store: sameYearBook.log, babyID: sameYearBook.baby.id, babyName: "Robin", unitSystem: .metric, calendar: .utc, seedHighlight: nil
+        ))
+        let marchArgs = PeriodComparisonArguments(
+            metric: "pumpingVolume",
+            earlierStartDate: "2026-03-02", earlierEndDate: "2026-03-04",
+            laterStartDate: "2026-03-06", laterEndDate: "2026-03-08",
+            statistic: "total"
+        )
+
+        sameYearSession.question = "compare pumping march 2 through march 4 with march 6 through march 8"
+        let earlierFirst = try sameYearSession.periods(marchArgs)
+        #expect(earlierFirst.contains("200 mL for Mar 6 – Mar 8, 2026 (3 days) vs. baseline 100 mL for Mar 2 – Mar 4, 2026 (3 days)"), "\(earlierFirst)")
+
+        sameYearSession.question = "compare pumping march 6 through march 8 with march 2 through march 4"
+        let laterFirst = try sameYearSession.periods(marchArgs)
+        #expect(laterFirst.contains("200 mL for Mar 6 – Mar 8, 2026 (3 days) vs. baseline 100 mL for Mar 2 – Mar 4, 2026 (3 days)"), "\(laterFirst)")
+
+        try sameYearBook.add(.pumping(PumpingSession(.moment(at: utc(2025, 3, 3, 9), sides: [.both]), amounts: [.both: Volume(milliliters: 50)])))
+        sameYearSession.question = "compare pumping march 2 to march 4 last year with march 2 to march 4 this year"
+        let lastYear = try sameYearSession.periods(PeriodComparisonArguments(
+            metric: "pumpingVolume",
+            earlierStartDate: "2025-03-02", earlierEndDate: "2025-03-04",
+            laterStartDate: "2026-03-02", laterEndDate: "2026-03-04",
+            statistic: "total"
+        ))
+        #expect(lastYear.contains("100 mL for Mar 2 – Mar 4, 2026 (3 days) vs. baseline 50 mL for Mar 2 – Mar 4, 2025 (3 days)"), "\(lastYear)")
+    }
+
+    @MainActor
     @Test("After midnight, Ask can still use the dates of the open Highlight")
     func feedingFollowUp() async throws {
         let book = try AskBottleGapTests.breastfeedsBetweenBottles()
