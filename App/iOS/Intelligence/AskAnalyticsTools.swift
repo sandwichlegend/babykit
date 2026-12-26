@@ -270,7 +270,7 @@ private extension AskAnalyticsQuery {
         let bounds = text.matches(of: /\b(at least |at most |over |under |more than |less than )?([0-9]+(?:\.[0-9]+)?)\s*(ml|oz)\b( or more| or less)?/)
         guard bounds.count == 1, let bound = bounds.first, bound.1 != nil || bound.4 != nil, let amount = Double(bound.2) else { return }
         let source: DisplayUnit = bound.3 == "ml" ? .milliliters : .fluidOunces
-        let threshold = units.volume.value(fromMetric: source.metric(from: amount))
+        let threshold = source == units.volume ? amount : source.metric(from: amount) / units.volume.metric(from: 1)
         strictLimits = ["over ", "under ", "more than ", "less than "].contains(bound.1)
         let lower = ["at least ", "over ", "more than "].contains(bound.1) || bound.4 == " or more"
         minimum = lower ? threshold : nil
