@@ -41,9 +41,9 @@ public struct MilkFlow: Hashable, Sendable {
     public var net: Double { pumped - used }
     public var hasMixed: Bool { days.contains { $0.mixed > 0 } }
 
-    /// The days from the first with any milk in or out, so days before the Family started logging don't count.
+    /// The days from the Family's first day with any milk in or out, so days before they started logging don't count.
     public var activeDays: ArraySlice<MilkFlowDay> {
-        days.drop { $0.pumped == 0 && $0.used == 0 }
+        days.dropFirst(rollingNet.firstIndex(where: { $0 != nil }) ?? days.count)
     }
 
     /// Milliliters per day, averaged over the active days that are over, since today is still filling up.

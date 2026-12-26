@@ -488,7 +488,12 @@ public struct WatchSiriEngine {
             let text = "\(babyName)'s \(entry.summary) started \(WatchText.ago(now.timeIntervalSince(entry.startedAt))) and is still going."
             return isStale ? "\(text) \(staleNote)" : text
         case .latest(let entry):
-            let text = "\(babyName)'s last \(topicName) was \(entry.summary), \(WatchText.ago(now.timeIntervalSince(entry.startedAt)))."
+            let text: String
+            if topic == .sleep, let endedAt = entry.endedAt {
+                text = "\(babyName)'s last Sleep ended \(WatchText.ago(now.timeIntervalSince(endedAt)))."
+            } else {
+                text = "\(babyName)'s last \(topicName) was \(entry.summary), \(WatchText.ago(now.timeIntervalSince(entry.startedAt)))."
+            }
             return isStale ? "\(text) \(staleNote)" : text
         case .noneKnown:
             return isStale ? "Your Watch doesn't know of a \(topicName) for \(babyName). \(staleNote)" : "No \(topicName) logged for \(babyName) yet."
