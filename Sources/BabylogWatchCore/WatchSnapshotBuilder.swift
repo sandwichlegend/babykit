@@ -62,11 +62,13 @@ public struct WatchSnapshotBuilder {
         let weekAgo = store.now - Double(WatchResolvedState.timelineDays) * 86400
         for baby in babies {
             watchBabies.append(try watchBaby(baby, medications: medications, store: store))
+            var latestEndedBreastfeed: Entry?
             for kind in [EntryKind.breastfeed, .pumping] {
-                if let newest = try store.entries(for: baby.id, kind: kind).first(where: { !$0.payload.isRunning }),
-                    let summary = WatchContinuableSummary(newest, loggedByName: names[newest.loggedBy])
-                {
-                    continuable.append(summary)
+                if let newest = try store.entries(for: baby.id, kind: kind).first(where: { !$0.payload.isRunning }) {
+                    if kind == .breastfeed { latestEndedBreastfeed = newest }
+                    if let summary = WatchContinuableSummary(newest, loggedByName: names[newest.loggedBy]) {
+                        continuable.append(summary)
+                    }
                 }
             }
             let entries = try store.entries(for: baby.id)
@@ -74,7 +76,8 @@ public struct WatchSnapshotBuilder {
             let latestOfEachAction = entries.filter { seenActions.insert($0.payload.quickAction).inserted }
             var seen = Set<EntryID>()
             history += entries.filter { $0.startedAt >= weekAgo || $0.payload.isRunning || ($0.payload.endedAt ?? .distantPast) > weekAgo }
-            recent += (entries.prefix(recentLimit) + latestOfEachAction).filter { seen.insert($0.id).inserted }
+            let extra = latestEndedBreastfeed.map { [$0] } ?? []
+            recent += (entries.prefix(recentLimit) + latestOfEachAction + extra).filter { seen.insert($0.id).inserted }
         }
 
         history = Array(history.sorted { ($0.startedAt, $0.id.rawValue) > ($1.startedAt, $1.id.rawValue) }.prefix(Self.historyLimit))

@@ -123,7 +123,7 @@ extension SideTimer {
         }
     }
 
-    mutating func put(on target: Choice, at time: Date) throws(TimerError) {
+    public mutating func put(on target: Choice, at time: Date) throws(TimerError) {
         switch state {
         case .running(let side) where side.breast == target: return
         case .running, .ended: try switchSide(to: target, at: time)
@@ -132,7 +132,7 @@ extension SideTimer {
 
     /// Continues an ended timer after a break: reopens it with a new Side on `target` from `time`.
     /// The break stays a gap between Sides, so it never counts toward the timer's time.
-    mutating func `continue`(on target: Choice, at time: Date) throws(TimerError) {
+    public mutating func `continue`(on target: Choice, at time: Date) throws(TimerError) {
         guard case .ended = state else { throw .notEnded }
         guard let lastEnd = sides.last?.end else { throw .noSides }
         guard time >= lastEnd else { throw .sidesOverlap }
@@ -140,12 +140,34 @@ extension SideTimer {
         sides.append(Side(breast: target, start: time, continued: true))
     }
 
-    mutating func end(at time: Date) throws(TimerError) {
+    public mutating func end(at time: Date) throws(TimerError) {
         switch state {
         case .ended: throw .alreadyEnded
         case .running:
             sides[sides.count - 1].end = time
             endedAt = time
+        }
+    }
+}
+
+extension SideTimer where Choice == Breast {
+    /// The breast to start the next Breastfeed on after this timed one: the one it spent less time on,
+    /// or the one it ended on when both got the same time.
+    public func nextSide(at now: Date) -> Breast? {
+        guard let endedOn = sides.last?.breast else { return nil }
+        let end = endedAt ?? now
+        let other = endedOn.other
+        return elapsed(on: other, at: end) < elapsed(on: endedOn, at: end) ? other : endedOn
+    }
+}
+
+extension SideTiming where Choice == Breast {
+    /// The breast to start the next Breastfeed on after this one: the one a timed Breastfeed spent
+    /// less time on, or the one it ended on when both got the same time, or a Moment's last Side.
+    public func nextSide(at now: Date) -> Breast? {
+        switch self {
+        case .moment(_, let sides): sides.last
+        case .timed(let timer): timer.nextSide(at: now)
         }
     }
 }
@@ -210,7 +232,7 @@ extension SideTimer {
 
 extension SideTiming {
     /// Changes the timer. A Moment has none to change.
-    mutating func updateTimer(_ change: (inout SideTimer<Choice>) throws(TimerError) -> Void) throws(TimerError) {
+    public mutating func updateTimer(_ change: (inout SideTimer<Choice>) throws(TimerError) -> Void) throws(TimerError) {
         guard case .timed(var timer) = self else { throw .notATimer }
         try change(&timer)
         self = .timed(timer)

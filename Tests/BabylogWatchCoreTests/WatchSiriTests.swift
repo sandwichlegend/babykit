@@ -234,6 +234,39 @@ struct WatchSiriTests {
         #expect(try log.entry(started.command.entryID)?.payload.isRunning == true)
     }
 
+    @Test("Siri starts on the updated next Side after a Breastfeed paused away from the iPhone")
+    func siriUsesUpdatedNextSideOffline() throws {
+        let home = try Household()
+        let link = try paired(home)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .left)
+
+        link.isOnline = false
+        let first = try savedAction(ask(link, WatchSiriRequest(intent: .breastfeed(.start, side: .left))))
+        home.mums.clock.set(utc(2026, 3, 10, 9, 15))
+        _ = try savedAction(ask(link, WatchSiriRequest(intent: .breastfeed(.end, side: nil))))
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        home.mums.clock.set(utc(2026, 3, 10, 12, 0))
+        let reply = ask(link, WatchSiriRequest(intent: .breastfeed(.start, side: nil)))
+        let second = try savedAction(reply)
+        guard case .createEntry(_, .breastfeed(let feed), _) = second.command else {
+            Issue.record("Expected Breastfeed create command")
+            return
+        }
+        #expect(second.command.entryID != first.command.entryID)
+        #expect(feed.timing.breasts == [.right])
+        #expect(reply.spokenText.contains("Right"))
+
+        link.isOnline = true
+        try link.deliver()
+        let synced = try #require(try home.mums.log.entry(second.command.entryID))
+        guard case .breastfeed(let syncedFeed) = synced.payload else {
+            Issue.record("Expected Breastfeed on iPhone")
+            return
+        }
+        #expect(syncedFeed.timing.breasts == [.right])
+    }
+
     @Test("Saying Start again while a timer runs changes nothing")
     func repeatedStart() throws {
         let link = try paired(try Household())
