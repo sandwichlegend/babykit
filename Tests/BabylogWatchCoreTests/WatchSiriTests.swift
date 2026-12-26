@@ -340,6 +340,42 @@ struct WatchSiriTests {
         #expect(link.watch.actionsToSend().isEmpty)
     }
 
+    @Test("Recent care counts a finished Sleep from its end, while Feeds, Diaper changes, and running Sleeps count from start")
+    func recentCareSleepCountsFromEnd() throws {
+        let home = try Household()
+        home.mums.clock.set(utc(2026, 3, 11, 6, 10))
+        let log = home.mums.log
+        let overnight = try log.log(.sleep(Sleep(start: utc(2026, 3, 10, 19), end: utc(2026, 3, 11, 6))), for: home.baby.id)
+        _ = try log.log(
+            .breastfeed(Breastfeed(sides: [Side(breast: .left, start: utc(2026, 3, 11, 5), end: utc(2026, 3, 11, 5, 30))], endedAt: utc(2026, 3, 11, 5, 30))),
+            for: home.baby.id
+        )
+        _ = try log.log(.diaper(DiaperChange(at: utc(2026, 3, 11, 5, 45), contents: .wet)), for: home.baby.id)
+
+        let link = try paired(home)
+
+        let sleep = try answer(siri(link).answerRecentCare(.sleep, babyID: home.baby.id, confirmedBaby: true, now: link.now))
+        guard case .latest(let lastSleep) = sleep.finding else {
+            Issue.record("Expected finished Sleep, got \(sleep.finding)")
+            return
+        }
+        #expect(lastSleep.entryID == overnight.id)
+        #expect(sleep.spokenText == "Robin's last Sleep ended 10 minutes ago.")
+
+        let feed = try answer(siri(link).answerRecentCare(.feed, babyID: home.baby.id, confirmedBaby: true, now: link.now))
+        #expect(feed.spokenText == "Robin's last Feed was Breastfeed · Left, 1 hour 10 minutes ago.")
+
+        let diaper = try answer(siri(link).answerRecentCare(.diaper, babyID: home.baby.id, confirmedBaby: true, now: link.now))
+        #expect(diaper.spokenText == "Robin's last Diaper change was Wet diaper, 25 minutes ago.")
+
+        guard case .started = try log.startSleep(for: home.baby.id, at: utc(2026, 3, 11, 6, 5)) else {
+            throw WatchEngineError.timerNotFound
+        }
+        try link.refresh()
+        let running = try answer(siri(link).answerRecentCare(.sleep, babyID: home.baby.id, confirmedBaby: true, now: link.now))
+        #expect(running.spokenText == "Robin's Sleep started 5 minutes ago and is still going.")
+    }
+
     @Test("With two Babies, a recent-care question confirms which Baby first")
     func recentCareConfirmsBaby() throws {
         let home = try Household()
