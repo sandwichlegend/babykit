@@ -52,7 +52,67 @@ extension BabyLog {
     }
 }
 
+/// A Baby being added or edited.
+/// Saving writes only what changed since it was opened, so another Parent's edits in the meantime stay.
+public struct BabyDraft: Equatable, Sendable {
+    public let id: BabyID
+    public var name: String
+    public var birthDate: Date
+    public var birthTime: ClockTime?
+    public var sex: Sex?
+    public var dueDate: Date?
+    public var avatar: BabyAvatar?
+    let opened: Baby?
+
+    public init(editing baby: Baby? = nil, id: BabyID = BabyID(), now: Date) {
+        self.id = baby?.id ?? id
+        name = baby?.name ?? ""
+        birthDate = baby?.birthDate ?? now
+        birthTime = baby?.birthTime
+        sex = baby?.sex
+        dueDate = baby?.dueDate
+        avatar = baby?.avatar
+        opened = baby
+    }
+
+    public var isEditing: Bool { opened != nil }
+
+    public var canSave: Bool {
+        !trimmedName.isEmpty && sex != nil
+    }
+
+    var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 extension BabyLog {
+    /// Creates the draft's Baby, or writes only what the draft changed.
+    @discardableResult
+    public func save(_ draft: BabyDraft, in familyID: FamilyID) throws -> Baby {
+        guard let sex = draft.sex else { preconditionFailure("Save a Baby draft only when canSave") }
+        if let opened = draft.opened {
+            return try updateBaby(opened.id) {
+                if draft.trimmedName != opened.name.trimmingCharacters(in: .whitespacesAndNewlines) { $0.name = draft.trimmedName }
+                if draft.birthDate != opened.birthDate { $0.birthDate = draft.birthDate }
+                if draft.birthTime != opened.birthTime { $0.birthTime = draft.birthTime }
+                if sex != opened.sex { $0.sex = sex }
+                if draft.dueDate != opened.dueDate { $0.dueDate = draft.dueDate }
+                if draft.avatar != opened.avatar { $0.avatar = draft.avatar }
+            }
+        }
+        return try addBaby(
+            id: draft.id,
+            to: familyID,
+            name: draft.trimmedName,
+            birthDate: draft.birthDate,
+            sex: sex,
+            dueDate: draft.dueDate,
+            avatar: draft.avatar,
+            birthTime: draft.birthTime
+        )
+    }
+
     @discardableResult
     public func addBaby(
         id: BabyID = BabyID(),
