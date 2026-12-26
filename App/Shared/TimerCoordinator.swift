@@ -8,6 +8,7 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
     static let shared = TimerCoordinator(store: .shared)
 
     private let store: BabyLog
+    private let defaults: UserDefaults
     private let center = UNUserNotificationCenter.current()
     private let logger = Logger(subsystem: AppConfig.logSubsystem, category: "timers")
     private var categories: Set<UNNotificationCategory> = []
@@ -18,8 +19,9 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
     private static let endedAction = "checkIn.ended"
     private static let stillGoingAction = "checkIn.stillGoing"
 
-    init(store: BabyLog) {
+    init(store: BabyLog, defaults: UserDefaults = AppGroup.defaults) {
         self.store = store
+        self.defaults = defaults
         super.init()
         center.delegate = self
     }
@@ -51,7 +53,7 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
                 stoppedExpiryTask = nil
                 WidgetCenter.shared.reloadAllTimelines()
                 ControlCenter.shared.reloadAllControls()
-                await rescheduleCheckIns([])
+                await clearCheckIns()
                 await TimerActivities.endAll()
                 return
             }
@@ -91,22 +93,45 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
         await rescheduleCheckIns(checkIns)
     }
 
-    private func rescheduleCheckIns(_ checkIns: [CheckIn]) async {
-        let wanted = Set(checkIns.map { Self.idPrefix + $0.id })
+    private func clearCheckIns() async {
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.idPrefix) }
         let delivered = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.idPrefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending.filter { !wanted.contains($0) })
-        center.removeDeliveredNotifications(withIdentifiers: delivered.filter { !wanted.contains($0) })
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+        center.removeDeliveredNotifications(withIdentifiers: delivered)
+        var schedule = CheckInSchedule.load(from: defaults)
+        let before = schedule
+        schedule.clearPending(pending.map(Self.checkInID))
+        if schedule != before { schedule.save(to: defaults) }
+    }
 
+    private func rescheduleCheckIns(_ checkIns: [CheckIn]) async {
+        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.idPrefix) }
+        let delivered = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.idPrefix) }
         let status = await center.notificationSettings().authorizationStatus
-        guard [.authorized, .provisional, .ephemeral].contains(status) else { return }
+        let authorized = [.authorized, .provisional, .ephemeral].contains(status)
+
+        var schedule = CheckInSchedule.load(from: defaults)
+        let before = schedule
+        let plan = schedule.reconcile(
+            checkIns: checkIns,
+            pendingIDs: pending.map(Self.checkInID),
+            deliveredIDs: delivered.map(Self.checkInID),
+            authorized: authorized
+        )
+        center.removePendingNotificationRequests(withIdentifiers: plan.removePending.map { Self.idPrefix + $0 })
+        center.removeDeliveredNotifications(withIdentifiers: plan.removeDelivered.map { Self.idPrefix + $0 })
+
+        guard authorized else {
+            if schedule != before { schedule.save(to: defaults) }
+            return
+        }
 
         let newCategories = categories.union(checkIns.map(Self.category))
         if newCategories != categories {
             categories = newCategories
             center.setNotificationCategories(categories)
         }
-        for checkIn in checkIns where !delivered.contains(Self.idPrefix + checkIn.id) {
+        for checkIn in plan.schedule {
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, checkIn.due.timeIntervalSince(store.now)),
                 repeats: false
@@ -114,10 +139,16 @@ final class TimerCoordinator: NSObject, UNUserNotificationCenterDelegate {
             let request = UNNotificationRequest(identifier: Self.idPrefix + checkIn.id, content: content(for: checkIn), trigger: trigger)
             do {
                 try await center.add(request)
+                schedule.markScheduled(checkIn)
             } catch {
                 logger.error("Could not schedule a check-in: \(error)")
             }
         }
+        if schedule != before { schedule.save(to: defaults) }
+    }
+
+    private static func checkInID(from notificationID: String) -> String {
+        String(notificationID.dropFirst(idPrefix.count))
     }
 
     private func content(for checkIn: CheckIn) -> UNMutableNotificationContent {
