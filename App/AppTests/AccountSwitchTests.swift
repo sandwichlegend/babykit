@@ -1,5 +1,6 @@
 import BabylogCore
 import BabylogSync
+import BabylogWatchCore
 import CloudKit
 import Foundation
 import Testing
@@ -88,6 +89,138 @@ final class AccountSwitchTests {
         let resumed = try StoreSync(store: store, ledger: ledger).reconcile()
         #expect(resumed.saves.map(\.id) == [pending.id.rawValue])
         #expect(resumed.deletes.isEmpty)
+    }
+
+    @Test("First sign-in keeps a Member's settings, and switching Apple Accounts does not copy them")
+    func firstSignInPreservesPreferences() throws {
+        let accountA = MemberID(rawValue: "_accountA")
+        let accountB = MemberID(rawValue: "_accountB")
+        let store = try stores.open()
+        let model = try AppModel(store: store, defaults: defaults, backend: StubIntelligenceBackend(mode: .ineligible))
+        let sync = CloudSync(model: model, defaults: defaults, storeURL: url)
+
+        let chosenUnits: UnitSystem = model.unitSystem == .metric ? .imperial : .metric
+        model.unitSystem = chosenUnits
+        model.quickActions = QuickActionArrangement([.sleep, .diaper])
+        model.loggingStyle = LoggingStyle(moments: [.breastfeed])
+        model.haptics = false
+        model.opensEditorOnTimerStart = false
+        model.moveWatchFavorite(.diaper, before: .sleep)
+        model.removeWatchHomeChoice(.action(.diaper))
+        let savedWatchOrder = model.watchFavoritesOrderMode
+        let savedWatchHome = model.watchFavorites.pickedHomeChoices(for: store.currentMemberID)
+        #expect(savedWatchOrder == .custom([.diaper, .sleep]))
+        #expect(savedWatchHome == [.action(.sleep)])
+
+        try sync.activateStore(for: accountA.rawValue)
+
+        #expect(store.currentMemberID == accountA)
+        #expect(model.unitSystem == chosenUnits)
+        #expect(model.quickActions.actions == [.sleep, .diaper])
+        #expect(model.loggingStyle == LoggingStyle(moments: [.breastfeed]))
+        #expect(model.haptics == false)
+        #expect(model.opensEditorOnTimerStart == false)
+        #expect(model.watchFavoritesOrderMode == savedWatchOrder)
+        #expect(model.watchFavorites.pickedHomeChoices(for: accountA) == savedWatchHome)
+
+        try sync.activateStore(for: accountA.rawValue)
+        #expect(model.unitSystem == chosenUnits)
+        #expect(model.quickActions.actions == [.sleep, .diaper])
+        #expect(model.loggingStyle == LoggingStyle(moments: [.breastfeed]))
+        #expect(model.haptics == false)
+        #expect(model.opensEditorOnTimerStart == false)
+        #expect(model.watchFavoritesOrderMode == savedWatchOrder)
+        #expect(model.watchFavorites.pickedHomeChoices(for: accountA) == savedWatchHome)
+
+        try sync.activateStore(for: accountB.rawValue)
+
+        #expect(store.currentMemberID == accountB)
+        #expect(UnitPreferences(defaults: defaults, locale: Locale(identifier: "en_US")).unitSystem(for: accountB) == .imperial)
+        #expect(UnitPreferences(defaults: defaults, locale: Locale(identifier: "en_GB")).unitSystem(for: accountB) == .metric)
+        #expect(model.quickActions == QuickActionArrangement())
+        #expect(model.loggingStyle == LoggingStyle())
+        #expect(model.haptics == true)
+        #expect(model.opensEditorOnTimerStart == true)
+        #expect(model.watchFavoritesOrderMode == .followingPhone)
+        #expect(model.watchFavorites.pickedHomeChoices(for: accountB) == nil)
+
+        try sync.activateStore(for: accountA.rawValue)
+
+        #expect(model.unitSystem == chosenUnits)
+        #expect(model.quickActions.actions == [.sleep, .diaper])
+        #expect(model.loggingStyle == LoggingStyle(moments: [.breastfeed]))
+        #expect(model.haptics == false)
+        #expect(model.opensEditorOnTimerStart == false)
+        #expect(model.watchFavoritesOrderMode == savedWatchOrder)
+        #expect(model.watchFavorites.pickedHomeChoices(for: accountA) == savedWatchHome)
+    }
+
+    @Test("Saved settings for the signed-in Member win over local ones")
+    func savedMemberSettingsWinOverLocal() throws {
+        let accountA = MemberID(rawValue: "_accountA")
+        let units = UnitPreferences(defaults: defaults, locale: Locale(identifier: "en_US"))
+        let quickActions = QuickActionPreferences(defaults: defaults)
+        let watchFavorites = WatchFavoritesPreferences(defaults: defaults)
+
+        let store = try stores.open()
+        let local = store.currentMemberID
+        units.setUnitSystem(.metric, for: local)
+        quickActions.setArrangement(QuickActionArrangement([.sleep]), for: local)
+        quickActions.setLoggingStyle(LoggingStyle(moments: [.breastfeed]), for: local)
+        quickActions.setHaptics(false, for: local)
+        quickActions.setOpensEditorOnTimerStart(false, for: local)
+        watchFavorites.add(.note, for: local, phoneArrangement: QuickActionArrangement([.sleep]))
+        watchFavorites.setHomeChoices([.action(.sleep)], for: local)
+
+        units.setUnitSystem(.imperial, for: accountA)
+        quickActions.setArrangement(QuickActionArrangement([.bottle]), for: accountA)
+        quickActions.setLoggingStyle(LoggingStyle(), for: accountA)
+        quickActions.setHaptics(true, for: accountA)
+        quickActions.setOpensEditorOnTimerStart(true, for: accountA)
+        watchFavorites.setHomeChoices([.action(.bottle)], for: accountA)
+
+        try stores.activate(accountA.rawValue, in: store)
+
+        #expect(units.unitSystem(for: accountA) == .imperial)
+        #expect(quickActions.arrangement(for: accountA).actions == [.bottle])
+        #expect(quickActions.loggingStyle(for: accountA) == LoggingStyle())
+        #expect(quickActions.haptics(for: accountA) == true)
+        #expect(quickActions.opensEditorOnTimerStart(for: accountA) == true)
+        #expect(watchFavorites.orderMode(for: accountA) == .custom([.sleep, .note]))
+        #expect(watchFavorites.pickedHomeChoices(for: accountA) == [.action(.bottle)])
+    }
+
+    @Test("An activation interrupted after adopting the store still copies remaining settings on retry")
+    func interruptedFirstSignInCopiesRemainingSettings() throws {
+        let accountA = MemberID(rawValue: "_accountA")
+        let units = UnitPreferences(defaults: defaults, locale: Locale(identifier: "en_US"))
+        let quickActions = QuickActionPreferences(defaults: defaults)
+        let watchFavorites = WatchFavoritesPreferences(defaults: defaults)
+
+        let store = try stores.open()
+        let local = store.currentMemberID
+        units.setUnitSystem(.metric, for: local)
+        quickActions.setArrangement(QuickActionArrangement([.sleep]), for: local)
+        quickActions.setLoggingStyle(LoggingStyle(moments: [.breastfeed]), for: local)
+        quickActions.setHaptics(false, for: local)
+        quickActions.setOpensEditorOnTimerStart(false, for: local)
+        watchFavorites.add(.note, for: local, phoneArrangement: QuickActionArrangement([.sleep]))
+        watchFavorites.setHomeChoices([.action(.sleep)], for: local)
+
+        try store.adoptMemberID(accountA)
+        units.setUnitSystem(.metric, for: accountA)
+
+        let reopened = try stores.open()
+        #expect(reopened.currentMemberID == local)
+        try stores.activate(accountA.rawValue, in: reopened)
+
+        #expect(units.unitSystem(for: accountA) == .metric)
+        #expect(quickActions.arrangement(for: accountA).actions == [.sleep])
+        #expect(quickActions.loggingStyle(for: accountA) == LoggingStyle(moments: [.breastfeed]))
+        #expect(quickActions.haptics(for: accountA) == false)
+        #expect(quickActions.opensEditorOnTimerStart(for: accountA) == false)
+        #expect(watchFavorites.orderMode(for: accountA) == .custom([.sleep, .note]))
+        #expect(watchFavorites.pickedHomeChoices(for: accountA) == [.action(.sleep)])
     }
 
     @Test("An interrupted upgrade keeps Entries with the original Member", arguments: [false, true])
