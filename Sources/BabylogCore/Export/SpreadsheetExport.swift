@@ -98,7 +98,9 @@ struct SpreadsheetExport {
         case .moment(let at, _):
             return span(at, nil) + breasts.map { _ in "" }
         case .timed(let timer):
-            return span(timer.sides.first?.start, end(timer))
+            let endedAt = end(timer)
+            let duration = timer.sides.isEmpty ? nil : endedAt.map { timer.elapsed(at: $0) }
+            return span(timer.sides.first?.start, endedAt, duration: duration)
                 + breasts.map { minutes(timer, on: $0) }
         }
     }
@@ -111,9 +113,9 @@ struct SpreadsheetExport {
         [local(date), iso(date)]
     }
 
-    private func span(_ start: Date?, _ end: Date?) -> [String] {
-        let duration = start.flatMap { start in end.map { number($0.timeIntervalSince(start) / 60) } } ?? ""
-        return [start.map(local) ?? "", start.map(iso) ?? "", end.map(local) ?? "", end.map(iso) ?? "", duration]
+    private func span(_ start: Date?, _ end: Date?, duration: TimeInterval? = nil) -> [String] {
+        let elapsed = duration ?? start.flatMap { start in end.map { $0.timeIntervalSince(start) } }
+        return [start.map(local) ?? "", start.map(iso) ?? "", end.map(local) ?? "", end.map(iso) ?? "", elapsed.map { number($0 / 60) } ?? ""]
     }
 
     private func local(_ date: Date) -> String {
