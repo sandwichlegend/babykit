@@ -223,6 +223,10 @@ enum InsightFormat {
         return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
     }
 
+    static func amount(_ value: Double, maxFractionDigits: Int) -> String {
+        value.formatted(.number.precision(.fractionLength(0...maxFractionDigits)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
+    }
+
     static func rate(_ value: Double) -> String {
         String(format: "%.1f", value)
     }
