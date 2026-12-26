@@ -238,6 +238,15 @@ public struct QuickActionPreferences: @unchecked Sendable {
         defaults.set(on, forKey: opensEditorOnTimerStartKey(member))
     }
 
+    public func copy(from source: MemberID, to destination: MemberID) {
+        guard source != destination else { return }
+        for makeKey in [key, momentsKey, hapticsKey, opensEditorOnTimerStartKey] {
+            let destinationKey = makeKey(destination)
+            guard defaults.object(forKey: destinationKey) == nil, let value = defaults.object(forKey: makeKey(source)) else { continue }
+            defaults.set(value, forKey: destinationKey)
+        }
+    }
+
     private func key(_ member: MemberID) -> String {
         "quickActions.\(member.rawValue)"
     }
