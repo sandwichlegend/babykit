@@ -352,6 +352,84 @@ public enum CheckInAnswer: Hashable, Sendable {
     case stillGoing
 }
 
+/// What `TimerCoordinator` should change in `UNUserNotificationCenter` to match the active check-ins.
+public struct CheckInPlan: Equatable, Sendable {
+    public var removePending: [String]
+    public var removeDelivered: [String]
+    public var schedule: [CheckIn]
+
+    public init(removePending: [String] = [], removeDelivered: [String] = [], schedule: [CheckIn] = []) {
+        self.removePending = removePending
+        self.removeDelivered = removeDelivered
+        self.schedule = schedule
+    }
+}
+
+/// Per-device record of check-ins already scheduled or delivered on this device, keyed by `CheckIn.id`
+/// to its due timestamp in whole seconds. Kept out of iCloud so clearing a notification only quiets this device.
+public struct CheckInSchedule: Equatable, Sendable {
+    public static let storageKey = "checkInSchedule"
+
+    public var recorded: [String: Int]
+
+    public init(recorded: [String: Int] = [:]) {
+        self.recorded = recorded
+    }
+
+    public mutating func reconcile(
+        checkIns: [CheckIn],
+        pendingIDs: [String],
+        deliveredIDs: [String],
+        authorized: Bool
+    ) -> CheckInPlan {
+        let wanted = Set(checkIns.map(\.id))
+        let removePending = pendingIDs.filter { !wanted.contains($0) }
+        let removeDelivered = deliveredIDs.filter { !wanted.contains($0) }
+        recorded = recorded.filter { wanted.contains($0.key) }
+
+        let delivered = Set(deliveredIDs)
+        var schedule: [CheckIn] = []
+        for checkIn in checkIns {
+            let due = Self.dueStamp(for: checkIn)
+            if recorded[checkIn.id] == due { continue }
+            if recorded[checkIn.id] == nil && delivered.contains(checkIn.id) {
+                recorded[checkIn.id] = due
+                continue
+            }
+            if authorized {
+                schedule.append(checkIn)
+            }
+        }
+        return CheckInPlan(removePending: removePending, removeDelivered: removeDelivered, schedule: schedule)
+    }
+
+    public mutating func markScheduled(_ checkIn: CheckIn) {
+        recorded[checkIn.id] = Self.dueStamp(for: checkIn)
+    }
+
+    public mutating func clearPending(_ pendingIDs: [String]) {
+        for id in pendingIDs {
+            recorded.removeValue(forKey: id)
+        }
+    }
+
+    public static func load(from defaults: UserDefaults) -> CheckInSchedule {
+        CheckInSchedule(recorded: defaults.dictionary(forKey: storageKey) as? [String: Int] ?? [:])
+    }
+
+    public func save(to defaults: UserDefaults) {
+        if recorded.isEmpty {
+            defaults.removeObject(forKey: Self.storageKey)
+        } else {
+            defaults.set(recorded, forKey: Self.storageKey)
+        }
+    }
+
+    private static func dueStamp(for checkIn: CheckIn) -> Int {
+        Int(checkIn.due.timeIntervalSinceReferenceDate)
+    }
+}
+
 extension EntryPayload {
     public var runningBreast: Breast? {
         if case .breastfeed(let breastfeed) = self, case .running(let side) = breastfeed.timing.timer?.state { side.breast } else { nil }
