@@ -138,13 +138,105 @@ struct MangoImportTests {
 
         let pumping = try #require(try payloads(phone, baby, .pumping).first)
         guard case .pumping(let session) = pumping else { Issue.record("not a Pumping session"); return }
-        #expect(session.timing.timer?.sides == [
-            Side(breast: .left, start: utc(2026, 11, 20, 11), end: utc(2026, 11, 20, 11, 15)),
-            Side(breast: .right, start: utc(2026, 11, 20, 11), end: utc(2026, 11, 20, 11, 15)),
+        let timer = try #require(session.timing.timer)
+        #expect(timer.sides == [
+            Side(breast: .both, start: utc(2026, 11, 20, 11), end: utc(2026, 11, 20, 11, 15)),
         ])
+        #expect(timer.elapsed(at: utc(2026, 11, 20, 11, 15)) == 15 * 60)
         #expect(abs(session.amounts[.left]!.milliliters - 2 * 29.5735295625) < 1e-9)
         #expect(abs(session.amounts[.right]!.milliliters - 3 * 29.5735295625) < 1e-9)
-        #expect(session.timing.timer?.endedAt == utc(2026, 11, 20, 11, 15))
+        #expect(timer.endedAt == utc(2026, 11, 20, 11, 15))
+    }
+
+    @Test("Imported Pumping sessions keep one non-overlapping Side with the row's duration and can be edited")
+    func pumpingDurationAndEdit() throws {
+        let phone = try Phone(now: utc(2026, 11, 22, 9))
+        let baby = try phone.addBaby()
+        let data = zip(["Pumping.csv": """
+            Time,Duration,Left Amount,Right Amount,Total Amount,Notes
+            2026-11-20T06:00:00-05:00,15m 0s,2 oz,3 oz,5 oz,
+            2026-11-20T08:00:00-05:00,12m 0s,,,4 oz,
+            2026-11-20T10:00:00-05:00,10m 0s,2 oz,,2 oz,
+            2026-11-20T12:00:00-05:00,8m 0s,,3 oz,3 oz,
+
+            """])
+
+        try phone.log.importMango(data, for: baby.id)
+
+        let entries = Array(try phone.log.entries(for: baby.id, kind: .pumping).reversed())
+        #expect(entries.count == 4)
+
+        let bothAmounts = entries[0]
+        guard case .pumping(let bothSession) = bothAmounts.payload else { Issue.record("not a Pumping session"); return }
+        let bothTimer = try #require(bothSession.timing.timer)
+        #expect(bothTimer.sides == [Side(breast: .both, start: utc(2026, 11, 20, 11), end: utc(2026, 11, 20, 11, 15))])
+        #expect(bothTimer.elapsed(at: utc(2026, 11, 20, 11, 15)) == 15 * 60)
+        #expect(abs(bothSession.amounts[.left]!.milliliters - 2 * 29.5735295625) < 1e-9)
+        #expect(abs(bothSession.amounts[.right]!.milliliters - 3 * 29.5735295625) < 1e-9)
+
+        let edited = try phone.log.updateEntry(bothAmounts.id) { entry in
+            guard case .pumping(var pumping) = entry.payload else { return }
+            pumping.amounts[.left] = Volume(milliliters: 50)
+            entry.payload = .pumping(pumping)
+        }
+        guard case .pumping(let updatedBoth) = edited.payload else { Issue.record("not a Pumping session"); return }
+        #expect(updatedBoth.amounts[.left] == Volume(milliliters: 50))
+
+        let noSideAmounts = entries[1]
+        guard case .pumping(let emptySession) = noSideAmounts.payload else { Issue.record("not a Pumping session"); return }
+        let emptyTimer = try #require(emptySession.timing.timer)
+        #expect(emptyTimer.sides == [Side(breast: .both, start: utc(2026, 11, 20, 13), end: utc(2026, 11, 20, 13, 12))])
+        #expect(emptyTimer.elapsed(at: utc(2026, 11, 20, 13, 12)) == 12 * 60)
+        #expect(emptySession.amounts.isEmpty)
+        #expect(noSideAmounts.notes == "Total 4 oz")
+        _ = try phone.log.updateEntry(noSideAmounts.id) { entry in
+            guard case .pumping(var pumping) = entry.payload else { return }
+            pumping.amounts[.both] = Volume(milliliters: 120)
+            entry.payload = .pumping(pumping)
+        }
+
+        let leftOnly = entries[2]
+        guard case .pumping(let leftSession) = leftOnly.payload else { Issue.record("not a Pumping session"); return }
+        #expect(leftSession.timing.timer?.sides == [Side(breast: .left, start: utc(2026, 11, 20, 15), end: utc(2026, 11, 20, 15, 10))])
+
+        let rightOnly = entries[3]
+        guard case .pumping(let rightSession) = rightOnly.payload else { Issue.record("not a Pumping session"); return }
+        #expect(rightSession.timing.timer?.sides == [Side(breast: .right, start: utc(2026, 11, 20, 17), end: utc(2026, 11, 20, 17, 8))])
+    }
+
+    @Test("Re-importing a Mango file recognizes an earlier overlapping-Sides Pumping session and leaves it unchanged")
+    func reimportRecognizesEarlierOverlappingPumping() throws {
+        let seed = try Phone(now: utc(2026, 11, 22, 9))
+        let seedBaby = try seed.addBaby()
+        let start = utc(2026, 11, 20, 11)
+        let end = utc(2026, 11, 20, 11, 15)
+        let amounts: [PumpingBreast: Volume] = [
+            .left: Volume(milliliters: 2 * 29.5735295625),
+            .right: Volume(milliliters: 3 * 29.5735295625),
+        ]
+        try seed.log.log(
+            .pumping(PumpingSession(sides: [Side(breast: .both, start: start, end: end)], amounts: amounts, endedAt: end)),
+            for: seedBaby.id,
+            isImported: true
+        )
+        var archive = try seed.log.archive(of: seed.family.id)
+        let legacy = EntryPayload.pumping(PumpingSession(
+            sides: [Side(breast: .left, start: start, end: end), Side(breast: .right, start: start, end: end)],
+            amounts: amounts,
+            endedAt: end
+        ))
+        archive.entries[0].payload = legacy
+
+        let phone = try Phone(now: utc(2026, 11, 22, 9))
+        let familyID = try phone.log.replaceAll(with: archive)
+        let baby = try #require(try phone.log.babies(in: familyID).first)
+
+        let summary = try phone.log.importMango(try fixture(), for: baby.id)
+
+        let pumping = try #require(summary.files.first { $0.file == .pumping })
+        #expect(pumping.imported == 0)
+        #expect(pumping.alreadyImported == 1)
+        #expect(try payloads(phone, baby, .pumping) == [legacy])
     }
 
     @Test("A Sleep row runs from its time for its duration")

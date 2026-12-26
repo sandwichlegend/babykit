@@ -464,10 +464,14 @@ extension MangoFile {
             var amounts: [PumpingBreast: Volume] = [:]
             amounts[.left] = left.map(Volume.init(milliliters:))
             amounts[.right] = right.map(Volume.init(milliliters:))
-            let breasts: [PumpingBreast] = amounts.isEmpty ? [.left, .right] : [.left, .right].filter { amounts[$0] != nil }
+            let breast: PumpingBreast = switch (amounts[.left], amounts[.right]) {
+            case (.some, nil): .left
+            case (nil, .some): .right
+            default: .both
+            }
             let extra = amounts.isEmpty ? joinedNotes(row["Total Amount"].map { "Total \($0)" }, notes) : notes
             return item(.pumping(PumpingSession(
-                sides: breasts.map { Side(breast: $0, start: time, end: time + length) },
+                sides: [Side(breast: breast, start: time, end: time + length)],
                 amounts: amounts,
                 endedAt: time + length
             )), notes: extra)
