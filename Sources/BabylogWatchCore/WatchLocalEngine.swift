@@ -359,7 +359,7 @@ public final class WatchLocalEngine {
     private func enqueueTimerCommand(_ command: WatchTargetedTimerCommand, entryID: EntryID, babyID: BabyID, requestID: UUID? = nil, now: Date)
         throws -> WatchPendingAction
     {
-        guard case .ready(let family) = state.lastSnapshot?.state else { throw WatchEngineError.notSetUp }
+        guard let family = resolvedState(now: now).family else { throw WatchEngineError.notSetUp }
         let title = family.recentEntries.first { $0.entryID == entryID }?.summary ?? "Timer"
         return try enqueue(
             .timerCommand(entryID: entryID, command: command, at: now),
