@@ -110,6 +110,7 @@ struct EntryEditorContent: View {
     let ctx: EntryEditorContext
     @FocusState private var noteFocused: Bool
     @Namespace private var glass
+    @State private var bottleTiming = BottleTimingEditor()
 
     private var payload: EntryPayload { ctx.payload.wrappedValue }
     private var now: Date { model.store.now }
@@ -200,19 +201,19 @@ struct EntryEditorContent: View {
         start: Date, end: Date,
         startTitle: LocalizedStringKey = "Started", startIcon: String = "ui-play",
         endTitle: LocalizedStringKey = "Ended", endIcon: String = "ui-stop",
-        apply: @escaping (DateInterval) -> Void
+        apply: @escaping (DateInterval, BottleTimingEditor.PickedBound?) -> Void
     ) -> some View {
         let times = DateInterval(start: start, end: max(start, end))
         EditorRow(symbol: startIcon, title: startTitle) {
-            timePill(for: Binding { start } set: { apply(times.starting(at: $0, endingBy: now)) })
+            timePill(for: Binding { start } set: { apply(times.starting(at: $0, endingBy: now), .start) })
                 .accessibilityIdentifier("editor.start")
         }
         EditorRow(symbol: "ui-hourglass", title: "Length") {
-            LengthValue(seconds: Binding { times.duration } set: { apply(times.lasting($0, endingBy: now)) })
+            LengthValue(seconds: Binding { times.duration } set: { apply(times.lasting($0, endingBy: now), nil) })
                 .accessibilityIdentifier("editor.length")
         }
         EditorRow(symbol: endIcon, title: endTitle) {
-            timePill(for: Binding { end } set: { apply(times.ending(at: $0, endingBy: now)) })
+            timePill(for: Binding { end } set: { apply(times.ending(at: $0, endingBy: now), .end) })
                 .accessibilityIdentifier("editor.end")
         }
     }
@@ -554,24 +555,19 @@ struct EntryEditorContent: View {
             EditorRow(symbol: "ui-hourglass", title: "Start and end times") {
                 Toggle("Start and end times", isOn: Binding { bottle.start != nil } set: { timed in
                     var copy = bottle
-                    if timed {
-                        let start = copy.at.addingTimeInterval(-15 * 60)
-                        copy.end = copy.at
-                        copy.start = start
-                        copy.at = start
-                        if ctx.isNew { ctx.unpickedStart.wrappedValue = start }
-                    } else {
-                        copy.start = nil
-                        copy.end = nil
-                    }
+                    var unpicked = ctx.unpickedStart.wrappedValue
+                    bottleTiming.setTimed(timed, on: &copy, isNew: ctx.isNew, unpickedStart: &unpicked)
+                    ctx.unpickedStart.wrappedValue = unpicked
                     withAnimation { update(copy) }
                 })
                 .labelsHidden()
                 .tint(Color?.none)
             }
             if let start = bottle.start {
-                intervalRows(start: start, end: bottle.end ?? start) { times in
-                    var copy = bottle; copy.start = times.start; copy.at = times.start; copy.end = times.end; update(copy)
+                intervalRows(start: start, end: bottle.end ?? start) { times, picked in
+                    var copy = bottle
+                    bottleTiming.apply(times, picked: picked, to: &copy)
+                    update(copy)
                 }
             } else {
                 EditorRow(symbol: "ui-clock", title: "Time") {
@@ -615,7 +611,7 @@ struct EntryEditorContent: View {
         }
         card {
             if let end = sleep.end {
-                intervalRows(start: sleep.start, end: end, startTitle: "Fell asleep", startIcon: "ui-moon", endTitle: "Woke up", endIcon: "ui-sun-horizon") { times in
+                intervalRows(start: sleep.start, end: end, startTitle: "Fell asleep", startIcon: "ui-moon", endTitle: "Woke up", endIcon: "ui-sun-horizon") { times, _ in
                     var copy = sleep; copy.start = times.start; copy.end = times.end; update(copy)
                 }
             } else {
@@ -771,7 +767,7 @@ struct EntryEditorContent: View {
                     }
                 }
                 if let end {
-                    intervalRows(start: start, end: end) { times in
+                    intervalRows(start: start, end: end) { times, _ in
                         var copy = custom; copy.timing = .timed(start: times.start, end: times.end); update(copy)
                     }
                 } else {
