@@ -290,6 +290,40 @@ struct AskQueriesTests {
         #expect(summaries.map(\.formattedForTool) == ["Teeth: 1 on 1 of 14 days, 2 teeth total", "Tummy time: 2 on 2 of 14 days, 30m total"])
     }
 
+    @Test("Dose amounts, Medication totals, and Custom category numbers keep their decimals while whole numbers stay whole")
+    func doseAndCustomDecimalPrecision() throws {
+        let book = try InsightLog()
+        let family = book.phone.family.id
+        let iron = try book.log.createMedication(in: family, name: "Iron", unit: .milliliters)
+        let vitaminD = try book.log.createMedication(in: family, name: "Vitamin D", unit: .drops)
+        let temp = try book.log.createCustomCategory(in: family, name: "Temperature", mode: .moment, tracksNumber: true, unit: "°C")
+
+        try book.log.logDose(iron.id, for: book.baby.id, amount: 1.25, at: book.at(0, 8))
+        try book.log.logDose(iron.id, for: book.baby.id, amount: 0.04, at: book.at(0, 9))
+        try book.log.logDose(vitaminD.id, for: book.baby.id, amount: 5, at: book.at(0, 10))
+        try book.log.logCustomMoment(temp.id, for: book.baby.id, value: 37.25, at: book.at(0, 11))
+        try book.log.logCustomMoment(temp.id, for: book.baby.id, value: 0.125, at: book.at(0, 12))
+
+        let recent = try book.log.askRecentEntries(for: book.baby.id, calendar: .utc)
+        let medications = try book.log.askMedications(for: book.baby.id, days: 7, calendar: .utc)
+        let categories = try book.log.askCustomCategories(for: book.baby.id, calendar: .utc)
+
+        #expect(recent.map(\.details) == [
+            "Temperature 0.125 °C",
+            "Temperature 37.25 °C",
+            "Dose of Vitamin D 5 drops",
+            "Dose of Iron 0.04 mL",
+            "Dose of Iron 1.25 mL",
+        ])
+        #expect(medications.map(\.formattedForTool) == [
+            "Iron: 2 Doses on 1 of 7 days, 1.29 mL total, last Mar 10, 9:00 AM",
+            "Vitamin D: 1 Doses on 1 of 7 days, 5 drops total, last Mar 10, 10:00 AM",
+        ])
+        #expect(categories.map(\.formattedForTool) == [
+            "Temperature: 2 on 1 of 14 days, 37.375 °C total",
+        ])
+    }
+
     @Test("Starter questions follow what the Baby's log holds, and fall back to everyday questions with nothing logged")
     func starterQuestions() throws {
         let now = utc(2026, 3, 10, 21)

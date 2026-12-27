@@ -6,17 +6,10 @@ struct BabyEditorScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    private let existing: Baby?
-    private let id: BabyID
-    @State private var name: String
-    @State private var birthDate: Date
-    @State private var hasBirthTime: Bool
+    @State private var draft: BabyDraft
     /// Only its clock time is kept.
-    @State private var birthTime: Date
-    @State private var sex: Sex?
-    @State private var hasDueDate: Bool
-    @State private var dueDate: Date
-    @State private var avatar: BabyAvatar?
+    @State private var birthTimePicker: Date
+    @State private var dueDatePicker: Date
     @State private var choosingPhoto = false
     @State private var photoItem: PhotosPickerItem?
     @State private var choosingEmoji = false
@@ -35,17 +28,10 @@ struct BabyEditorScreen: View {
     }
 
     init(editing baby: Baby? = nil, id: BabyID = BabyID(), now: Date) {
-        existing = baby
-        self.id = baby?.id ?? id
-        _name = State(initialValue: baby?.name ?? "")
-        _birthDate = State(initialValue: baby?.birthDate ?? now)
-        _hasBirthTime = State(initialValue: baby?.birthTime != nil)
+        _draft = State(initialValue: BabyDraft(editing: baby, id: id, now: now))
         // A Birth date's own timestamp is just when it was entered, so an unset Birth time starts at noon.
-        _birthTime = State(initialValue: (baby?.birthTime ?? ClockTime(hour: 12)).date(on: baby?.birthDate ?? now, in: .current))
-        _sex = State(initialValue: baby?.sex)
-        _hasDueDate = State(initialValue: baby?.dueDate != nil)
-        _dueDate = State(initialValue: baby?.dueDate ?? baby?.birthDate ?? now)
-        _avatar = State(initialValue: baby?.avatar)
+        _birthTimePicker = State(initialValue: (baby?.birthTime ?? ClockTime(hour: 12)).date(on: baby?.birthDate ?? now, in: .current))
+        _dueDatePicker = State(initialValue: baby?.dueDate ?? baby?.birthDate ?? now)
     }
 
     var body: some View {
@@ -58,26 +44,26 @@ struct BabyEditorScreen: View {
                             .listRowBackground(Color.clear)
                     }
                     Section {
-                        TextField("Name", text: $name)
+                        TextField("Name", text: $draft.name)
                             .textContentType(.givenName)
-                        DateField("Birth date", selection: $birthDate, in: ...model.store.now, displayedComponents: .date)
+                        DateField("Birth date", selection: $draft.birthDate, in: ...model.store.now, displayedComponents: .date)
                             .accessibilityIdentifier("baby.birthDate")
-                        Toggle("Birth time", isOn: $hasBirthTime.animation())
+                        Toggle("Birth time", isOn: hasBirthTime.animation())
                             .accessibilityIdentifier("baby.hasBirthTime")
-                        if hasBirthTime {
-                            DateField("Time", selection: $birthTime, displayedComponents: .hourAndMinute)
+                        if draft.birthTime != nil {
+                            DateField("Time", selection: birthTimeSelection, displayedComponents: .hourAndMinute)
                                 .accessibilityIdentifier("baby.birthTime")
                         }
-                        Picker("Sex", selection: $sex) {
+                        Picker("Sex", selection: $draft.sex) {
                             Text("Female").tag(Sex.female as Sex?)
                             Text("Male").tag(Sex.male as Sex?)
                         }
                         .pickerStyle(.segmented)
                     }
                     Section {
-                        Toggle("Due date", isOn: $hasDueDate.animation())
-                        if hasDueDate {
-                            DateField("Due date", selection: $dueDate, displayedComponents: .date)
+                        Toggle("Due date", isOn: hasDueDate.animation())
+                        if draft.dueDate != nil {
+                            DateField("Due date", selection: dueDateSelection, displayedComponents: .date)
                                 .accessibilityIdentifier("baby.dueDate")
                         }
                     } footer: {
@@ -86,7 +72,7 @@ struct BabyEditorScreen: View {
                 }
             }
             .outfitList(.settings)
-            .navigationTitle(existing == nil ? Text("Add Baby") : Text("Edit Baby"))
+            .navigationTitle(draft.isEditing ? Text("Edit Baby") : Text("Add Baby"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -96,7 +82,7 @@ struct BabyEditorScreen: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmedName.isEmpty || sex == nil)
+                        .disabled(!draft.canSave)
                 }
             }
             .photosPicker(isPresented: $choosingPhoto, selection: $photoItem, matching: .images)
@@ -111,12 +97,12 @@ struct BabyEditorScreen: View {
             }
             .sheet(isPresented: $choosingEmoji) {
                 EmojiPickerSheet(
-                    initialEmoji: { if case .emoji(let emoji, _) = avatar { emoji } else { nil } }(),
-                    initialColor: { if case .emoji(_, let color) = avatar { color } else { nil } }(),
-                    babyName: name,
-                    defaultColor: AvatarColor.defaultColor(for: id)
+                    initialEmoji: { if case .emoji(let emoji, _) = draft.avatar { emoji } else { nil } }(),
+                    initialColor: { if case .emoji(_, let color) = draft.avatar { color } else { nil } }(),
+                    babyName: draft.name,
+                    defaultColor: AvatarColor.defaultColor(for: draft.id)
                 ) { emoji, color in
-                    avatar = .emoji(emoji, color: color)
+                    draft.avatar = .emoji(emoji, color: color)
                 }
             }
             .fullScreenCover(item: $photoStep) { step in
@@ -128,12 +114,46 @@ struct BabyEditorScreen: View {
                     AvatarCropperView(image: image) {
                         photoStep = nil
                     } onChoose: { jpeg in
-                        avatar = .photo(jpeg)
+                        draft.avatar = .photo(jpeg)
                         photoStep = nil
                     }
                 }
             }
         }
+    }
+
+    private var hasBirthTime: Binding<Bool> {
+        Binding(
+            get: { draft.birthTime != nil },
+            set: { draft.birthTime = $0 ? ClockTime(from: birthTimePicker, in: .current) : nil }
+        )
+    }
+
+    private var birthTimeSelection: Binding<Date> {
+        Binding(
+            get: { birthTimePicker },
+            set: {
+                birthTimePicker = $0
+                draft.birthTime = ClockTime(from: $0, in: .current)
+            }
+        )
+    }
+
+    private var hasDueDate: Binding<Bool> {
+        Binding(
+            get: { draft.dueDate != nil },
+            set: { draft.dueDate = $0 ? dueDatePicker : nil }
+        )
+    }
+
+    private var dueDateSelection: Binding<Date> {
+        Binding(
+            get: { dueDatePicker },
+            set: {
+                dueDatePicker = $0
+                draft.dueDate = $0
+            }
+        )
     }
 
     private var avatarMenu: some View {
@@ -143,46 +163,29 @@ struct BabyEditorScreen: View {
                 Button("Take Photo", systemImage: "camera") { photoStep = .camera }
             }
             Button("Choose Emoji", systemImage: "face.smiling") { choosingEmoji = true }
-            switch avatar {
+            switch draft.avatar {
             case .photo:
-                Button("Remove Photo", systemImage: "trash", role: .destructive) { avatar = nil }
+                Button("Remove Photo", systemImage: "trash", role: .destructive) { draft.avatar = nil }
             case .emoji:
-                Button("Remove Emoji", systemImage: "trash", role: .destructive) { avatar = nil }
+                Button("Remove Emoji", systemImage: "trash", role: .destructive) { draft.avatar = nil }
             case nil:
                 EmptyView()
             }
         } label: {
             VStack(spacing: 8) {
-                BabyAvatarView(avatar: avatar, name: name, colorIndex: BabyAvatarView.colorIndex(of: id), size: 92)
-                Text(avatar == nil ? "Add Photo or Emoji" : "Edit")
+                BabyAvatarView(avatar: draft.avatar, name: draft.name, colorIndex: BabyAvatarView.colorIndex(of: draft.id), size: 92)
+                Text(draft.avatar == nil ? "Add Photo or Emoji" : "Edit")
                     .font(.subheadline)
             }
         }
         .accessibilityIdentifier("baby.avatar.menu")
     }
 
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     private func save() {
-        guard let sex else { return }
-        let due = hasDueDate ? dueDate : nil
-        let time = hasBirthTime ? ClockTime(from: birthTime, in: .current) : nil
+        guard draft.canSave else { return }
         let saved = model.attempt {
-            if let existing {
-                try model.store.updateBaby(existing.id) {
-                    $0.name = trimmedName
-                    $0.birthDate = birthDate
-                    $0.sex = sex
-                    $0.dueDate = due
-                    $0.birthTime = time
-                    $0.avatar = avatar
-                }
-            } else {
-                let baby = try model.store.addBaby(
-                    id: id, to: model.familyID, name: trimmedName, birthDate: birthDate, sex: sex, dueDate: due, avatar: avatar, birthTime: time
-                )
+            let baby = try model.store.save(draft, in: model.familyID)
+            if !draft.isEditing {
                 model.select(baby.id)
             }
         }

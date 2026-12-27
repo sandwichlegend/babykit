@@ -115,6 +115,65 @@ struct MilkFlowTests {
         #expect(flow.net == 90)
     }
 
+    @Test("Leading zero days count in active days and run rate when the Family logged milk before the range")
+    func runRateCountsLeadingZeroDaysAfterPriorMilk() throws {
+        let phone = try Phone(now: utc(2026, 3, 10, 9))
+        let baby = try phone.addBaby()
+        try phone.log.log(pumped(at: utc(2026, 2, 20, 8), 300), for: baby.id)
+        try phone.log.log(pumped(at: utc(2026, 3, 9, 8), 300), for: baby.id)
+        try phone.log.log(bottle(at: utc(2026, 3, 9, 9), 120, .breastMilk), for: baby.id)
+        try phone.log.log(pumped(at: utc(2026, 3, 10, 8), 500), for: baby.id)
+
+        let flow = try #require(try phone.log.milkFlow(in: phone.family.id, range: .sevenDays, calendar: .utc))
+
+        #expect(flow.activeDays.map(\.day) == (4...10).map { utc(2026, 3, $0) })
+        #expect(flow.runRate?.pumped == 50)
+        #expect(flow.runRate?.used == 20)
+        #expect(flow.runRate?.net == 30)
+
+        let lookback = try Phone(now: utc(2026, 3, 10, 9))
+        let lookbackBaby = try lookback.addBaby()
+        try lookback.log.log(bottle(at: utc(2026, 3, 2, 8), 120, .breastMilk), for: lookbackBaby.id)
+        try lookback.log.log(pumped(at: utc(2026, 3, 9, 8), 300), for: lookbackBaby.id)
+
+        let lookbackFlow = try #require(try lookback.log.milkFlow(in: lookback.family.id, range: .sevenDays, calendar: .utc))
+
+        #expect(lookbackFlow.activeDays.map(\.day) == (4...10).map { utc(2026, 3, $0) })
+        #expect(lookbackFlow.runRate?.pumped == 50)
+        #expect(lookbackFlow.runRate?.used == 0)
+        #expect(lookbackFlow.runRate?.net == 50)
+
+        let todayOnly = try Phone(now: utc(2026, 3, 10, 9))
+        let todayOnlyBaby = try todayOnly.addBaby()
+        try todayOnly.log.log(pumped(at: utc(2026, 2, 20, 8), 300), for: todayOnlyBaby.id)
+        try todayOnly.log.log(pumped(at: utc(2026, 3, 10, 8), 120), for: todayOnlyBaby.id)
+
+        let todayOnlyFlow = try #require(try todayOnly.log.milkFlow(in: todayOnly.family.id, range: .sevenDays, calendar: .utc))
+
+        #expect(todayOnlyFlow.activeDays.map(\.day) == (4...10).map { utc(2026, 3, $0) })
+        #expect(todayOnlyFlow.runRate?.pumped == 0)
+        #expect(todayOnlyFlow.runRate?.used == 0)
+        #expect(todayOnlyFlow.runRate?.net == 0)
+    }
+
+    @Test("When a Family's first milk falls inside the range, active days and run rate start on that day")
+    func runRateStartsAtFirstMilkInsideRange() throws {
+        let phone = try Phone(now: utc(2026, 3, 10, 9))
+        let baby = try phone.addBaby()
+        try phone.log.log(bottle(at: utc(2026, 2, 20, 6), 120, .formula), for: baby.id)
+        try phone.log.log(.pumping(PumpingSession(.moment(at: utc(2026, 2, 20, 8), sides: [.both]))), for: baby.id)
+        try phone.log.log(pumped(at: utc(2026, 3, 6, 8), 200), for: baby.id)
+        try phone.log.log(bottle(at: utc(2026, 3, 8, 9), 80, .breastMilk), for: baby.id)
+        try phone.log.log(pumped(at: utc(2026, 3, 10, 8), 500), for: baby.id)
+
+        let flow = try #require(try phone.log.milkFlow(in: phone.family.id, range: .sevenDays, calendar: .utc))
+
+        #expect(flow.activeDays.map(\.day) == (6...10).map { utc(2026, 3, $0) })
+        #expect(flow.runRate?.pumped == 50)
+        #expect(flow.runRate?.used == 20)
+        #expect(flow.runRate?.net == 30)
+    }
+
     @Test("The 7-day average ramps up from the first day with any milk, with no value on the days before it")
     func rollingNetRampsUp() throws {
         let phone = try Phone(now: utc(2026, 3, 10, 9))

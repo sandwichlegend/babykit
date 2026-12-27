@@ -429,6 +429,106 @@ struct WatchHandoffSyncTests {
         #expect(link.watch.resolveTap(on: .breastfeed, now: link.now + 60).isContinueOffer == false)
     }
 
+    @Test("Suggested Side updates offline after paused and finished Breastfeeds and matches the iPhone")
+    func offlineSuggestedSideMatchesPhoneRule() throws {
+        let home = try Household()
+        let link = try paired(home)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .left)
+
+        link.isOnline = false
+
+        let paused = try started(try link.watch.startBreastfeed(on: .left, now: link.now))
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .left)
+        home.mums.clock.set(utc(2026, 3, 10, 9, 15))
+        try link.watch.endTimer(entryID(of: paused), now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        home.mums.clock.set(utc(2026, 3, 10, 10, 0))
+        let nextDefault = try started(try link.watch.startBreastfeed(on: nil, now: link.now))
+        guard case .createEntry(_, .breastfeed(let startedFeed), _) = nextDefault.command else {
+            Issue.record("Expected Breastfeed create command")
+            return
+        }
+        #expect(startedFeed.timing.breasts == [.right])
+        home.mums.clock.set(utc(2026, 3, 10, 10, 15))
+        try link.watch.switchBreastfeedSide(entryID(of: nextDefault), to: .left, now: link.now)
+        home.mums.clock.set(utc(2026, 3, 10, 10, 21))
+        try link.watch.endTimer(entryID(of: nextDefault), now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .left)
+
+        home.mums.clock.set(utc(2026, 3, 10, 11, 0))
+        let tied = try started(try link.watch.startBreastfeed(on: .left, now: link.now))
+        home.mums.clock.set(utc(2026, 3, 10, 11, 10))
+        try link.watch.switchBreastfeedSide(entryID(of: tied), to: .right, now: link.now)
+        home.mums.clock.set(utc(2026, 3, 10, 11, 20))
+        try link.watch.endTimer(entryID(of: tied), now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        home.mums.clock.set(utc(2026, 3, 10, 12, 0))
+        try link.watch.logBreastfeedMoment(sides: [.left], now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .left)
+
+        home.mums.clock.set(utc(2026, 3, 10, 13, 0))
+        let finished = Breastfeed(
+            sides: [Side(breast: .left, start: utc(2026, 3, 10, 12, 40), end: utc(2026, 3, 10, 12, 55))],
+            endedAt: utc(2026, 3, 10, 12, 55)
+        )
+        try link.watch.log(.breastfeed(finished), now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        link.isOnline = true
+        try link.deliver()
+        #expect(try home.mums.log.nextSide(for: home.baby.id) == .right)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+    }
+
+    @Test("A Watch Breastfeed older than the iPhone's latest ended one does not change the suggested Side")
+    func olderWatchBreastfeedDoesNotChangeSuggestedSide() throws {
+        let home = try Household()
+        let latestOnPhone = Breastfeed(
+            sides: [Side(breast: .left, start: utc(2026, 3, 10, 8, 30), end: utc(2026, 3, 10, 8, 45))],
+            endedAt: utc(2026, 3, 10, 8, 45)
+        )
+        try home.mums.log.log(.breastfeed(latestOnPhone), for: home.baby.id)
+        let link = try paired(home)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        link.isOnline = false
+        let olderTimed = Breastfeed(
+            sides: [Side(breast: .right, start: utc(2026, 3, 10, 7, 0), end: utc(2026, 3, 10, 7, 15))],
+            endedAt: utc(2026, 3, 10, 7, 15)
+        )
+        try link.watch.log(.breastfeed(olderTimed), now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        try link.watch.logBreastfeedMoment(sides: [.left], at: utc(2026, 3, 10, 8, 0), now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        link.isOnline = true
+        try link.deliver()
+        #expect(try home.mums.log.nextSide(for: home.baby.id) == .right)
+    }
+
+    @Test("Pausing a phone-started Breastfeed offline updates the suggested Side using both devices' Sides")
+    func phoneStartedBreastfeedPausedOfflineUpdatesSuggestedSide() throws {
+        let home = try Household()
+        guard case .started(let feed) = try home.mums.log.startBreastfeed(for: home.baby.id, on: .left, at: utc(2026, 3, 10, 8, 40)) else {
+            Issue.record("Expected started Breastfeed")
+            return
+        }
+        try home.mums.log.switchSide(feed.id, to: .breastfeed(.right), at: utc(2026, 3, 10, 8, 55))
+        let link = try paired(home)
+
+        link.isOnline = false
+        home.mums.clock.set(utc(2026, 3, 10, 9, 1))
+        try link.watch.endTimer(feed.id, now: link.now)
+        #expect(link.resolved.selectedBaby?.suggestedBreastSide == .right)
+
+        link.isOnline = true
+        try link.deliver()
+        #expect(try home.mums.log.nextSide(for: home.baby.id) == .right)
+    }
+
     @Test("A late Side command can't change a newer Side or another Entry, and a resent one adds no Side")
     func lateSideCommand() throws {
         let home = try Household()

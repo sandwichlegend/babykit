@@ -221,7 +221,7 @@ public final class WatchLocalEngine {
 
     public func startBreastfeed(on breast: Breast? = nil, at time: Date? = nil, for babyID: BabyID? = nil, now: Date) throws -> WatchStartResult {
         let (_, baby) = try target(babyID)
-        let side = breast ?? baby.suggestedBreastSide
+        let side = breast ?? resolvedState(now: now).family?.baby(baby.id)?.suggestedBreastSide ?? baby.suggestedBreastSide
         return try start(.breastfeed(Breastfeed(sides: [Side(breast: side, start: time ?? now)])), for: baby.id, now: now)
     }
 
@@ -359,7 +359,7 @@ public final class WatchLocalEngine {
     private func enqueueTimerCommand(_ command: WatchTargetedTimerCommand, entryID: EntryID, babyID: BabyID, requestID: UUID? = nil, now: Date)
         throws -> WatchPendingAction
     {
-        guard case .ready(let family) = state.lastSnapshot?.state else { throw WatchEngineError.notSetUp }
+        guard let family = resolvedState(now: now).family else { throw WatchEngineError.notSetUp }
         let title = family.recentEntries.first { $0.entryID == entryID }?.summary ?? "Timer"
         return try enqueue(
             .timerCommand(entryID: entryID, command: command, at: now),

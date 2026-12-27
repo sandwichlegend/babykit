@@ -167,22 +167,58 @@ extension WatchFamilyState {
     /// This state with the Watch's saves applied in order. A save the snapshot already shows changes nothing.
     func overlaying(_ actions: [WatchPendingAction]) -> WatchFamilyState {
         var state = self
-        for timer in activeTimers where timer.currentRunStartedAt == nil {
-            if let pausedAt = timer.pausedAt { state.end(timer, at: pausedAt) }
+        var overlaidBreastfeeds: [EntryID: (babyID: BabyID, timing: SideTiming<Breast>)] = [:]
+        var deletedIDs: Set<EntryID> = []
+        for var timer in activeTimers where timer.currentRunStartedAt == nil {
+            if let pausedAt = timer.pausedAt {
+                if var timing = timer.breastfeedTiming {
+                    try? timing.updateTimer { timer throws(TimerError) in try timer.end(at: pausedAt) }
+                    overlaidBreastfeeds[timer.entryID] = (timer.babyID, timing)
+                    timer.breastfeedSides = timing.timer?.sides
+                }
+                state.end(timer, at: pausedAt)
+            }
         }
         state.activeTimers.removeAll { $0.currentRunStartedAt == nil }
         for action in actions {
             let pending = action.isAwaitingPhone
             switch action.command {
             case .createEntry(let entryID, let payload, let notes):
-                state.addCreated(entryID, payload: payload, notes: notes, babyID: action.babyID, pending: pending)
+                if state.addCreated(entryID, payload: payload, notes: notes, babyID: action.babyID, pending: pending),
+                   case .breastfeed(let breastfeed) = payload {
+                    overlaidBreastfeeds[entryID] = (action.babyID, breastfeed.timing)
+                }
             case .deleteEntry(let entryID):
+                deletedIDs.insert(entryID)
+                overlaidBreastfeeds.removeValue(forKey: entryID)
                 state.recentEntries.removeAll { $0.entryID == entryID }
                 state.history?.removeAll { $0.entryID == entryID }
                 state.activeTimers.removeAll { $0.entryID == entryID }
                 state.continuable.removeAll { $0.entryID == entryID }
             case .timerCommand(let entryID, let command, let at):
-                state.apply(command, to: entryID, at: at, pending: pending)
+                state.apply(command, to: entryID, at: at, pending: pending, breastfeeds: &overlaidBreastfeeds)
+            }
+        }
+        for index in state.babies.indices {
+            let babyID = state.babies[index].id
+            guard let newest = overlaidBreastfeeds
+                .compactMap({ id, item -> (id: EntryID, start: Date, timing: SideTiming<Breast>)? in
+                    guard item.babyID == babyID, !item.timing.isRunning, let start = item.timing.startedAt else { return nil }
+                    return (id, start, item.timing)
+                })
+                .max(by: { ($0.start, $0.id.rawValue) < ($1.start, $1.id.rawValue) })
+            else { continue }
+            let baselineStart = (
+                recentEntries
+                    .filter { $0.babyID == babyID && $0.kind == .breastfeed && !$0.isRunning && !deletedIDs.contains($0.entryID) && overlaidBreastfeeds[$0.entryID] == nil }
+                    .map(\.startedAt)
+                + continuable
+                    .filter { $0.babyID == babyID && $0.kind == .breastfeed && !deletedIDs.contains($0.entryID) && overlaidBreastfeeds[$0.entryID] == nil }
+                    .map(\.startedAt)
+            ).max()
+            if let baselineStart, newest.start < baselineStart { continue }
+            if let side = newest.timing.nextSide(at: newest.timing.endedAt ?? newest.start) {
+                state.babies[index].suggestedBreastSide = side
             }
         }
         state.recentEntries.sort { ($0.startedAt, $0.entryID.rawValue) > ($1.startedAt, $1.entryID.rawValue) }
@@ -206,8 +242,9 @@ extension WatchFamilyState {
         return (categoryName, payload.medicationID.flatMap(medication).map { ($0.name, $0.unit) })
     }
 
-    private mutating func addCreated(_ entryID: EntryID, payload: EntryPayload, notes: String, babyID: BabyID, pending: Bool) {
-        guard !recentEntries.contains(where: { $0.entryID == entryID }) else { return }
+    @discardableResult
+    private mutating func addCreated(_ entryID: EntryID, payload: EntryPayload, notes: String, babyID: BabyID, pending: Bool) -> Bool {
+        guard !recentEntries.contains(where: { $0.entryID == entryID }) else { return false }
         recentEntries.append(
             WatchRecentEntry(
                 entryID: entryID, babyID: babyID, payload: payload, summary: summary(of: payload, notes: notes),
@@ -226,24 +263,41 @@ extension WatchFamilyState {
            !activeTimers.contains(where: { $0.entryID == entryID }) {
             activeTimers.append(timer)
         }
-        guard payload.kind == .breastfeed || payload.kind == .pumping, !payload.isRunning else { return }
+        guard payload.kind == .breastfeed || payload.kind == .pumping, !payload.isRunning else { return true }
         let start = entry.startedAt
         let newer = continuable.first { $0.babyID == babyID && $0.kind == payload.kind }.map { start >= $0.startedAt } ?? true
-        guard newer else { return }
+        guard newer else { return true }
         continuable.removeAll { $0.babyID == babyID && $0.kind == payload.kind }
         if let summary = WatchContinuableSummary(entry, loggedByName: memberName) { continuable.append(summary) }
+        return true
     }
 
-    private mutating func apply(_ command: WatchTargetedTimerCommand, to entryID: EntryID, at: Date, pending: Bool) {
+    private mutating func apply(
+        _ command: WatchTargetedTimerCommand,
+        to entryID: EntryID,
+        at: Date,
+        pending: Bool,
+        breastfeeds: inout [EntryID: (babyID: BabyID, timing: SideTiming<Breast>)]
+    ) {
         if let index = activeTimers.firstIndex(where: { $0.entryID == entryID }) {
             var timer = activeTimers[index]
             timer.isPendingOnWatch = timer.isPendingOnWatch || pending
             switch command {
             case .end, .legacyPause:
+                if var timing = breastfeeds[entryID]?.timing ?? timer.breastfeedTiming {
+                    try? timing.updateTimer { timer throws(TimerError) in try timer.end(at: at) }
+                    breastfeeds[entryID] = (timer.babyID, timing)
+                    timer.breastfeedSides = timing.timer?.sides
+                }
                 activeTimers.remove(at: index)
                 end(timer, at: at)
                 return
             case .switchBreastfeedSide(let breast, _):
+                if var timing = breastfeeds[entryID]?.timing ?? timer.breastfeedTiming {
+                    try? timing.updateTimer { timer throws(TimerError) in try timer.put(on: breast, at: at) }
+                    breastfeeds[entryID] = (timer.babyID, timing)
+                    timer.breastfeedSides = timing.timer?.sides
+                }
                 timer.run(from: at)
                 if timer.activeBreast != breast { markBothSides(of: entryID) }
                 timer.activeBreast = breast
@@ -278,16 +332,20 @@ extension WatchFamilyState {
             }
             continuable.remove(at: index)
             if let breast, ended.lastBreast != breast { markBothSides(of: entryID) }
-            activeTimers.append(
-                WatchTimerSummary(
-                    entryID: ended.entryID, babyID: ended.babyID, kind: ended.kind, timerKind: ended.kind == .breastfeed ? .side : .pumping,
-                    startedAt: ended.startedAt, elapsedBeforeCurrentRun: ended.elapsed, currentRunStartedAt: at,
-                    activeBreast: breast, activePumpingBreast: pumpingBreast,
-                    loggedBy: ended.loggedBy ?? scope.memberID,
-                    loggedByName: ended.loggedByName ?? memberName,
-                    isPendingOnWatch: pending
-                )
+            var resumed = WatchTimerSummary(
+                entryID: ended.entryID, babyID: ended.babyID, kind: ended.kind, timerKind: ended.kind == .breastfeed ? .side : .pumping,
+                startedAt: ended.startedAt, elapsedBeforeCurrentRun: ended.elapsed, currentRunStartedAt: at,
+                activeBreast: breast, activePumpingBreast: pumpingBreast,
+                loggedBy: ended.loggedBy ?? scope.memberID,
+                loggedByName: ended.loggedByName ?? memberName,
+                isPendingOnWatch: pending
             )
+            if let breast, var timing = breastfeeds[entryID]?.timing ?? ended.breastfeedTiming {
+                try? timing.updateTimer { timer throws(TimerError) in try timer.continue(on: breast, at: at) }
+                breastfeeds[entryID] = (ended.babyID, timing)
+                resumed.breastfeedSides = timing.timer?.sides
+            }
+            activeTimers.append(resumed)
             if let row = recentEntries.firstIndex(where: { $0.entryID == entryID }) {
                 recentEntries[row].isRunning = true
                 recentEntries[row].endedAt = nil
@@ -316,13 +374,13 @@ extension WatchFamilyState {
         }
         guard timer.kind == .breastfeed || timer.kind == .pumping else { return }
         continuable.removeAll { $0.babyID == timer.babyID && $0.kind == timer.kind }
-        continuable.append(
-            WatchContinuableSummary(
-                entryID: timer.entryID, babyID: timer.babyID, kind: timer.kind, startedAt: timer.startedAt, endedAt: end,
-                elapsed: timer.elapsed(at: end), lastBreast: timer.activeBreast, lastPumpingBreast: timer.activePumpingBreast,
-                loggedBy: timer.loggedBy, loggedByName: timer.loggedByName
-            )
+        var summary = WatchContinuableSummary(
+            entryID: timer.entryID, babyID: timer.babyID, kind: timer.kind, startedAt: timer.startedAt, endedAt: end,
+            elapsed: timer.elapsed(at: end), lastBreast: timer.activeBreast, lastPumpingBreast: timer.activePumpingBreast,
+            loggedBy: timer.loggedBy, loggedByName: timer.loggedByName
         )
+        summary.breastfeedSides = timer.breastfeedSides
+        continuable.append(summary)
     }
 }
 
@@ -330,5 +388,19 @@ extension WatchTimerSummary {
     fileprivate mutating func run(from time: Date) {
         elapsedBeforeCurrentRun = elapsed(at: time)
         currentRunStartedAt = time
+    }
+
+    fileprivate var breastfeedTiming: SideTiming<Breast>? {
+        if let sides = breastfeedSides { return .timed(SideTimer(sides: sides)) }
+        guard kind == .breastfeed, let breast = activeBreast else { return nil }
+        return .timed(SideTimer(sides: [Side(breast: breast, start: startedAt)]))
+    }
+}
+
+extension WatchContinuableSummary {
+    fileprivate var breastfeedTiming: SideTiming<Breast>? {
+        if let sides = breastfeedSides { return .timed(SideTimer(sides: sides, endedAt: endedAt)) }
+        guard kind == .breastfeed, let breast = lastBreast else { return nil }
+        return .timed(SideTimer(sides: [Side(breast: breast, start: startedAt, end: endedAt)], endedAt: endedAt))
     }
 }
