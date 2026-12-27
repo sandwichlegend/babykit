@@ -632,6 +632,49 @@ struct ExportTests {
         #expect(try text("Bath.csv").contains("Wren,2026-03-09 18:00:00,2026-03-09T18:00:00Z,2026-03-09 18:15:00,2026-03-09T18:15:00Z,15,"))
     }
 
+    @Test("Exported Duration (min) for Breastfeeds and Pumping sessions leaves out breaks before a Continue and is blank while running")
+    func continuedSessionDurationExcludesBreaks() throws {
+        let phone = try Phone(now: utc(2026, 3, 10, 12))
+        let robin = try phone.addBaby("Robin")
+        let breastfeed = Breastfeed(sides: [
+            Side(breast: .left, start: utc(2026, 3, 10, 9), end: utc(2026, 3, 10, 9, 10)),
+            Side(breast: .right, start: utc(2026, 3, 10, 9, 30), end: utc(2026, 3, 10, 9, 40)),
+        ], endedAt: utc(2026, 3, 10, 9, 40))
+        let runningBreastfeed = Breastfeed(sides: [
+            Side(breast: .left, start: utc(2026, 3, 10, 11, 30)),
+        ])
+        let pumping = PumpingSession(sides: [
+            Side(breast: .left, start: utc(2026, 3, 10, 10), end: utc(2026, 3, 10, 10, 15)),
+            Side(breast: .both, start: utc(2026, 3, 10, 10, 45), end: utc(2026, 3, 10, 11)),
+        ], endedAt: utc(2026, 3, 10, 11))
+        try phone.log.log(.breastfeed(breastfeed), for: robin.id)
+        try phone.log.log(.breastfeed(runningBreastfeed), for: robin.id)
+        try phone.log.log(.pumping(pumping), for: robin.id)
+
+        let files = try phone.log.exportFiles(of: phone.family.id, timeZone: .gmt)
+        func text(_ name: String) throws -> String {
+            String(decoding: try #require(files.first { $0.name == name }).data, as: UTF8.self)
+        }
+
+        #expect(try text("Breastfeeds.csv") == lines(
+            "Baby,Start,Start (ISO 8601),End,End (ISO 8601),Duration (min),Left (min),Right (min),First side,Notes,Logged by,Imported",
+            "Robin,2026-03-10 09:00:00,2026-03-10T09:00:00Z,2026-03-10 09:40:00,2026-03-10T09:40:00Z,20,10,10,Left,,Mum,No",
+            "Robin,2026-03-10 11:30:00,2026-03-10T11:30:00Z,,,,0,0,Left,,Mum,No"
+        ))
+        #expect(try text("Pumping sessions.csv") == lines(
+            "Baby,Start,Start (ISO 8601),End,End (ISO 8601),Duration (min),Left (min),Right (min),Both (min),Left (ml),Right (ml),Both (ml),Total (ml),Notes,Logged by,Imported",
+            "Robin,2026-03-10 10:00:00,2026-03-10T10:00:00Z,2026-03-10 11:00:00,2026-03-10T11:00:00Z,30,15,0,15,,,,,,Mum,No"
+        ))
+
+        let zip = try phone.log.exportZip(of: phone.family.id, timeZone: .gmt)
+        let restored = try Phone(now: utc(2026, 3, 11, 9))
+        try restored.log.restore(try FamilyArchive.decode(zip), into: restored.family.id)
+        let restoredBaby = try #require(try restored.log.babies(in: restored.family.id).first)
+        let restoredPayloads = try restored.log.entries(for: restoredBaby.id).map(\.payload)
+        #expect(restoredPayloads.contains(.breastfeed(breastfeed)))
+        #expect(restoredPayloads.contains(.pumping(pumping)))
+    }
+
     @Test("The Export zip holds the same files, and babylog restores from the zip itself")
     func exportZip() throws {
         let (phone, _, _) = try busyFamily()

@@ -460,6 +460,37 @@ struct AskPromptTests {
     }
 
     @MainActor
+    @Test(
+        "Bottle limits count an exact match in either unit and format the limit naturally",
+        arguments: [
+            (UnitSystem.imperial, Volume(100, .milliliters), "how many bottles were 100 ml or less?", 1, "at most 3.4 oz, inclusive."),
+            (.imperial, Volume(100, .milliliters), "how many bottles were over 100 ml?", 0, "over 3.4 oz."),
+            (.metric, Volume(4, .fluidOunces), "how many bottles were over 4 oz?", 0, "over 118.3 mL."),
+            (.metric, Volume(4, .fluidOunces), "how many bottles were 4 oz or less?", 1, "at most 118.3 mL, inclusive."),
+            (.imperial, Volume(4, .fluidOunces), "how many bottles were over 4 oz?", 0, "over 4 oz."),
+            (.imperial, Volume(4, .fluidOunces), "how many bottles were 4 oz or less?", 1, "at most 4 oz, inclusive."),
+            (.metric, Volume(100, .milliliters), "how many bottles were over 100 ml?", 0, "over 100 mL."),
+            (.metric, Volume(100, .milliliters), "how many bottles were 100 ml or less?", 1, "at most 100 mL, inclusive."),
+        ]
+    )
+    func bottleLimitsAcrossUnits(units: UnitSystem, amount: Volume, question: String, expectedCount: Int, filterText: String) throws {
+        let book = try InsightLog()
+        try book.add(.bottle(BottleFeed(at: utc(2026, 3, 2, 9), amount: amount, contents: .breastMilk)))
+        let session = AskAnalyticsSession(context: AskSessionContext(store: book.log, babyID: book.baby.id, babyName: "Robin", unitSystem: units, calendar: .utc, seedHighlight: nil))
+        session.question = question
+
+        let count = try session.statistics(StatisticsArguments(
+            metric: "bottleCount", startDate: "2026-03-02", endDate: "2026-03-02", minimumSessionsPerDay: nil, groupBy: "none", bottleContents: nil, limits: nil
+        ))
+        #expect(count.contains("\(expectedCount) matching sessions."), "\(count)")
+
+        let grouped = try session.statistics(StatisticsArguments(
+            metric: "bottleCount", startDate: "2026-03-02", endDate: "2026-03-02", minimumSessionsPerDay: nil, groupBy: "day", bottleContents: nil, limits: nil
+        ))
+        #expect(grouped.contains("Filters: amount per session \(filterText)"), "\(grouped)")
+    }
+
+    @MainActor
     @Test("The analytics tools apply each filter, keep each comparison's direction, and read only this Baby's active entries")
     func analyticsTools() throws {
         let book = try InsightLog()

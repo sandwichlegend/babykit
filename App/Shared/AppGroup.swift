@@ -50,10 +50,10 @@ enum AccountStoreError: Error, Equatable {
 
 @MainActor
 struct AccountStores {
-    private static let originalAccountKey = "syncAccount"
-    private static let activeAccountKey = "activeLogAccount"
+    static let originalAccountKey = "syncAccount"
+    static let activeAccountKey = "activeLogAccount"
     private static let unavailableKey = "logStoreUnavailable"
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
     private let baseURL: URL
 
     init(defaults: UserDefaults = AppGroup.defaults, baseURL: URL = AppGroup.storeURL) {
@@ -66,11 +66,11 @@ struct AccountStores {
         nonmutating set { defaults.set(newValue, forKey: Self.unavailableKey) }
     }
 
-    private var activeAccount: String? { defaults.string(forKey: Self.activeAccountKey) }
+    var activeAccount: String? { defaults.string(forKey: Self.activeAccountKey) }
 
     // Older builds wrote syncAccount before transferring ownership. The saved Member still
     // identifies the original owner, or has a local UUID if first sign-in was interrupted.
-    private var originalAccount: String? {
+    var originalAccount: String? {
         guard let synced = defaults.string(forKey: Self.originalAccountKey) else { return nil }
         if activeAccount == nil, let local = MemberID.stored(in: defaults), UUID(uuidString: local) == nil {
             return local
@@ -91,26 +91,6 @@ struct AccountStores {
         )
     }
 
-    @discardableResult
-    func activate(_ user: String, in store: BabyLog) throws -> Bool {
-        let previous = account
-        let original = originalAccount ?? user
-        let switched = previous != nil && previous != user
-        if activeAccount == nil {
-            try store.adoptMemberID(MemberID(rawValue: original))
-            defaults.set(original, forKey: Self.originalAccountKey)
-            MemberID.remember(store.currentMemberID, in: defaults)
-        }
-        if switched {
-            isUnavailable = true
-            store.rebind(to: try container(for: user), currentMemberID: MemberID(rawValue: user))
-        }
-        defaults.set(user, forKey: Self.activeAccountKey)
-        MemberID.remember(store.currentMemberID, in: defaults)
-        isUnavailable = false
-        return switched
-    }
-
     func syncDirectory(for user: String, legacyRoot: URL) -> URL {
         guard user != originalAccount else { return legacyRoot.appending(path: user) }
         return accountFolder(for: user).appending(path: "sync")
@@ -121,7 +101,7 @@ struct AccountStores {
         return baseURL.deletingLastPathComponent().appending(path: "accounts").appending(path: name)
     }
 
-    private func container(for user: String?) throws -> ModelContainer {
+    func container(for user: String?) throws -> ModelContainer {
         guard let user, user != originalAccount else { return try BabyLog.container(at: baseURL) }
         let folder = accountFolder(for: user)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
