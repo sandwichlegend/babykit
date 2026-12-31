@@ -368,11 +368,11 @@ struct LogBottleFeedIntent: LiveActivityIntent {
         searchKeywords: ["milk", "formula", "ounces", "milliliters"]
     )
 
-    @Parameter(title: "Amount", description: "How much was in the bottle, with its unit, such as 2 fluid ounces. If no amount was given, leave this empty to be asked.")
+    @Parameter(title: "Amount", description: "Only for an amount given with a unit, such as 2 fluid ounces. Otherwise leave this empty.")
     var amount: Measurement<UnitVolume>?
 
     /// What the action asks for, because the system reads a bare "2" for `amount` as 2 liters.
-    @Parameter(title: "Amount in my units", description: "Only for an amount given without a unit. It uses the units you chose in BabyKit.")
+    @Parameter(title: "Amount in my units", description: "Only for an amount given without a unit. It uses the units you chose in BabyKit. If no amount was given, leave this empty to be asked.")
     var number: Double?
 
     @Parameter(title: "Repeat", description: "Choose Last only to log the same amount as the last Bottle feed.")

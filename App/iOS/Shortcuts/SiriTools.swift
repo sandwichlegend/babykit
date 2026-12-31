@@ -2,7 +2,7 @@ import AppIntents
 
 // The actions Siri may choose from any wording, filling in details such as "2 ounces" itself. While they are active,
 // Siri ignores every App Shortcut phrase, so each phrase in BabylogShortcuts needs an action here that covers it. The
-// "Start or End" actions are left out because Siri would have to guess between them and the separate ones.
+// "Toggle" phrases are the exception: Siri could pick "Start or End Sleep" for "start sleep" and end a running one.
 // ToolIntent first appears in the 27.3 SDK, and hosted CI still builds with Xcode 27.2.
 #if canImport(AppIntents, _version: 301.2)
 @available(iOS 27.3, *) extension StartBreastfeedIntent: ToolIntent {}
