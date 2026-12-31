@@ -23,7 +23,7 @@ Preconditions:
 - **Act.** `$AD open $APP "$SCHEME://act/diaper?baby=sample-baby-robin&diaper=dirty"`, accept. A Dirty Diaper change row appears with no editor.
 - **Toggle a timer.** `$AD open $APP "$SCHEME://act/sleep?baby=sample-baby-robin"` twice. The first starts a Sleep, the second ends it.
 - **Dose.** `$AD open $APP "$SCHEME://log/dose:sample-medication-vitamin-d?baby=sample-baby-robin"` opens a Vitamin D Dose.
-- **Shortcuts app.** Open `com.apple.shortcuts` with `$AD open com.apple.shortcuts` and find BabyKit Dev's actions. Running one should log as `Logged by You`.
+- **Shortcuts app.** Open `com.apple.shortcuts` with `$AD open com.apple.shortcuts` and find BabyKit Dev's actions. Running one should log as `Logged by You`. **Log Bottle** asks for the amount and **Last** repeats the last one. With the `timerbar` seed, each asks "Which Baby?".
 - **Proof.** Snapshot Home after each link.
 
 ## Gotchas

@@ -40,7 +40,8 @@ If **Couldn't open this account's log** appears during a switch, check that widg
 2. Edit the running Side's start in the app. Confirm the Live Activity updates.
 3. Set **Each Side** to 15 min under **Timer limits** in **Settings**. Start a Breastfeed and leave it for 15 minutes. Confirm the check-in notification offers "Ended X min ago" and "Still going", and that each one does what it says.
 4. Add the Home Screen widget and a Lock Screen widget. Log a Feed and a Diaper change. Confirm both widgets update.
-5. Ask Siri to start a Breastfeed. Assign a babylog action to the Action button and to Control Center, and run each one. Confirm the Entries show "Logged by You".
+5. Say "Log a bottle in BabyKit" and answer with an amount. Say "Repeat the last bottle in BabyKit". Confirm Siri says the same amount both times. Log a diaper and a dose, and confirm Siri asks for the type and reads the Dose back before saving. With two Babies, confirm it asks which one.
+6. Ask Siri to start a Breastfeed. Assign a babylog action to the Action button and to Control Center, and run each one. Confirm the Entries show "Logged by You".
 
 ## Lock Screen widgets
 

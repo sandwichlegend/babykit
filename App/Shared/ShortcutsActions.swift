@@ -36,6 +36,13 @@ struct BabyQuery: EntityQuery {
     }
 }
 
+/// Offers the Babies without `BabyQuery`'s default, which would fill in a Baby nobody chose and stop the action asking.
+struct BabyOptions: DynamicOptionsProvider {
+    func results() async throws -> [BabyEntity] {
+        try await BabyQuery().suggestedEntities()
+    }
+}
+
 extension BabyLog {
     @MainActor
     fileprivate static func forShortcut() async throws -> BabyLog {
@@ -126,10 +133,22 @@ enum DiaperOption: String, AppEnum {
     }
 }
 
+/// Its only case lets one App Shortcut hold both "Log a bottle" and "Repeat the last bottle", because an app gets 10.
+enum BottleRepeatOption: String, AppEnum {
+    case last
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Bottle feed to repeat"
+    static let caseDisplayRepresentations: [BottleRepeatOption: DisplayRepresentation] = [
+        .last: DisplayRepresentation(title: "Last", synonyms: ["Same", "Previous", "Most recent"])
+    ]
+}
+
 enum ShortcutError: Error, CustomLocalizedStringResourceConvertible {
     case noBaby
     case babyNotFound
     case emptyNote
+    case noLastBottleAmount(baby: String)
+    case bottleAmount
     case dose(NamedDoseError)
 
     var localizedStringResource: LocalizedStringResource {
@@ -137,6 +156,8 @@ enum ShortcutError: Error, CustomLocalizedStringResourceConvertible {
         case .noBaby: "Add a Baby in BabyKit first."
         case .babyNotFound: "That Baby is no longer in BabyKit."
         case .emptyNote: "Write something to log a Note."
+        case .noLastBottleAmount(let baby): "\(baby) has no Bottle feed amount to repeat."
+        case .bottleAmount: "That amount doesn't fit a bottle, so nothing was logged."
         case .dose(.unknownMedication(let name)): "No Medication called \(name) in BabyKit. Add it in Settings first."
         case .dose(.ambiguous(let name)): "Several Medications are named \(name). Rename one in Settings."
         case .dose(.archived(let medication)): "\(medication) is Archived. Bring it back in Settings to log a Dose."
@@ -154,18 +175,37 @@ enum ShortcutRun {
     static func change<Result>(_ babyEntity: BabyEntity?, _ change: (BabyLog, Baby) throws -> Result) async throws -> (Baby, Result) {
         try await BackgroundSync.prepareHandler?()
         let store = BabyLog.shared
-        let baby: Baby
-        if let babyEntity {
-            guard let found = try store.baby(BabyID(rawValue: babyEntity.id)) else { throw ShortcutError.babyNotFound }
-            baby = found
-        } else {
-            guard let found = try store.defaultBaby() else { throw ShortcutError.noBaby }
-            baby = found
-        }
+        let baby = try baby(babyEntity, in: store)
         let result = try change(store, baby)
         await TimerCoordinator.shared.refresh()
         await BackgroundSync.flush()
         return (baby, result)
+    }
+
+    static func baby(_ entity: BabyEntity?, in store: BabyLog) throws -> Baby {
+        if let entity {
+            guard let found = try store.baby(BabyID(rawValue: entity.id)) else { throw ShortcutError.babyNotFound }
+            return found
+        }
+        guard let found = try store.defaultBaby() else { throw ShortcutError.noBaby }
+        return found
+    }
+
+    static func startedPumping(on breast: PumpingBreast) -> IntentDialog {
+        switch breast {
+        case .left, .right: "Started Pumping on the \(breast.title) Side."
+        case .both: "Started Pumping on both Sides."
+        }
+    }
+}
+
+extension IntentParameter<BabyEntity?> {
+    /// The Baby set on the action, or the one picked aloud when there are several and none is set.
+    @MainActor
+    func resolved() async throws -> BabyEntity? {
+        if let wrappedValue { return wrappedValue }
+        let babies = try await BabyQuery().suggestedEntities()
+        return babies.count > 1 ? try await requestDisambiguation(among: babies, dialog: "Which Baby?") : babies.first
     }
 }
 
@@ -200,14 +240,14 @@ struct StartBreastfeedIntent: LiveActivityIntent {
     @Parameter(title: "Side")
     var side: SideOption?
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, entry) = try await ShortcutRun.change(baby) { store, baby in
+        let (baby, entry) = try await ShortcutRun.change($baby.resolved()) { store, baby in
             try store.startSide(side?.breast, for: baby.id)
         }
         guard case .breastfeed(let breastfeed) = entry.payload, let breast = breastfeed.timing.breasts.last else {
@@ -221,14 +261,14 @@ struct EndBreastfeedIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End Breastfeed"
     static let description = IntentDescription("Ends the running Breastfeed and its Side.")
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, ended) = try await ShortcutRun.change(baby) { store, baby in try store.endTimer(.side, for: baby.id) }
+        let (baby, ended) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.endTimer(.side, for: baby.id) }
         return ended == nil ? .result(dialog: "No Breastfeed is running for \(baby.name).") : .result(dialog: "Ended \(baby.name)'s Breastfeed.")
     }
 }
@@ -236,14 +276,14 @@ struct EndBreastfeedIntent: LiveActivityIntent {
 struct StartSleepIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Start Sleep"
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, start) = try await ShortcutRun.change(baby) { store, baby in try store.startSleep(for: baby.id) }
+        let (baby, start) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.startSleep(for: baby.id) }
         if case .alreadyRunning = start { return .result(dialog: "\(baby.name)'s Sleep is already running.") }
         return .result(dialog: "Started \(baby.name)'s Sleep.")
     }
@@ -252,14 +292,14 @@ struct StartSleepIntent: LiveActivityIntent {
 struct EndSleepIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End Sleep"
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, ended) = try await ShortcutRun.change(baby) { store, baby in try store.endTimer(.sleep, for: baby.id) }
+        let (baby, ended) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.endTimer(.sleep, for: baby.id) }
         return ended == nil ? .result(dialog: "No Sleep is running for \(baby.name).") : .result(dialog: "Ended \(baby.name)'s Sleep.")
     }
 }
@@ -270,80 +310,133 @@ struct StartPumpingIntent: LiveActivityIntent {
     @Parameter(title: "Side", default: .both)
     var side: PumpingSideOption
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (_, start) = try await ShortcutRun.change(baby) { store, baby in try store.startPumping(for: baby.id, on: side.breast) }
+        let (_, start) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.startPumping(for: baby.id, on: side.breast) }
         if case .alreadyRunning = start { return .result(dialog: "Pumping is already running.") }
-        return .result(dialog: "Started Pumping.")
+        return .result(dialog: ShortcutRun.startedPumping(on: side.breast))
     }
 }
 
 struct EndPumpingIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End Pumping"
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (_, ended) = try await ShortcutRun.change(baby) { store, baby in try store.endTimer(.pumping, for: baby.id) }
+        let (_, ended) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.endTimer(.pumping, for: baby.id) }
         return ended == nil ? .result(dialog: "Pumping isn't running.") : .result(dialog: "Ended Pumping.")
     }
 }
 
 struct LogBottleFeedIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Bottle Feed"
-    static let description = IntentDescription("Logs a Bottle feed now. Without an amount, it uses the last Bottle feed's.")
+    static let description = IntentDescription(
+        "Logs a Bottle feed now. Without an amount, it asks for one. Set Repeat to Last to use the last Bottle feed's instead."
+    )
 
     @Parameter(title: "Amount")
     var amount: Measurement<UnitVolume>?
 
-    @Parameter(title: "Baby")
+    /// What the action asks for, because the system reads a bare "2" for `amount` as 2 liters.
+    @Parameter(title: "Amount in my units", description: "A number in the units you use in BabyKit.")
+    var number: Double?
+
+    @Parameter(title: "Repeat")
+    var repeating: BottleRepeatOption?
+
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
-    init(baby: BabyEntity?) {
-        self.baby = baby
+    static var parameterSummary: some ParameterSummary {
+        // The system can only ask for a parameter that is listed here.
+        Summary("Log a Bottle feed of \(\.$amount) for \(\.$baby)") {
+            \.$repeating
+            \.$number
+        }
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let volume = amount.map { Volume(milliliters: $0.converted(to: .milliliters).value) }
-        let (baby, _) = try await ShortcutRun.change(baby) { store, baby in try store.logBottleFeed(for: baby.id, amount: volume) }
-        return .result(dialog: "Logged a Bottle feed for \(baby.name).")
+        let chosen = try await $baby.resolved()
+        let units = UnitPreferences(defaults: AppGroup.defaults).unitSystem(for: BabyLog.shared.currentMemberID)
+        var volume = amount.map(BottleAmountChoice.legacyVolume) ?? number.map { Volume($0, units.volume) }
+        if volume == nil, repeating == nil {
+            let question: IntentDialog = switch units {
+            case .imperial: "How many ounces were in the bottle?"
+            case .metric: "How many milliliters were in the bottle?"
+            }
+            volume = Volume(try await $number.requestValue(question), units.volume)
+        }
+        let (baby, logged) = try await ShortcutRun.change(chosen) { [volume] store, baby in
+            guard let volume = try volume ?? store.newBottleFeed(for: baby.id).amount else {
+                throw ShortcutError.noLastBottleAmount(baby: baby.name)
+            }
+            guard volume.isUsableForOneTapBottle else { throw ShortcutError.bottleAmount }
+            try store.logBottleFeed(for: baby.id, amount: volume)
+            return units.formatted(volume)
+        }
+        return .result(dialog: "Logged a \(logged) Bottle feed for \(baby.name).")
     }
 }
 
 struct LogDiaperChangeIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Diaper Change"
 
-    @Parameter(title: "Diaper", default: .wet)
-    var contents: DiaperOption
+    @Parameter(title: "Diaper")
+    var contents: DiaperOption?
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
 
-    init(contents: DiaperOption, baby: BabyEntity? = nil) {
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let chosen = try await $baby.resolved()
+        let contents = if let contents { contents } else { try await $contents.requestValue("Wet, dirty, or mixed?") }
+        let (baby, _) = try await ShortcutRun.change(chosen) { store, baby in
+            try store.logDiaperChange(for: baby.id, contents: contents.contents)
+        }
+        switch contents {
+        case .wet: return .result(dialog: "Logged a wet Diaper change for \(baby.name).")
+        case .dirty: return .result(dialog: "Logged a dirty Diaper change for \(baby.name).")
+        case .both: return .result(dialog: "Logged a mixed Diaper change for \(baby.name).")
+        }
+    }
+}
+
+/// The Control Center button. It logs for the Baby the app last showed and never asks.
+struct DiaperControlIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Log Diaper Change"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Diaper")
+    var contents: DiaperOption
+
+    init() {}
+
+    init(contents: DiaperOption) {
         self.contents = contents
-        self.baby = baby
     }
 
     @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, _) = try await ShortcutRun.change(baby) { store, baby in
+    func perform() async throws -> some IntentResult {
+        _ = try await ShortcutRun.change(nil) { store, baby in
             try store.logDiaperChange(for: baby.id, contents: contents.contents)
         }
-        return .result(dialog: "Logged a Diaper change for \(baby.name).")
+        return .result()
     }
 }
 
@@ -354,7 +447,7 @@ struct LogNoteIntent: LiveActivityIntent {
     @Parameter(title: "Note")
     var text: String
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -367,7 +460,7 @@ struct LogNoteIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ShortcutError.emptyNote }
-        let (baby, _) = try await ShortcutRun.change(baby) { store, baby in try store.logNote(for: baby.id, trimmed) }
+        let (baby, _) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.logNote(for: baby.id, trimmed) }
         return .result(dialog: "Logged a note for \(baby.name).")
     }
 }
@@ -406,7 +499,7 @@ struct MedicationNameOptions: DynamicOptionsProvider {
 struct LogDoseIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Dose"
     static let description = IntentDescription(
-        "Logs a Dose of a Medication now. Without an amount, it uses the Baby's Default dose, and never guesses one."
+        "Logs a Dose of a Medication now, after you confirm it. Without an amount, it uses the Baby's Default dose or asks."
     )
 
     @Parameter(title: "Medication", optionsProvider: MedicationNameOptions())
@@ -415,7 +508,7 @@ struct LogDoseIntent: LiveActivityIntent {
     @Parameter(title: "Amount")
     var amount: Double?
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -428,17 +521,26 @@ struct LogDoseIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, logged) = try await ShortcutRun.change(baby) { store, baby in
+        let chosen = try await $baby.resolved()
+        let store = BabyLog.shared
+        let baby = try ShortcutRun.baby(chosen, in: store)
+        let dose: (medication: Medication, amount: Double)
+        do {
             do {
-                return try store.logDose(named: medication, amount: amount, for: baby.id)
-            } catch let error as NamedDoseError {
-                throw ShortcutError.dose(error)
+                dose = try store.dose(named: medication, amount: amount, for: baby.id)
+            } catch NamedDoseError.noDefaultDose(let medication, _) {
+                let given = try await $amount.requestValue("How much \(medication)?")
+                dose = try store.dose(named: medication, amount: given, for: baby.id)
             }
+        } catch let error as NamedDoseError {
+            throw ShortcutError.dose(error)
         }
-        guard case .dose(let dose) = logged.entry.payload, let given = dose.amount else {
-            return .result(dialog: "Logged \(logged.medication.name) for \(baby.name).")
+        let given = dose.medication.unit.formatted(dose.amount)
+        try await requestConfirmation(actionName: .log, dialog: "Log \(given) of \(dose.medication.name) for \(baby.name)?")
+        _ = try await ShortcutRun.change(chosen) { store, baby in
+            try store.logDose(dose.medication.id, for: baby.id, amount: dose.amount)
         }
-        return .result(dialog: "Logged \(logged.medication.unit.formatted(given)) of \(logged.medication.name) for \(baby.name).")
+        return .result(dialog: "Logged \(given) of \(dose.medication.name) for \(baby.name).")
     }
 }
 
@@ -474,7 +576,7 @@ struct ToggleBreastfeedIntent: LiveActivityIntent {
     @Parameter(title: "Side")
     var side: SideOption?
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -485,7 +587,7 @@ struct ToggleBreastfeedIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, toggle) = try await ShortcutRun.change(baby) { store, baby in
+        let (baby, toggle) = try await ShortcutRun.change($baby.resolved()) { store, baby in
             try store.toggleTimer(.side, for: baby.id, on: side?.breast)
         }
         switch toggle {
@@ -509,7 +611,7 @@ struct TogglePumpingIntent: LiveActivityIntent {
     @Parameter(title: "Side")
     var side: PumpingSideOption?
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -520,11 +622,12 @@ struct TogglePumpingIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (_, toggle) = try await ShortcutRun.change(baby) { store, baby in
-            try store.togglePumping(for: baby.id, on: side?.breast ?? .both)
+        let breast = side?.breast ?? .both
+        let (_, toggle) = try await ShortcutRun.change($baby.resolved()) { store, baby in
+            try store.togglePumping(for: baby.id, on: breast)
         }
         switch toggle {
-        case .started: return .result(dialog: "Started Pumping.")
+        case .started: return .result(dialog: ShortcutRun.startedPumping(on: breast))
         case .ended: return .result(dialog: "Ended Pumping.")
         }
     }
@@ -534,7 +637,7 @@ struct ToggleSleepIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Start or End Sleep"
     static let description = IntentDescription("Ends the running Sleep, or starts one when none runs.")
 
-    @Parameter(title: "Baby")
+    @Parameter(title: "Baby", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -545,7 +648,7 @@ struct ToggleSleepIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (baby, toggle) = try await ShortcutRun.change(baby) { store, baby in try store.toggleTimer(.sleep, for: baby.id) }
+        let (baby, toggle) = try await ShortcutRun.change($baby.resolved()) { store, baby in try store.toggleTimer(.sleep, for: baby.id) }
         switch toggle {
         case .started: return .result(dialog: "Started \(baby.name)'s Sleep.")
         case .ended: return .result(dialog: "Ended \(baby.name)'s Sleep.")

@@ -40,7 +40,7 @@ struct DiaperControlConfiguration: ControlConfigurationIntent {
 struct DiaperControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: "com.sandwichlegend.babykit.diaper", provider: DiaperChoice()) { contents in
-            ControlWidgetButton(action: LogDiaperChangeIntent(contents: contents)) {
+            ControlWidgetButton(action: DiaperControlIntent(contents: contents)) {
                 Label {
                     Text(DiaperOption.caseDisplayRepresentations[contents]?.title ?? "Diaper")
                 } icon: {

@@ -63,7 +63,7 @@ struct MedicationNameTests {
         try phone.log.setDefaultDose(160, of: pair.theirs.id, for: robin.id)
 
         for name in ["Tylenol", "TYLENOL"] {
-            #expect(throws: NamedDoseError.ambiguous(name: name)) { try phone.log.logDose(named: name, amount: nil, for: robin.id) }
+            #expect(throws: NamedDoseError.ambiguous(name: name)) { try phone.log.dose(named: name, amount: nil, for: robin.id) }
         }
         #expect(try phone.log.entries(for: robin.id, kind: .dose).isEmpty)
     }
@@ -76,10 +76,10 @@ struct MedicationNameTests {
         try phone.log.setDefaultDose(2.5, of: pair.mine.id, for: robin.id)
 
         #expect(try phone.log.medications(in: phone.family.id).map(\.name) == ["Tylenol", "Tylenol"])
-        #expect(throws: NamedDoseError.ambiguous(name: "tylenol")) { try phone.log.logDose(named: "tylenol", amount: 2.5, for: robin.id) }
+        #expect(throws: NamedDoseError.ambiguous(name: "tylenol")) { try phone.log.dose(named: "tylenol", amount: 2.5, for: robin.id) }
 
         try phone.log.archiveMedication(pair.theirs.id)
-        #expect(try phone.log.logDose(named: "tylenol", amount: nil, for: robin.id).medication.id == pair.mine.id)
+        #expect(try phone.log.dose(named: "tylenol", amount: nil, for: robin.id).medication.id == pair.mine.id)
     }
 }
 

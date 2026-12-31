@@ -39,7 +39,12 @@ struct BabylogShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: LogBottleFeedIntent(),
-            phrases: ["Log a bottle in \(.applicationName)", "Log a bottle feed in \(.applicationName)"],
+            phrases: [
+                "Log a bottle in \(.applicationName)",
+                "Log a bottle feed in \(.applicationName)",
+                "Repeat the \(\.$repeating) bottle in \(.applicationName)",
+                "Log the \(\.$repeating) bottle in \(.applicationName)",
+            ],
             shortTitle: "Log Bottle",
             systemImageName: "waterbottle.fill"
         )
