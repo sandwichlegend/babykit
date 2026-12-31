@@ -23,11 +23,11 @@ Preconditions:
 - **Act.** `$AD open $APP "$SCHEME://act/diaper?baby=sample-baby-robin&diaper=dirty"`, accept. A Dirty Diaper change row appears with no editor.
 - **Toggle a timer.** `$AD open $APP "$SCHEME://act/sleep?baby=sample-baby-robin"` twice. The first starts a Sleep, the second ends it.
 - **Dose.** `$AD open $APP "$SCHEME://log/dose:sample-medication-vitamin-d?baby=sample-baby-robin"` opens a Vitamin D Dose.
-- **Shortcuts app.** Open `com.apple.shortcuts` with `$AD open com.apple.shortcuts` and find BabyKit Dev's actions. Running one should log as `Logged by You`.
+- **Shortcuts app.** Open `com.apple.shortcuts` with `$AD open com.apple.shortcuts` and find BabyKit Dev's actions. Running one should log as `Logged by You`. **Log Bottle** asks for the amount and **Last** repeats the last one. With the `timerbar` seed, each asks "Which Baby?".
 - **Proof.** Snapshot Home after each link.
 
 ## Gotchas
 
 - Seeded IDs are fixed: Baby `sample-baby-robin`, Medications `sample-medication-vitamin-d` and `sample-medication-probiotic`, category `sample-category-tummy-time`.
 - Every link opened from outside shows "Open in BabyKit Dev?". Answer it with `$AD alert accept`.
-- Siri voice phrases can't be spoken to the Simulator. See `docs/manual-checks.md`.
+- The Simulator can't match Siri phrases or run Siri AI, in any build. See `docs/manual-checks.md`. `xcrun sirimetadataanalyzer <babylog.app>` checks what Siri AI reads about each action.

@@ -153,11 +153,10 @@ extension BabyLog {
         try entries(for: babyID, kind: .dose).first
     }
 
-    /// Logs a Dose of the Family's Medication called `name`, ignoring case: `amount`, or else the Baby's Default dose.
+    /// The Dose to log of the Family's Medication called `name`, ignoring case: `amount`, or else the Baby's Default dose.
     /// One that isn't Archived wins over an Archived one of the same name. Never guesses a Medication or an amount,
     /// so it throws `NamedDoseError.ambiguous` when several live ones match, and `.noDefaultDose` when neither amount is there.
-    @discardableResult
-    public func logDose(named name: String, amount: Double?, for babyID: BabyID) throws -> (medication: Medication, entry: Entry) {
+    public func dose(named name: String, amount: Double?, for babyID: BabyID) throws -> (medication: Medication, amount: Double) {
         guard let baby = try baby(babyID) else { throw StoreError.notFound(.baby, id: babyID.rawValue) }
         let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let matches = try medications(named: wanted, in: baby.familyID)
@@ -169,7 +168,7 @@ extension BabyLog {
         guard let amount = try amount ?? defaultDose(of: medication.id, for: babyID) else {
             throw NamedDoseError.noDefaultDose(medication: medication.name, baby: baby.name)
         }
-        return (medication, try logDose(medication.id, for: babyID, amount: amount))
+        return (medication, amount)
     }
 
     func checkLoggable(_ medicationID: MedicationID, in familyID: FamilyID) throws {

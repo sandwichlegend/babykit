@@ -500,10 +500,10 @@ extension TimerKind {
     }
 }
 
-private extension Volume {
+extension Volume {
     // Apply the picker's one-liter ceiling to cached commands and previous feeds too.
     // A corrupt unit on an older widget must never be repeated with one tap.
-    var isUsableForOneTapBottle: Bool {
+    public var isUsableForOneTapBottle: Bool {
         milliliters > 0 && milliliters <= 1_000
     }
 }
