@@ -258,8 +258,8 @@ extension MedicationUnit {
         }
     }
 
-    func formatted(_ amount: Double) -> String {
-        let number = amount.formatted(.number.precision(.fractionLength(0...2)))
+    func formatted(_ amount: Double, fractionDigits: Int = 2) -> String {
+        let number = amount.formatted(.number.precision(.fractionLength(0...fractionDigits)))
         let name = name(for: amount)
         return name.isEmpty ? number : "\(number) \(name)"
     }

@@ -371,7 +371,7 @@ struct LogBottleFeedIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let chosen = try await $baby.resolved()
         let units = UnitPreferences(defaults: AppGroup.defaults).unitSystem(for: BabyLog.shared.currentMemberID)
-        var volume = amount.map(BottleAmountChoice.legacyVolume) ?? number.map { Volume($0, units.volume) }
+        var volume = repeating == nil ? amount.map(BottleAmountChoice.legacyVolume) ?? number.map { Volume($0, units.volume) } : nil
         if volume == nil, repeating == nil {
             let question: IntentDialog = switch units {
             case .imperial: "How many ounces were in the bottle?"
@@ -535,7 +535,7 @@ struct LogDoseIntent: LiveActivityIntent {
         } catch let error as NamedDoseError {
             throw ShortcutError.dose(error)
         }
-        let given = dose.medication.unit.formatted(dose.amount)
+        let given = dose.medication.unit.formatted(dose.amount, fractionDigits: 6)
         try await requestConfirmation(actionName: .log, dialog: "Log \(given) of \(dose.medication.name) for \(baby.name)?")
         _ = try await ShortcutRun.change(chosen) { store, baby in
             try store.logDose(dose.medication.id, for: baby.id, amount: dose.amount)
