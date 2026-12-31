@@ -68,17 +68,17 @@ private struct ReviewPage: View {
             .frame(maxWidth: 660)
             .padding(.horizontal, 16)
             VStack(spacing: 0) {
-                if readProgress == .incomplete {
-                    Label("Scroll to the end to continue", systemImage: "arrow.down")
-                        .font(.footnote.weight(.medium))
-                        .padding(.top, 12)
-                }
+                Label("Scroll to the end to continue", systemImage: "arrow.down")
+                    .font(.footnote.weight(.medium))
+                    .padding(.top, 12)
+                    .opacity(readProgress == .incomplete ? 1 : 0)
                 OnboardingAction(action, perform: advance)
                     .disabled(readProgress == .incomplete)
             }
         }
         .outfitBackground(.settings)
         .navigationTitle(Text(document.title))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Text("Step \(document.rawValue + 1) of \(LegalDocument.allCases.count)")
