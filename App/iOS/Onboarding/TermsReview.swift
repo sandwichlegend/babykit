@@ -72,6 +72,7 @@ private struct ReviewPage: View {
                     .font(.footnote.weight(.medium))
                     .padding(.top, 12)
                     .opacity(readProgress == .incomplete ? 1 : 0)
+                    .accessibilityHidden(readProgress != .incomplete)
                 OnboardingAction(action, perform: advance)
                     .disabled(readProgress == .incomplete)
             }
