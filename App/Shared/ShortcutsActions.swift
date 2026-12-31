@@ -7,7 +7,9 @@ struct BabyEntity: AppEntity {
     static let defaultQuery = BabyQuery()
 
     let id: String
-    let name: String
+
+    @Property(title: "Name")
+    var name: String
 
     init(_ baby: Baby) {
         id = baby.id.rawValue
@@ -19,14 +21,15 @@ struct BabyEntity: AppEntity {
     }
 }
 
-struct BabyQuery: EntityQuery {
+/// Enumerable so Siri can match a spoken name to a Baby.
+struct BabyQuery: EnumerableEntityQuery {
     @MainActor
     func entities(for identifiers: [String]) async throws -> [BabyEntity] {
         try await BabyLog.forShortcut().allBabies().filter { identifiers.contains($0.id.rawValue) }.map(BabyEntity.init)
     }
 
     @MainActor
-    func suggestedEntities() async throws -> [BabyEntity] {
+    func allEntities() async throws -> [BabyEntity] {
         try await BabyLog.forShortcut().allBabies().map(BabyEntity.init)
     }
 
@@ -39,7 +42,7 @@ struct BabyQuery: EntityQuery {
 /// Offers the Babies without `BabyQuery`'s default, which would fill in a Baby nobody chose and stop the action asking.
 struct BabyOptions: DynamicOptionsProvider {
     func results() async throws -> [BabyEntity] {
-        try await BabyQuery().suggestedEntities()
+        try await BabyQuery().allEntities()
     }
 }
 
@@ -204,7 +207,7 @@ extension IntentParameter<BabyEntity?> {
     @MainActor
     func resolved() async throws -> BabyEntity? {
         if let wrappedValue { return wrappedValue }
-        let babies = try await BabyQuery().suggestedEntities()
+        let babies = try await BabyQuery().allEntities()
         return babies.count > 1 ? try await requestDisambiguation(among: babies, dialog: "Which Baby?") : babies.first
     }
 }
@@ -234,13 +237,14 @@ extension LogNowIntent {
 struct StartBreastfeedIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Start Breastfeed Side"
     static let description = IntentDescription(
-        "Starts a Breastfeed on a Side, or switches the running one to it. Without a Side, starts on the suggested next Side."
+        "Starts a Breastfeed on a Side, or switches the running one to it. Without a Side, starts on the suggested next Side.",
+        searchKeywords: ["nurse", "nursing", "switch sides"]
     )
 
-    @Parameter(title: "Side")
+    @Parameter(title: "Side", description: "If no Side was named, leave this empty to start on the suggested one.")
     var side: SideOption?
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -259,9 +263,12 @@ struct StartBreastfeedIntent: LiveActivityIntent {
 
 struct EndBreastfeedIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End Breastfeed"
-    static let description = IntentDescription("Ends the running Breastfeed and its Side.")
+    static let description = IntentDescription(
+        "Ends the running Breastfeed and its Side.",
+        searchKeywords: ["stop", "nursing", "done feeding"]
+    )
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -275,8 +282,12 @@ struct EndBreastfeedIntent: LiveActivityIntent {
 
 struct StartSleepIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Start Sleep"
+    static let description = IntentDescription(
+        "Starts timing a Baby's Sleep now.",
+        searchKeywords: ["nap", "fell asleep", "bedtime"]
+    )
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -291,8 +302,12 @@ struct StartSleepIntent: LiveActivityIntent {
 
 struct EndSleepIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End Sleep"
+    static let description = IntentDescription(
+        "Ends the Baby's running Sleep now.",
+        searchKeywords: ["stop", "nap", "woke up", "awake"]
+    )
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -306,11 +321,15 @@ struct EndSleepIntent: LiveActivityIntent {
 
 struct StartPumpingIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Start Pumping"
+    static let description = IntentDescription(
+        "Starts timing Pumping now, on the left, the right or both Sides.",
+        searchKeywords: ["pump", "express milk"]
+    )
 
-    @Parameter(title: "Side", default: .both)
+    @Parameter(title: "Side", description: "Both, unless one Side was named.", default: .both)
     var side: PumpingSideOption
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -325,8 +344,12 @@ struct StartPumpingIntent: LiveActivityIntent {
 
 struct EndPumpingIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End Pumping"
+    static let description = IntentDescription(
+        "Ends the running Pumping now.",
+        searchKeywords: ["stop", "pump"]
+    )
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -341,20 +364,21 @@ struct EndPumpingIntent: LiveActivityIntent {
 struct LogBottleFeedIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Bottle Feed"
     static let description = IntentDescription(
-        "Logs a Bottle feed now. Without an amount, it asks for one. Set Repeat to Last to use the last Bottle feed's instead."
+        "Logs a Bottle feed now. Without an amount, it asks for one. Set Repeat to Last to use the last Bottle feed's instead.",
+        searchKeywords: ["milk", "formula", "ounces", "milliliters"]
     )
 
-    @Parameter(title: "Amount")
+    @Parameter(title: "Amount", description: "How much was in the bottle, with its unit, such as 2 fluid ounces. If no amount was given, leave this empty to be asked.")
     var amount: Measurement<UnitVolume>?
 
     /// What the action asks for, because the system reads a bare "2" for `amount` as 2 liters.
-    @Parameter(title: "Amount in my units", description: "A number in the units you use in BabyKit.")
+    @Parameter(title: "Amount in my units", description: "Only for an amount given without a unit. It uses the units you chose in BabyKit.")
     var number: Double?
 
-    @Parameter(title: "Repeat")
+    @Parameter(title: "Repeat", description: "Choose Last only to log the same amount as the last Bottle feed.")
     var repeating: BottleRepeatOption?
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -393,11 +417,15 @@ struct LogBottleFeedIntent: LiveActivityIntent {
 
 struct LogDiaperChangeIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Diaper Change"
+    static let description = IntentDescription(
+        "Logs a wet, dirty or mixed Diaper change now.",
+        searchKeywords: ["nappy", "pee", "poop"]
+    )
 
-    @Parameter(title: "Diaper")
+    @Parameter(title: "Diaper", description: "Mixed is both wet and dirty. If the type wasn't given, leave this empty to be asked.")
     var contents: DiaperOption?
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -444,10 +472,10 @@ struct LogNoteIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Note"
     static let description = IntentDescription("Logs a Note now, for anything worth remembering that fits no other kind.")
 
-    @Parameter(title: "Note")
+    @Parameter(title: "Note", description: "What to write down, in the person's own words.")
     var text: String
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}
@@ -499,16 +527,17 @@ struct MedicationNameOptions: DynamicOptionsProvider {
 struct LogDoseIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Dose"
     static let description = IntentDescription(
-        "Logs a Dose of a Medication now, after you confirm it. Without an amount, it uses the Baby's Default dose or asks."
+        "Logs a Dose of a Medication now, after you confirm it. Without an amount, it uses the Baby's Default dose or asks.",
+        searchKeywords: ["medicine", "vitamin", "drops"]
     )
 
-    @Parameter(title: "Medication", optionsProvider: MedicationNameOptions())
+    @Parameter(title: "Medication", description: "The Medication's name in BabyKit.", optionsProvider: MedicationNameOptions())
     var medication: String
 
-    @Parameter(title: "Amount")
+    @Parameter(title: "Amount", description: "A number in the Medication's own unit. If no amount was given, leave this empty to use the Default dose.")
     var amount: Double?
 
-    @Parameter(title: "Baby", optionsProvider: BabyOptions())
+    @Parameter(title: "Baby", description: "If nobody was named, leave this empty so BabyKit can ask.", optionsProvider: BabyOptions())
     var baby: BabyEntity?
 
     init() {}

@@ -30,4 +30,4 @@ Preconditions:
 
 - Seeded IDs are fixed: Baby `sample-baby-robin`, Medications `sample-medication-vitamin-d` and `sample-medication-probiotic`, category `sample-category-tummy-time`.
 - Every link opened from outside shows "Open in BabyKit Dev?". Answer it with `$AD alert accept`.
-- Siri voice phrases can't be spoken to the Simulator. See `docs/manual-checks.md`.
+- The Simulator can't match Siri phrases or run Siri AI, in any build. See `docs/manual-checks.md`. `xcrun sirimetadataanalyzer <babylog.app>` checks what Siri AI reads about each action.
